@@ -68,23 +68,56 @@ export class StateService {
     this.saveLocal();
   }
 
-  setRawDat(dat: Uint8Array) { this._state.update(s => ({ ...s, rawDat: dat })); }
+  // FIX-2: Persistir rawDat en localStorage
+  setRawDat(dat: Uint8Array) {
+    this._state.update(s => ({ ...s, rawDat: dat }));
+    this.saveLocal();
+  }
 
+  // FIX-2: Guardar rawDat como Base64 en localStorage
   saveLocal() {
     try {
       const s = this._state();
-      localStorage.setItem('pgsharp_mgr', JSON.stringify({ favs: s.favs, feeds: s.feeds, raids: s.raids, quests: s.quests }));
+      const data: any = { favs: s.favs, feeds: s.feeds, raids: s.raids, quests: s.quests };
+
+      if (s.rawDat) {
+        let binary = '';
+        const chunk = 65536;
+        for (let i = 0; i < s.rawDat.length; i += chunk) {
+          binary += String.fromCharCode(...s.rawDat.slice(i, i + chunk));
+        }
+        data.rawDat = btoa(binary);
+      }
+
+      localStorage.setItem('pgsharp_mgr', JSON.stringify(data));
     } catch {}
   }
 
+  // FIX-2: Cargar rawDat desde Base64
   loadLocal() {
     try {
       const raw = localStorage.getItem('pgsharp_mgr');
       if (raw) {
         const p = JSON.parse(raw);
-        this._state.update(s => ({ ...s, favs: p.favs || [], feeds: p.feeds || [], raids: p.raids || [], quests: p.quests || [] }));
+        let rawDat: Uint8Array | null = null;
+
+        if (p.rawDat) {
+          try {
+            const binaryString = atob(p.rawDat);
+            rawDat = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+              rawDat[i] = binaryString.charCodeAt(i);
+            }
+          } catch {
+            rawDat = null;
+          }
+        }
+
+        this._state.update(s => ({ ...s, favs: p.favs || [], feeds: p.feeds || [], raids: p.raids || [], quests: p.quests || [], rawDat }));
       }
-    } catch {}
+    } catch {
+      localStorage.removeItem('pgsharp_mgr');
+    }
   }
 
   getRawJson(): string {
@@ -123,38 +156,94 @@ export class StateService {
     this.saveLocal();
   }
 
+  // FIX-3: Buscar y reemplazar directamente en bytes para evitar offset issues
   exportDat(): Uint8Array | null {
     const rawDat = this._state().rawDat;
     if (!rawDat) return null;
-    const enc = new TextEncoder(), dec = new TextDecoder('utf-8', { fatal: false });
+
+    const enc = new TextEncoder();
     let buf = new Uint8Array(rawDat);
     const s = this._state();
+
     // Longest first to avoid prefix collision on re-decode
     const sections = [
-      { key: 'hlfeedsquest', data: s.quests }, { key: 'hlfeedsraid', data: s.raids },
-      { key: 'hlfavor', data: s.favs }, { key: 'hlfeeds', data: s.feeds },
+      { key: 'hlfeedsquest', data: s.quests },
+      { key: 'hlfeedsraid', data: s.raids },
+      { key: 'hlfavor', data: s.favs },
+      { key: 'hlfeeds', data: s.feeds },
     ];
+
     for (const { key, data } of sections) {
-      const text = dec.decode(buf);
-      const idx = this.findKeyIndex(text, key, []);
+      // FIX-3: Buscar en bytes, no en texto decodificado
+      const keyBytes = enc.encode(key);
+      const idx = this.findKeyIndexInBytes(buf, keyBytes);
+
       if (idx === -1) continue;
-      const after = text.slice(idx + key.length);
-      const jsonStart = this.findJsonStart(after);
-      if (jsonStart === -1) continue;
-      const js = after.slice(jsonStart);
-      const end = this.findJsonEnd(js, js[0]);
-      if (end === -1) continue;
-      const oldBytes = enc.encode(js.slice(0, end + 1));
-      const newBytes = enc.encode(JSON.stringify(data));
-      const absStart = idx + key.length + jsonStart;
-      const b = buf.slice(0, absStart), a = buf.slice(absStart + oldBytes.length);
-      const m = new Uint8Array(b.length + newBytes.length + a.length);
-      m.set(b); m.set(newBytes, b.length); m.set(a, b.length + newBytes.length);
-      buf = m;
+
+      // Encontrar el inicio del JSON después de la key y su prefijo binario
+      const after = buf.slice(idx + keyBytes.length);
+      let jsonStartOffset = -1;
+
+      // Buscar el primer '[' o '{' en los siguientes 50 bytes
+      for (let i = 0; i < Math.min(50, after.length); i++) {
+        if (after[i] === 91 || after[i] === 123) { // '[' = 91, '{' = 123
+          jsonStartOffset = i;
+          break;
+        }
+      }
+
+      if (jsonStartOffset === -1) continue;
+
+      const jsonByteStart = idx + keyBytes.length + jsonStartOffset;
+
+      // Encontrar el final del JSON
+      const jsonBytes = buf.slice(jsonByteStart);
+      const openChar = jsonBytes[0];
+      const closeChar = openChar === 91 ? 93 : 125; // ']' = 93, '}' = 125
+
+      let depth = 0, inStr = false, escaped = false;
+      let jsonEnd = -1;
+
+      for (let i = 0; i < jsonBytes.length; i++) {
+        const b = jsonBytes[i];
+
+        if (escaped) { escaped = false; continue; }
+        if (b === 92 && inStr) { escaped = true; continue; } // '\' = 92
+        if (b === 34) { inStr = !inStr; continue; } // '"' = 34
+        if (inStr) continue;
+
+        if (b === openChar) depth++;
+        else if (b === closeChar) {
+          depth--;
+          if (depth === 0) {
+            jsonEnd = i;
+            break;
+          }
+        }
+      }
+
+      if (jsonEnd === -1) continue;
+
+      // Reemplazar: eliminar JSON viejo, insertar JSON nuevo
+      const oldJsonLength = jsonEnd + 1;
+      const newJsonBytes = enc.encode(JSON.stringify(data));
+
+      // Construir el nuevo buffer: [antes] + [JSON nuevo] + [después]
+      const before = buf.slice(0, jsonByteStart);
+      const after2 = buf.slice(jsonByteStart + oldJsonLength);
+
+      const newBuf = new Uint8Array(before.length + newJsonBytes.length + after2.length);
+      newBuf.set(before, 0);
+      newBuf.set(newJsonBytes, before.length);
+      newBuf.set(after2, before.length + newJsonBytes.length);
+
+      buf = newBuf;
     }
+
     return buf;
   }
 
+  // FIX-1: Word-boundary check para evitar coincidencia de prefijos
   /** Find key in text, skipping positions that overlap with already-found ranges */
   private findKeyIndex(text: string, key: string, occupiedRanges: [number, number][]): number {
     let start = 0;
@@ -162,9 +251,41 @@ export class StateService {
       const idx = text.indexOf(key, start);
       if (idx === -1) return -1;
       const occupied = occupiedRanges.some(([s, e]) => idx >= s && idx < e);
-      if (!occupied) return idx;
+      if (!occupied) {
+        // FIX-1: Validar que no sea prefijo de palabra más larga
+        const nextChar = text[idx + key.length];
+        const isWordContinuation = nextChar !== undefined && /[a-zA-Z_]/.test(nextChar);
+        if (!isWordContinuation) return idx;
+      }
       start = idx + 1;
     }
+  }
+
+  // FIX-3: Buscar key directamente en el buffer de bytes
+  private findKeyIndexInBytes(buf: Uint8Array, keyBytes: Uint8Array): number {
+    if (keyBytes.length === 0) return -1;
+
+    outer: for (let i = 0; i <= buf.length - keyBytes.length; i++) {
+      // Verificar si todos los bytes de la key coinciden
+      for (let j = 0; j < keyBytes.length; j++) {
+        if (buf[i + j] !== keyBytes[j]) continue outer;
+      }
+
+      // FIX-1: Validar word boundary (siguiente byte no sea letra o underscore)
+      if (i + keyBytes.length < buf.length) {
+        const nextByte = buf[i + keyBytes.length];
+        // Letras: A-Z (65-90), a-z (97-122), _ (95)
+        if ((nextByte >= 65 && nextByte <= 90) ||
+            (nextByte >= 97 && nextByte <= 122) ||
+            nextByte === 95) {
+          continue;
+        }
+      }
+
+      return i;
+    }
+
+    return -1;
   }
 
   /** Find first [ or { within 50 chars (to skip binary prefix bytes after the key) */

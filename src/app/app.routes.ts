@@ -5,6 +5,7 @@ import { RaidsComponent } from './pages/raids.component';
 import { QuestsComponent } from './pages/quests.component';
 import { ImportComponent } from './pages/import.component';
 import { RawComponent } from './pages/raw.component';
+import { ValidateComponent } from './pages/validate.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'favs', pathMatch: 'full' },
@@ -14,4 +15,5 @@ export const routes: Routes = [
   { path: 'quests', component: QuestsComponent },
   { path: 'import', component: ImportComponent },
   { path: 'raw', component: RawComponent },
+  { path: 'validate', component: ValidateComponent },
 ];

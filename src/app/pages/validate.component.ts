@@ -42,18 +42,18 @@ import { NotifService } from '../services/notif.service';
 
             <!-- Secciones -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
-              @for (sec of ['raids', 'favs', 'quests', 'feeds']; track sec) {
+              @for (sec of getSections(); track sec) {
                 <div
                   style="padding: 10px; border: 1px solid var(--border); border-radius: 6px; display: flex; justify-content: space-between; align-items: center"
-                  [style.background]="getStatusColor(validation()!.sections[sec as keyof any].status)"
+                  [style.background]="getStatusColor(getSectionStatus(sec))"
                 >
                   <div>
                     <div style="font-weight: 600; text-transform: capitalize">{{ sec }}</div>
                     <div style="font-size: 12px; color: var(--muted)">
-                      {{ validation()!.sections[sec as keyof any].count }} / {{ validation()!.expectedCounts[sec as keyof any] }}
+                      {{ getSectionCount(sec) }} / {{ getSectionExpected(sec) }}
                     </div>
                   </div>
-                  <div style="font-size: 18px">{{ getStatusIcon(validation()!.sections[sec as keyof any].status) }}</div>
+                  <div style="font-size: 18px">{{ getStatusIcon(getSectionStatus(sec)) }}</div>
                 </div>
               }
             </div>
@@ -89,7 +89,7 @@ import { NotifService } from '../services/notif.service';
               } @else {
                 <button class="btn" disabled style="opacity: 0.5">✗ Exportar (deshabilitado)</button>
               }
-              <button class="btn" (click)="validation.set(null)">Limpiar</button>
+              <button class="btn" (click)="clearValidation()">Limpiar</button>
             </div>
           </div>
         }
@@ -119,6 +119,32 @@ export class ValidateComponent {
     } else {
       this.notif.show('Validación fallida - revisa los errores abajo', false);
     }
+  }
+
+  clearValidation() {
+    this.validation.set(null);
+  }
+
+  getSections() {
+    return ['raids', 'favs', 'quests', 'feeds'];
+  }
+
+  getSectionStatus(sec: string): 'ok' | 'missing' | 'error' {
+    const v = this.validation();
+    if (!v) return 'missing';
+    return (v.sections as any)[sec]?.status || 'missing';
+  }
+
+  getSectionCount(sec: string): number {
+    const v = this.validation();
+    if (!v) return 0;
+    return (v.sections as any)[sec]?.count || 0;
+  }
+
+  getSectionExpected(sec: string): number {
+    const v = this.validation();
+    if (!v) return 0;
+    return (v.expectedCounts as any)[sec] || 0;
   }
 
   exportAndValidate() {

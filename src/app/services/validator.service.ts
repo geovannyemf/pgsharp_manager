@@ -144,12 +144,7 @@ export class ValidatorService {
       const idx = text.indexOf(key, start);
       if (idx === -1) return -1;
       const occupied = occupiedRanges.some(([s, e]) => idx >= s && idx < e);
-      if (!occupied) {
-        // Word-boundary check
-        const nextChar = text[idx + key.length];
-        const isWordContinuation = nextChar !== undefined && /[a-zA-Z_]/.test(nextChar);
-        if (!isWordContinuation) return idx;
-      }
+      if (!occupied) return idx;
       start = idx + 1;
     }
   }

@@ -243,7 +243,7 @@ export class StateService {
     return buf;
   }
 
-  // FIX-1: Word-boundary check para evitar coincidencia de prefijos
+  // FIX-1: Colisión de prefijos prevenida por búsqueda longest-first + ocupiedRanges
   /** Find key in text, skipping positions that overlap with already-found ranges */
   private findKeyIndex(text: string, key: string, occupiedRanges: [number, number][]): number {
     let start = 0;
@@ -251,12 +251,7 @@ export class StateService {
       const idx = text.indexOf(key, start);
       if (idx === -1) return -1;
       const occupied = occupiedRanges.some(([s, e]) => idx >= s && idx < e);
-      if (!occupied) {
-        // FIX-1: Validar que no sea prefijo de palabra más larga
-        const nextChar = text[idx + key.length];
-        const isWordContinuation = nextChar !== undefined && /[a-zA-Z_]/.test(nextChar);
-        if (!isWordContinuation) return idx;
-      }
+      if (!occupied) return idx;
       start = idx + 1;
     }
   }

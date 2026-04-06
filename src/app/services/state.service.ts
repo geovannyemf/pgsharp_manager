@@ -156,13 +156,12 @@ export class StateService {
     this.saveLocal();
   }
 
-  // FIX-3: Buscar y reemplazar directamente en bytes para evitar offset issues
+  // FIX-4: Reemplazar de atrás hacia adelante para no afectar offsets
   exportDat(): Uint8Array | null {
     const rawDat = this._state().rawDat;
     if (!rawDat) return null;
 
     const enc = new TextEncoder();
-    let buf = new Uint8Array(rawDat);
     const s = this._state();
 
     // Longest first to avoid prefix collision on re-decode
@@ -173,18 +172,19 @@ export class StateService {
       { key: 'hlfeeds', data: s.feeds },
     ];
 
+    // PASO 1: Encontrar TODAS las secciones en el buffer ORIGINAL
+    const replacements: Array<{ idx: number; oldStart: number; oldEnd: number; newJsonBytes: Uint8Array }> = [];
+
     for (const { key, data } of sections) {
-      // FIX-3: Buscar en bytes, no en texto decodificado
       const keyBytes = enc.encode(key);
-      const idx = this.findKeyIndexInBytes(buf, keyBytes);
+      const idx = this.findKeyIndexInBytes(rawDat, keyBytes);
 
       if (idx === -1) continue;
 
-      // Encontrar el inicio del JSON después de la key y su prefijo binario
-      const after = buf.slice(idx + keyBytes.length);
+      // Encontrar el inicio del JSON
+      const after = rawDat.slice(idx + keyBytes.length);
       let jsonStartOffset = -1;
 
-      // Buscar el primer '[' o '{' en los siguientes 50 bytes
       for (let i = 0; i < Math.min(50, after.length); i++) {
         if (after[i] === 91 || after[i] === 123) { // '[' = 91, '{' = 123
           jsonStartOffset = i;
@@ -197,7 +197,7 @@ export class StateService {
       const jsonByteStart = idx + keyBytes.length + jsonStartOffset;
 
       // Encontrar el final del JSON
-      const jsonBytes = buf.slice(jsonByteStart);
+      const jsonBytes = rawDat.slice(jsonByteStart);
       const openChar = jsonBytes[0];
       const closeChar = openChar === 91 ? 93 : 125; // ']' = 93, '}' = 125
 
@@ -224,18 +224,28 @@ export class StateService {
 
       if (jsonEnd === -1) continue;
 
-      // Reemplazar: eliminar JSON viejo, insertar JSON nuevo
-      const oldJsonLength = jsonEnd + 1;
       const newJsonBytes = enc.encode(JSON.stringify(data));
+      replacements.push({
+        idx: jsonByteStart,
+        oldStart: jsonByteStart,
+        oldEnd: jsonByteStart + jsonEnd + 1,
+        newJsonBytes
+      });
+    }
 
-      // Construir el nuevo buffer: [antes] + [JSON nuevo] + [después]
-      const before = buf.slice(0, jsonByteStart);
-      const after2 = buf.slice(jsonByteStart + oldJsonLength);
+    // PASO 2: Aplicar reemplazos de atrás hacia adelante
+    // Ordenar por índice descendente
+    replacements.sort((a, b) => b.oldStart - a.oldStart);
 
-      const newBuf = new Uint8Array(before.length + newJsonBytes.length + after2.length);
+    let buf = new Uint8Array(rawDat);
+    for (const { oldStart, oldEnd, newJsonBytes } of replacements) {
+      const before = buf.slice(0, oldStart);
+      const after = buf.slice(oldEnd);
+
+      const newBuf = new Uint8Array(before.length + newJsonBytes.length + after.length);
       newBuf.set(before, 0);
       newBuf.set(newJsonBytes, before.length);
-      newBuf.set(after2, before.length + newJsonBytes.length);
+      newBuf.set(after, before.length + newJsonBytes.length);
 
       buf = newBuf;
     }

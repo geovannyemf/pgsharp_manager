@@ -267,6 +267,7 @@ export class StateService {
   }
 
   // FIX-3: Buscar key directamente en el buffer de bytes
+  // FIX-1 (word-boundary) es innecesario aquí: buscamos en bytes exactos + orden longest-first previene colisiones
   private findKeyIndexInBytes(buf: Uint8Array, keyBytes: Uint8Array): number {
     if (keyBytes.length === 0) return -1;
 
@@ -276,17 +277,7 @@ export class StateService {
         if (buf[i + j] !== keyBytes[j]) continue outer;
       }
 
-      // FIX-1: Validar word boundary (siguiente byte no sea letra o underscore)
-      if (i + keyBytes.length < buf.length) {
-        const nextByte = buf[i + keyBytes.length];
-        // Letras: A-Z (65-90), a-z (97-122), _ (95)
-        if ((nextByte >= 65 && nextByte <= 90) ||
-            (nextByte >= 97 && nextByte <= 122) ||
-            nextByte === 95) {
-          continue;
-        }
-      }
-
+      // Encontrada la key en bytes exacta
       return i;
     }
 

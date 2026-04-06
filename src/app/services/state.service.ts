@@ -174,10 +174,11 @@ export class StateService {
 
     // PASO 1: Encontrar TODAS las secciones en el buffer ORIGINAL
     const replacements: Array<{ idx: number; oldStart: number; oldEnd: number; newJsonBytes: Uint8Array }> = [];
+    const foundRanges: [number, number][] = [];
 
     for (const { key, data } of sections) {
       const keyBytes = enc.encode(key);
-      const idx = this.findKeyIndexInBytes(rawDat, keyBytes);
+      const idx = this.findKeyIndexInBytesWithExclusion(rawDat, keyBytes, foundRanges);
 
       if (idx === -1) continue;
 
@@ -225,12 +226,15 @@ export class StateService {
       if (jsonEnd === -1) continue;
 
       const newJsonBytes = enc.encode(JSON.stringify(data));
+      const oldEnd = jsonByteStart + jsonEnd + 1;
       replacements.push({
         idx: jsonByteStart,
         oldStart: jsonByteStart,
-        oldEnd: jsonByteStart + jsonEnd + 1,
+        oldEnd,
         newJsonBytes
       });
+      // Track this range to avoid overlapping findings
+      foundRanges.push([idx, oldEnd]);
     }
 
     // PASO 2: Aplicar reemplazos de atrás hacia adelante
@@ -278,6 +282,34 @@ export class StateService {
       }
 
       // Encontrada la key en bytes exacta
+      return i;
+    }
+
+    return -1;
+  }
+
+  // FIX-6: Buscar key en bytes, evitando rangos ya encontrados
+  // Evita encontrar "hlfeeds" dentro de "hlfeedsraid"
+  private findKeyIndexInBytesWithExclusion(buf: Uint8Array, keyBytes: Uint8Array, occupiedRanges: [number, number][]): number {
+    if (keyBytes.length === 0) return -1;
+
+    let start = 0;
+    while (true) {
+      const idx = this.findKeyIndexInBytesFrom(buf, keyBytes, start);
+      if (idx === -1) return -1;
+      const occupied = occupiedRanges.some(([s, e]) => idx >= s && idx < e);
+      if (!occupied) return idx;
+      start = idx + 1;
+    }
+  }
+
+  private findKeyIndexInBytesFrom(buf: Uint8Array, keyBytes: Uint8Array, start: number): number {
+    if (keyBytes.length === 0) return -1;
+
+    outer: for (let i = start; i <= buf.length - keyBytes.length; i++) {
+      for (let j = 0; j < keyBytes.length; j++) {
+        if (buf[i + j] !== keyBytes[j]) continue outer;
+      }
       return i;
     }
 

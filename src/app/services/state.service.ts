@@ -157,6 +157,7 @@ export class StateService {
   }
 
   // FIX-4: Reemplazar de atrás hacia adelante para no afectar offsets
+  // FIX-7: Actualizar 2 bytes de longitud (big-endian) en estructura Java serialization
   exportDat(): Uint8Array | null {
     const rawDat = this._state().rawDat;
     if (!rawDat) return null;
@@ -173,7 +174,13 @@ export class StateService {
     ];
 
     // PASO 1: Encontrar TODAS las secciones en el buffer ORIGINAL
-    const replacements: Array<{ idx: number; oldStart: number; oldEnd: number; newJsonBytes: Uint8Array }> = [];
+    const replacements: Array<{
+      idx: number;
+      oldStart: number;
+      oldEnd: number;
+      newJsonBytes: Uint8Array;
+      lengthBytePos: number; // Posición de los 2 bytes de longitud big-endian
+    }> = [];
     const foundRanges: [number, number][] = [];
 
     for (const { key, data } of sections) {
@@ -227,11 +234,17 @@ export class StateService {
 
       const newJsonBytes = enc.encode(JSON.stringify(data));
       const oldEnd = jsonByteStart + jsonEnd + 1;
+
+      // FIX-7: Los 2 bytes de longitud están en posición: idx + keyBytes.length + 1, +2
+      // Estructura: [0x74] [len_hi] [len_lo] [JSON]
+      const lengthBytePos = idx + keyBytes.length + 1;
+
       replacements.push({
         idx: jsonByteStart,
         oldStart: jsonByteStart,
         oldEnd,
-        newJsonBytes
+        newJsonBytes,
+        lengthBytePos
       });
       // Track this range to avoid overlapping findings
       foundRanges.push([idx, oldEnd]);
@@ -242,16 +255,36 @@ export class StateService {
     replacements.sort((a, b) => b.oldStart - a.oldStart);
 
     let buf = new Uint8Array(rawDat);
-    for (const { oldStart, oldEnd, newJsonBytes } of replacements) {
+    let lengthOffsetAdjustment = 0; // Rastrear cambios de tamaño acumulativos
+
+    for (let i = 0; i < replacements.length; i++) {
+      const rep = replacements[i];
+      const oldSize = rep.oldEnd - rep.oldStart;
+      const newSize = rep.newJsonBytes.length;
+      const sizeDelta = newSize - oldSize;
+
+      // FIX-7: Actualizar los 2 bytes de longitud big-endian
+      const lengthPos = rep.lengthBytePos + lengthOffsetAdjustment;
+      const lengthHigh = (newSize >> 8) & 0xFF;
+      const lengthLow = newSize & 0xFF;
+
+      buf[lengthPos] = lengthHigh;
+      buf[lengthPos + 1] = lengthLow;
+
+      // Reemplazar el JSON
+      const oldStart = rep.oldStart + lengthOffsetAdjustment;
+      const oldEnd = rep.oldEnd + lengthOffsetAdjustment;
+
       const before = buf.slice(0, oldStart);
       const after = buf.slice(oldEnd);
 
-      const newBuf = new Uint8Array(before.length + newJsonBytes.length + after.length);
+      const newBuf = new Uint8Array(before.length + newSize + after.length);
       newBuf.set(before, 0);
-      newBuf.set(newJsonBytes, before.length);
-      newBuf.set(after, before.length + newJsonBytes.length);
+      newBuf.set(rep.newJsonBytes, before.length);
+      newBuf.set(after, before.length + newSize);
 
       buf = newBuf;
+      lengthOffsetAdjustment += sizeDelta;
     }
 
     return buf;
@@ -268,24 +301,6 @@ export class StateService {
       if (!occupied) return idx;
       start = idx + 1;
     }
-  }
-
-  // FIX-3: Buscar key directamente en el buffer de bytes
-  // FIX-1 (word-boundary) es innecesario aquí: buscamos en bytes exactos + orden longest-first previene colisiones
-  private findKeyIndexInBytes(buf: Uint8Array, keyBytes: Uint8Array): number {
-    if (keyBytes.length === 0) return -1;
-
-    outer: for (let i = 0; i <= buf.length - keyBytes.length; i++) {
-      // Verificar si todos los bytes de la key coinciden
-      for (let j = 0; j < keyBytes.length; j++) {
-        if (buf[i + j] !== keyBytes[j]) continue outer;
-      }
-
-      // Encontrada la key en bytes exacta
-      return i;
-    }
-
-    return -1;
   }
 
   // FIX-6: Buscar key en bytes, evitando rangos ya encontrados

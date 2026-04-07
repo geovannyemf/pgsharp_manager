@@ -255,16 +255,15 @@ export class StateService {
     replacements.sort((a, b) => b.oldStart - a.oldStart);
 
     let buf = new Uint8Array(rawDat);
-    let lengthOffsetAdjustment = 0; // Rastrear cambios de tamaño acumulativos
 
     for (let i = 0; i < replacements.length; i++) {
       const rep = replacements[i];
-      const oldSize = rep.oldEnd - rep.oldStart;
       const newSize = rep.newJsonBytes.length;
-      const sizeDelta = newSize - oldSize;
 
-      // FIX-7: Actualizar los 2 bytes de longitud big-endian
-      const lengthPos = rep.lengthBytePos + lengthOffsetAdjustment;
+      // FIX-8: No sumar offset acumulado — en orden descendente, cada reemplazo
+      // usa posiciones correctas del buffer actual. El offset solo afecta reemplazos
+      // DESPUÉS en el buffer original, pero vamos de atrás hacia adelante.
+      const lengthPos = rep.lengthBytePos;
       const lengthHigh = (newSize >> 8) & 0xFF;
       const lengthLow = newSize & 0xFF;
 
@@ -272,8 +271,8 @@ export class StateService {
       buf[lengthPos + 1] = lengthLow;
 
       // Reemplazar el JSON
-      const oldStart = rep.oldStart + lengthOffsetAdjustment;
-      const oldEnd = rep.oldEnd + lengthOffsetAdjustment;
+      const oldStart = rep.oldStart;
+      const oldEnd = rep.oldEnd;
 
       const before = buf.slice(0, oldStart);
       const after = buf.slice(oldEnd);
@@ -284,7 +283,6 @@ export class StateService {
       newBuf.set(after, before.length + newSize);
 
       buf = newBuf;
-      lengthOffsetAdjustment += sizeDelta;
     }
 
     return buf;

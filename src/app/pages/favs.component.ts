@@ -1,0 +1,162 @@
+import { Component, inject, signal, computed } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { StateService } from '../services/state.service';
+import { NotifService } from '../services/notif.service';
+import { ModalComponent } from '../shared/modal.component';
+import { Fav } from '../models/state.model';
+
+const TIMEZONES = [
+  'America/Mexico_City','America/New_York','America/Los_Angeles','America/Chicago',
+  'America/Sao_Paulo','America/Argentina/Buenos_Aires','America/Santiago','America/Bogota',
+  'America/Lima','America/Anchorage','Pacific/Honolulu','Europe/London','Europe/Madrid',
+  'Europe/Paris','Europe/Berlin','Europe/Rome','Europe/Moscow','Asia/Tokyo','Asia/Shanghai',
+  'Asia/Seoul','Asia/Singapore','Asia/Bangkok','Asia/Dubai','Asia/Kolkata',
+  'Australia/Sydney','Pacific/Auckland','Africa/Cairo',
+];
+
+@Component({
+  selector: 'app-favs',
+  imports: [FormsModule, ModalComponent],
+  template: `
+    <div class="page-header">
+      <div class="page-title">Puntos Favoritos</div>
+      <div class="page-sub">Tus ubicaciones guardadas en PGSharp.</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val">{{ state.favs().length }}</div><div class="stat-lbl">Total puntos</div></div>
+      <div class="stat"><div class="stat-val">{{ state.favZones() }}</div><div class="stat-lbl">Zonas horarias</div></div>
+      <div class="stat"><div class="stat-val">{{ state.favRegions() }}</div><div class="stat-lbl">Regiones</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+        <div class="search-wrap" style="flex:1">
+          <span class="search-icon">&#128269;</span>
+          <input type="text" [(ngModel)]="searchQ" placeholder="Buscar ciudad...">
+        </div>
+        <button class="btn btn-accent" (click)="openModal()">+ Agregar punto</button>
+        <button class="btn" (click)="openPaste()">&#128196; Pegar lista JSON</button>
+      </div>
+
+      @if (filtered().length === 0) {
+        <div class="empty"><div class="empty-icon">&#128205;</div><div>No hay puntos. Agrega uno o carga un .dat</div></div>
+      } @else {
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Nombre</th><th>Latitud</th><th>Longitud</th><th>Zona horaria</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (fav of filtered(); track fav._i) {
+              <tr>
+                <td style="color:var(--muted);font-family:var(--mono);font-size:11px">{{ fav._i + 1 }}</td>
+                <td><strong>{{ fav.name }}</strong></td>
+                <td style="font-family:var(--mono);font-size:12px;color:var(--accent2)">{{ fav.lat }}</td>
+                <td style="font-family:var(--mono);font-size:12px;color:var(--accent2)">{{ fav.lng }}</td>
+                <td><span class="tag tag-gray">{{ fav.tz }}</span></td>
+                <td>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-sm" (click)="openModal(fav._i)">&#9998;</button>
+                    <button class="btn btn-sm btn-danger" (click)="deleteFav(fav._i)">&#128465;</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+
+    <!-- Modal editar/crear -->
+    <app-modal [open]="modalOpen()" [title]="editIdx() < 0 ? 'Nuevo punto favorito' : 'Editar punto'" (closed)="modalOpen.set(false)">
+      <div class="form-row form-2">
+        <div><label>Nombre</label><input type="text" [(ngModel)]="form.name" placeholder="ej: CDMX Chapultepec"></div>
+        <div>
+          <label>Zona horaria</label>
+          <select [(ngModel)]="form.tz">
+            @for (tz of tzList; track tz) { <option [value]="tz">{{ tz }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="form-row form-2">
+        <div><label>Latitud</label><input type="number" [(ngModel)]="form.lat" step="any" placeholder="19.4269"></div>
+        <div><label>Longitud</label><input type="number" [(ngModel)]="form.lng" step="any" placeholder="-99.1927"></div>
+      </div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;color:var(--muted)">
+        Coords desde Google Maps: clic derecho > "Que hay aqui?" > copiar lat,lng
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-accent" (click)="saveFav()">Guardar</button>
+        <button class="btn" (click)="modalOpen.set(false)">Cancelar</button>
+      </div>
+    </app-modal>
+
+    <!-- Modal pegar -->
+    <app-modal [open]="pasteOpen()" title="Pegar favoritos JSON" (closed)="pasteOpen.set(false)">
+      <label>Pega tu JSON aqui (array)</label>
+      <textarea [(ngModel)]="pasteText" rows="10" placeholder="[...]" style="font-family:var(--mono);font-size:12px;margin-top:6px"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-accent" (click)="doPaste(false)">Reemplazar</button>
+        <button class="btn" (click)="doPaste(true)">Agregar a existentes</button>
+        <button class="btn" (click)="pasteOpen.set(false)">Cancelar</button>
+      </div>
+    </app-modal>
+  `,
+})
+export class FavsComponent {
+  readonly state = inject(StateService);
+  private readonly notif = inject(NotifService);
+
+  readonly tzList = TIMEZONES;
+  searchQ = '';
+  modalOpen = signal(false);
+  pasteOpen = signal(false);
+  editIdx = signal(-1);
+  pasteText = '';
+  form = { name: '', lat: 0, lng: 0, tz: 'America/Mexico_City' };
+
+  readonly filtered = computed(() => {
+    const q = this.searchQ.toLowerCase();
+    return this.state.favs()
+      .map((f, i) => ({ ...f, _i: i }))
+      .filter(f => f.name.toLowerCase().includes(q));
+  });
+
+  openModal(idx = -1) {
+    this.editIdx.set(idx);
+    if (idx >= 0) {
+      const f = this.state.favs()[idx];
+      this.form = { name: f.name, lat: f.lat, lng: f.lng, tz: f.tz };
+    } else {
+      this.form = { name: '', lat: 0, lng: 0, tz: 'America/Mexico_City' };
+    }
+    this.modalOpen.set(true);
+  }
+
+  saveFav() {
+    if (!this.form.name || isNaN(this.form.lat) || isNaN(this.form.lng)) {
+      this.notif.show('Completa todos los campos', false); return;
+    }
+    const fav: Fav = { name: this.form.name, lat: +this.form.lat, lng: +this.form.lng, tz: this.form.tz };
+    const idx = this.editIdx();
+    if (idx < 0) this.state.addFav(fav);
+    else this.state.updateFav(idx, fav);
+    this.modalOpen.set(false);
+    this.notif.show(idx < 0 ? 'Punto agregado' : 'Punto actualizado');
+  }
+
+  deleteFav(i: number) {
+    if (!confirm('Eliminar ' + this.state.favs()[i].name + '?')) return;
+    this.state.deleteFav(i);
+    this.notif.show('Punto eliminado');
+  }
+
+  openPaste() { this.pasteText = ''; this.pasteOpen.set(true); }
+
+  doPaste(append: boolean) {
+    let parsed: any[];
+    try { parsed = JSON.parse(this.pasteText.trim()); } catch (e: any) { this.notif.show('JSON invalido: ' + e.message, false); return; }
+    if (!Array.isArray(parsed)) { this.notif.show('Debe ser un array [ ... ]', false); return; }
+    this.state.setFavs(parsed, append);
+    this.pasteOpen.set(false);
+    this.notif.show(parsed.length + ' registros ' + (append ? 'agregados' : 'importados'));
+  }
+}

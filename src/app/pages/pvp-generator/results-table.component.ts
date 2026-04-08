@@ -15,7 +15,7 @@ interface Pokemon {
 @Component({
   selector: 'app-results-table',
   templateUrl: './results-table.component.html',
-  styleUrls: ['./results-table.component.css', '../shared.css'],
+  styleUrls: ['./results-table.component.css', './shared.css'],
   standalone: true,
   imports: [CommonModule],
 })

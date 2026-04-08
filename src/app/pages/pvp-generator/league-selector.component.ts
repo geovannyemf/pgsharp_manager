@@ -11,7 +11,7 @@ interface League {
 @Component({
   selector: 'app-league-selector',
   templateUrl: './league-selector.component.html',
-  styleUrls: ['./league-selector.component.css', '../shared.css'],
+  styleUrls: ['./league-selector.component.css', './shared.css'],
   standalone: true,
   imports: [CommonModule],
 })

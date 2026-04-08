@@ -9,7 +9,7 @@ interface LogEntry {
 @Component({
   selector: 'app-progress-indicator',
   templateUrl: './progress-indicator.component.html',
-  styleUrls: ['./progress-indicator.component.css', '../shared.css'],
+  styleUrls: ['./progress-indicator.component.css', './shared.css'],
   standalone: true,
   imports: [CommonModule],
 })

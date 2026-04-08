@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-json-output',
   templateUrl: './json-output.component.html',
-  styleUrls: ['./json-output.component.css', '../shared.css'],
+  styleUrls: ['./json-output.component.css', './shared.css'],
   standalone: true,
 })
 export class JsonOutputComponent {

@@ -7,11 +7,11 @@
 ## Estado actual
 
 **Fecha:** 2026-04-07  
-**Estado:** ✅ SIN TAREA ACTIVA — Todos los fixes mergeados y validados
+**Estado:** ✅ DOCUMENTACIÓN COMPLETADA — PVP Generator listo para implementación
 
 ---
 
-## ✅ Última tarea completada: FIX-8
+## ✅ Tarea completada: Análisis y documentación de PVP Generator
 
 **Problema:** Al editar feeds, exportar y re-importar el .dat en la app, el UI mostraba 0 feeds, 0 raids, 0 quests.
 
@@ -24,7 +24,33 @@
 
 ---
 
-## Próximas tareas (backlog)
+## 🎯 Próxima tarea: Implementar PVP Generator (Sprint 1)
+
+**Qué hacer:**
+1. Crear modelos TypeScript en `src/app/models/pvp-generator/`
+2. Crear 4 servicios en `src/app/services/pvp-generator/`
+3. Crear 3 componentes en `src/app/pages/pvp-generator/`
+4. Integrar en app.routes.ts
+5. Tests manuales en localhost:4200
+
+**Dónde empezar:**
+- Lee `docs/pvp-generator/architecture.md` (15 min)
+- Lee `docs/pvp-generator/implementation.md` (código listo)
+- Copia/pega los servicios en TypeScript
+
+**Decisiones ya aprobadas:**
+- ✅ Módulo integrado (no separado)
+- ✅ localStorage['pgsharp_pvp'] (no .dat)
+- ✅ Export como Feed objects (compatible PGSharp)
+
+**Expected output:**
+- Importa GL, UL, ML desde PVPoke
+- Muestra preview con IVs exactos
+- Convierte a Feeds guardables en .dat
+
+---
+
+## Tareas futuras (backlog)
 
 Ver [backlog.md](backlog.md) para detalle completo.
 

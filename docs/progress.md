@@ -87,8 +87,33 @@
 
 ---
 
+## PVP Generator — Nueva funcionalidad (2026-04-07)
+
+**Status:** ✅ Análisis y documentación completados
+
+Se realizó análisis exhaustivo desde 3 perspectivas:
+
+**Arquitecto SR:**
+- Decisión: Módulo integrado (no separado) ✅
+- Almacenamiento: localStorage separado + export como Feed ✅
+- Estructura: 4 servicios + 3 componentes ✅
+
+**Desarrollador SR:**
+- API: PVPoke (CORS OK, sin autenticación) ✅
+- Rate limit: ~10 req/min (caché 1 hora TTL) ✅
+- Error handling: timeout 5s + retry + offline ✅
+
+**Analista SR:**
+- 8 User Stories con criterios de aceptación ✅
+- 3 sprints: MVP (2d) + Persistencia (2d) + Polish (1d) ✅
+- Roadmap futuro: Defenders, Mega, Raids, Attackers, Research ✅
+
+**Documentación entregada:** 7 archivos, 2000+ líneas en `docs/pvp-generator/`
+
+---
+
 ## Repositorio
 
 - **Remoto:** https://github.com/geovannyemf/pgsharp_manager.git
 - **Rama principal:** `main`
-- **Rama de fixes:** `feature/fix-dat-parser` (mergeada)
+- **Última acción:** Commit de documentación PVP Generator (9627b51)

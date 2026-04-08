@@ -1,0 +1,53 @@
+<section class="results-section">
+  <div class="tabs">
+    <button
+      *ngFor="let league of leagues"
+      class="tab"
+      [class.active]="currentLeague === league.id"
+      (click)="selectLeague(league.id)"
+    >
+      {{ league.icon }} {{ league.label }}
+    </button>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Pokémon</th>
+          <th>ATK</th>
+          <th>DEF</th>
+          <th>HP</th>
+          <th>LV</th>
+          <th>CP</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let pokemon of mockData">
+          <td class="rank-cell">
+            <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
+          </td>
+          <td class="pokemon-cell">{{ pokemon.pokemon }}</td>
+          <td class="iv-cell">
+            <span class="iv-val atk">{{ pokemon.atk }}</span>
+          </td>
+          <td class="iv-cell">
+            <span class="iv-val def">{{ pokemon.def }}</span>
+          </td>
+          <td class="iv-cell">
+            <span class="iv-val hp">{{ pokemon.hp }}</span>
+          </td>
+          <td class="level-cell">{{ pokemon.level }}</td>
+          <td class="cp-cell">{{ pokemon.cp }}</td>
+          <td class="score-cell">{{ pokemon.score }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-footer">
+    Mostrando {{ mockData.length }} de {{ mockData.length }} resultados
+  </div>
+</section>

@@ -1,0 +1,94 @@
+.league-selector-section {
+  padding: 24px 40px;
+}
+
+.league-container h2 {
+  font-size: 1.2rem;
+  margin: 0 0 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+.leagues-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.league-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.league-card:hover {
+  border-color: var(--muted);
+  background-color: var(--surface2);
+}
+
+.league-card.active {
+  border-color: var(--accent);
+  background-color: rgba(255, 61, 107, 0.08);
+}
+
+.card-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.league-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.league-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.league-icon {
+  font-size: 1.2rem;
+}
+
+.league-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.checkmark {
+  color: var(--success);
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .league-selector-section {
+    padding: 20px;
+  }
+
+  .leagues-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .league-card {
+    padding: 12px;
+  }
+}

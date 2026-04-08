@@ -1,0 +1,14 @@
+<section class="json-section">
+  <h2>JSON Output (hlfeeds compatible)</h2>
+
+  <textarea readonly class="json-textarea">{{ jsonString }}</textarea>
+
+  <div class="json-toolbar">
+    <button class="btn btn-secondary" (click)="copyToClipboard()" disabled>
+      📋 Copiar JSON
+    </button>
+    <button class="btn btn-success" (click)="downloadJson()" disabled>
+      💾 Descargar JSON
+    </button>
+  </div>
+</section>

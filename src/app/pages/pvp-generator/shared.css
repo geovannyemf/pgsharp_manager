@@ -1,0 +1,137 @@
+/* PVP Generator — Shared CSS Variables and Global Styles */
+
+:root {
+  /* Base Theme (Dark Mode) */
+  --bg: #0a0c14;
+  --surface: #111420;
+  --surface2: #181c2e;
+  --border: #2a2f4a;
+  --text: #e8eaf6;
+  --muted: #5c6385;
+
+  /* League Colors (with glow) */
+  --gl: #ff3d6b;     /* Great League — Rosa/Magenta */
+  --ul: #00e5ff;     /* Ultra League — Cyan */
+  --ml: #c6a500;     /* Master League — Oro */
+  --electric: #ffe135;  /* Electric Cup — Amarillo */
+  --fantasy: #b388ff;   /* Fantasy Cup — Púrpura */
+  --spring: #69f0ae;    /* Spring Cup — Verde */
+
+  /* Status Colors */
+  --success: #00e676;
+  --error: #ff3d6b;
+  --warn: #ff9100;
+
+  /* Accents */
+  --accent: #ff3d6b;
+  --accent2: #00e5ff;
+  --accent3: #c6a500;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Oxanium', sans-serif;
+  font-weight: 800;
+}
+
+body {
+  font-family: 'Oxanium', sans-serif;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+/* Button Base Styles */
+.btn {
+  padding: 10px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Oxanium', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #ff6b8a;
+  box-shadow: 0 0 12px rgba(255, 61, 107, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--muted);
+}
+
+.btn-success {
+  background: var(--success);
+  color: #000;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #00ff99;
+}
+
+/* Form Fields */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field-group input {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-family: 'Oxanium', sans-serif;
+  font-size: 0.9rem;
+  min-width: 120px;
+  transition: all 0.2s ease;
+}
+
+.field-group input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(255, 61, 107, 0.3);
+}
+
+/* Badge */
+.badge {
+  display: inline-block;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid var(--accent2);
+  color: var(--accent2);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

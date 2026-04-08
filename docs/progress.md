@@ -3,8 +3,8 @@
 ## Estado actual
 
 **Fecha:** 2026-04-07  
-**Rama activa:** feature/fix-dat-parser → mergeada a `main`  
-**Estado general:** ✅ FUNCIONAL — Importa, edita, exporta y re-importa sin errores. Validado en UI y en PGSharp.
+**Rama activa:** feature/pvp-generator-sprint-1  
+**Estado general:** ✅ DISEÑO Y PLANIFICACIÓN COMPLETADOS — PVP Generator listo para implementación (Sprint 1)
 
 ---
 
@@ -89,7 +89,7 @@
 
 ## PVP Generator — Nueva funcionalidad (2026-04-07)
 
-**Status:** ✅ Análisis y documentación completados
+**Status:** ✅ Análisis, documentación y planificación completados
 
 Se realizó análisis exhaustivo desde 3 perspectivas:
 
@@ -108,7 +108,18 @@ Se realizó análisis exhaustivo desde 3 perspectivas:
 - 3 sprints: MVP (2d) + Persistencia (2d) + Polish (1d) ✅
 - Roadmap futuro: Defenders, Mega, Raids, Attackers, Research ✅
 
-**Documentación entregada:** 7 archivos, 2000+ líneas en `docs/pvp-generator/`
+**Documentación entregada:** 11 archivos en `docs/pvp-generator/`
+- overview.md (análisis)
+- architecture.md (decisiones arquitectónicas)
+- api-reference.md (endpoints)
+- requirements.md (user stories iniciales)
+- implementation.md (código TypeScript listo)
+- user-guide.md (guía de usuario)
+- **[NUEVO] wireframe.md** — Estructura de componentes y layout
+- **[NUEVO] design.md** — Diseño visual completo
+- **[NUEVO] sprint-plan.md** — Plan detallado del Sprint 1
+- **[NUEVO] user-stories.md** — User stories formales con AC
+- README.md (overview)
 
 ---
 

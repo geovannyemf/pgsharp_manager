@@ -40,6 +40,8 @@ PGSharp Manager es la **fuente de verdad** de la configuración de PGSharp. El u
 | Archivo | Cuándo leerlo |
 |---------|--------------|
 | `docs/architecture.md` | **Siempre** — arquitectura, estructura, convenciones |
+| `docs/business-logic.md` | Para entender modelos, reglas de negocio y restricciones del .dat |
+| `docs/dat-import-export-guide.md` | Antes de tocar parseDat/exportDat — historia completa de fixes |
 | `docs/backlog.md` | Para ver criterios de aceptación de cualquier US |
 | `docs/sprint.md` | Para ver el plan de sprints y US activo |
 
@@ -66,4 +68,4 @@ NODE_ENV=production (build)
 ## CONTEXTO VIVO — leer siempre al iniciar
 
 @docs/progress.md
-@docs/active-task.md
+@docs/active_task.md

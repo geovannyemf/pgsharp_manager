@@ -1,0 +1,94 @@
+# Progress — PGSharp Manager
+
+## Estado actual
+
+**Fecha:** 2026-04-07  
+**Rama activa:** feature/fix-dat-parser → mergeada a `main`  
+**Estado general:** ✅ FUNCIONAL — Importa, edita, exporta y re-importa sin errores. Validado en UI y en PGSharp.
+
+---
+
+## Hitos del proyecto
+
+| Fecha | Hito | Estado |
+|-------|------|--------|
+| 2026-04-05 | Scaffolding inicial Angular + modelos | ✅ |
+| 2026-04-05 | Parser básico del .dat funcionando | ✅ |
+| 2026-04-05 | CRUD de Feeds, Raids, Quests, Favs | ✅ |
+| 2026-04-05 | Identificación de BUG-01 (feeds mezclados) | ✅ |
+| 2026-04-05 | Identificación de BUG-02 (rawDat no persiste) | ✅ |
+| 2026-04-06 | FIX-1 a FIX-3: Primera ronda de fixes | ✅ |
+| 2026-04-06 | FIX-4 a FIX-7: Segunda ronda de fixes de exportación | ✅ |
+| 2026-04-07 | FIX-8: Reimport mostraba 0 items — offset acumulado incorrecto | ✅ |
+| 2026-04-07 | Merge a main + push a repositorio remoto | ✅ |
+| 2026-04-07 | Validación final: importa OK en UI + acepta en PGSharp | ✅ |
+
+---
+
+## Historial completo de fixes
+
+### FIX-1 — Word-boundary check en parseDat
+- **Commit:** `51c8ffb`
+- **Problema:** `findKeyIndex()` con word-boundary rechazaba todas las keys
+- **Impacto:** Parser no encontraba ninguna sección del .dat
+- **Solución:** Remover word-boundary check innecesario — el orden longest-first + `occupiedRanges` ya previene colisiones
+
+### FIX-2 — Persistencia de rawDat en localStorage
+- **Commit:** parte de `5f82cf7`
+- **Problema:** rawDat no se guardaba entre sesiones
+- **Impacto:** Usuario debía recargar el .dat cada vez que abría la app
+- **Solución:** Serializar rawDat como Base64 en localStorage
+
+### FIX-3 — Buscar en bytes, no en string
+- **Commit:** parte de `5f82cf7`
+- **Problema:** exportDat() buscaba en el string decodificado pero calculaba offsets en el buffer original
+- **Impacto:** Offsets desalineados por bytes no-UTF8 → exportación corrupta
+- **Solución:** Buscar directamente en Uint8Array con `findKeyIndexInBytes()`
+
+### FIX-4 — Export truncaba archivo en primer reemplazo
+- **Commit:** `c98fd6c`
+- **Problema:** Al reemplazar la primera sección, el buffer se recortaba y las demás secciones desaparecían
+- **Impacto:** Archivo exportado con solo 1 sección válida
+- **Solución:** Reemplazos de atrás hacia adelante (orden descendente)
+
+### FIX-5 — word-boundary check en findKeyIndexInBytes
+- **Commit:** `2342bf4`
+- **Problema:** `findKeyIndexInBytes()` tenía word-boundary que prevenía encontrar keys
+- **Impacto:** Export no encontraba ninguna sección para reemplazar
+- **Solución:** Remover check — la colisión se maneja con `occupiedRanges`
+
+### FIX-6 — Colisión "hlfeeds" dentro de "hlfeedsraid"
+- **Commit:** `93e59f9`
+- **Problema:** Al buscar `hlfeeds` encontraba su posición dentro de `hlfeedsraid`
+- **Impacto:** Export sobreescribía el JSON de raids con el de feeds
+- **Solución:** `findKeyIndexInBytesWithExclusion()` — salta rangos ya ocupados
+
+### FIX-7 — Bytes de longitud big-endian no se actualizaban
+- **Commit:** `6c97693`
+- **Problema:** Java serialization requiere 2 bytes de longitud antes del JSON; no se actualizaban
+- **Impacto:** PGSharp leía longitud incorrecta → "Unknown error" al importar
+- **Solución:** Calcular y escribir `[len_hi][len_lo]` en posición `idx + keyLen + 1`
+
+### FIX-8 — Offset acumulado incorrecto en múltiples reemplazos
+- **Commit:** `d08fce0`
+- **Problema:** `lengthOffsetAdjustment` se sumaba a `lengthBytePos` y `oldStart` en cada iteración
+- **Impacto:** Con 2+ secciones, los bytes de longitud se escribían en posiciones equivocadas → reimport vacío (0 feeds, 0 raids)
+- **Solución:** Remover `lengthOffsetAdjustment` de las posiciones — en orden descendente las posiciones ya son correctas en el buffer actual
+
+---
+
+## Deuda técnica conocida
+
+| Ítem | Prioridad | Notas |
+|------|-----------|-------|
+| No hay tests automatizados | Media | Se creó `test-fix8.js` con Playwright pero no está integrado en CI |
+| localStorage puede desbordarse en archivos grandes | Baja | Considerar IndexedDB si rawDat > 5MB |
+| Export sin cambios debería ser idéntico al original | Baja | Validar byte a byte después de round-trip |
+
+---
+
+## Repositorio
+
+- **Remoto:** https://github.com/geovannyemf/pgsharp_manager.git
+- **Rama principal:** `main`
+- **Rama de fixes:** `feature/fix-dat-parser` (mergeada)

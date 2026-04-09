@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"https://pvpoke.com/data/rankings/great/overall/\")",
+      "Bash(curl -s \"https://pvpoke.com/api/v1/rankings/great/\")",
+      "Bash(curl -s \"https://pvpoke.com/rankings\")"
+    ]
+  }
+}

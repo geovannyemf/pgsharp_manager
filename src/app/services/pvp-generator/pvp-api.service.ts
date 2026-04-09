@@ -1,12 +1,14 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
-import { timeout, retry } from 'rxjs/operators';
+import { Injectable, inject } from '@angular/core';
 import { PvpResponse } from '../../models/pvp-generator/pvp-ranking.model';
+import { PvpMockDataService } from './pvp-mock-data.service';
 
+/**
+ * PVP API Service
+ * Currently uses mock data (TODO: integrate real PVPoke API when endpoint is available)
+ */
 @Injectable({ providedIn: 'root' })
 export class PvpApiService {
-  constructor(private http: HttpClient) {}
+  private mockData = inject(PvpMockDataService);
 
   async getLeagueRankings(
     cup: string,
@@ -15,19 +17,16 @@ export class PvpApiService {
     maxLevel: number = 51
   ): Promise<PvpResponse[]> {
     try {
-      const url = `https://pvpoke.com/data/rankings/${cup}/overall/`;
-      const response = await firstValueFrom(
-        this.http.get<any>(url).pipe(
-          timeout(5000),
-          retry(1)
-        )
-      );
+      // TODO: Replace with real PVPoke API call
+      // Current: Using mock data for MVP
+      // Issue: PVPoke doesn't expose public JSON API endpoint
+      const data = await this.mockData.getMockLeagueData(cup, topN);
 
-      if (!response || !Array.isArray(response)) {
+      if (!data || !Array.isArray(data)) {
         throw new Error('Invalid response format');
       }
 
-      return response.slice(0, topN);
+      return data.slice(0, topN);
     } catch (error) {
       console.error(`Error fetching ${cup}:`, error);
       throw error;

@@ -48,6 +48,8 @@ export class PvpGeneratorComponent {
   selectedLeagues = signal<Set<string>>(new Set());
   currentLeague = signal<string>('great');
   resultsByLeague = signal<Map<string, PvpRanking[]>>(new Map());
+  currentTableRankings = signal<PvpRanking[]>([]);
+  currentJsonData = signal<FeedData[]>([]);
   isLoading = signal(false);
   progressLog = signal<LogEntry[]>([]);
   progressPercent = signal(0);
@@ -105,19 +107,19 @@ export class PvpGeneratorComponent {
         if (firstLeague) {
           this.currentLeague.set(firstLeague);
 
-          // Update results table with first league data
+          // Update table with first league data (reactive via signal)
+          const tableData = results.get(firstLeague) || [];
+          this.currentTableRankings.set(tableData);
+
+          // Clear selections
           if (this.resultsTable) {
-            this.resultsTable.mockData = results.get(firstLeague) || [];
             this.resultsTable.selectedPokemon.clear();
           }
         }
 
-        // Generate JSON output
+        // Generate JSON output (reactive via signal)
         const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results);
-        if (this.jsonOutput) {
-          this.jsonOutput.mockJsonData = feedsJson;
-          this.jsonOutput.jsonString = JSON.stringify(feedsJson, null, 2);
-        }
+        this.currentJsonData.set(feedsJson);
 
         this.notif.show(`✅ ${selected.length} ligas cargadas correctamente`);
       }
@@ -139,9 +141,35 @@ export class PvpGeneratorComponent {
     const results = this.resultsByLeague();
     const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results, selectedIds);
 
-    // Add to StateService feeds
-    feedsJson.forEach(feed => {
-      this.state.addFeed(feed as any);
+    // Add to StateService feeds with defaults
+    feedsJson.forEach((feedData: any) => {
+      const feed = {
+        name: feedData.name,
+        pokemons: feedData.pokemons || [],
+        checkAll: false,
+        level: feedData.level || 1,
+        lvmax: feedData.lvmax || 51,
+        minIV: 0,
+        maxIV: 100,
+        onlyShiny: false,
+        attrMode: 0,
+        minatk: feedData.minAtk || 0,
+        maxatk: feedData.maxAtk || 15,
+        mindef: feedData.minDef || 0,
+        maxdef: feedData.maxDef || 15,
+        minsta: feedData.minSta || 0,
+        maxsta: feedData.maxSta || 15,
+        gender: 0,
+        form: 0,
+        size: 0,
+        notif: feedData.notif || true,
+        distance: 0,
+        priority: 0,
+        shiny: false,
+        sortValue: 0,
+        sortDirection: 0,
+      };
+      this.state.addFeed(feed);
     });
 
     this.notif.show(`✅ ${selectedCount} pokémon agregados a Feeds`);

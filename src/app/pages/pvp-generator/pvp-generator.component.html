@@ -14,10 +14,12 @@
     [logEntries]="progressLog()"
     [visible]="isLoading()"
   ></app-progress-indicator>
-  <app-results-table></app-results-table>
+  <app-results-table
+    [rankings]="currentTableRankings()"
+  ></app-results-table>
   <app-json-output
     #jsonOutput
-    [jsonData]="exporterService.generateMultiLeagueFeedsJson(resultsByLeague())"
+    [jsonData]="currentJsonData()"
     (addToFeeds)="onAddToFeeds()"
   ></app-json-output>
 </div>

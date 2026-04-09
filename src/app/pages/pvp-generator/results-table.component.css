@@ -2,6 +2,29 @@
   padding: 24px 40px;
 }
 
+.selection-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  background-color: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.selection-toolbar .btn {
+  padding: 6px 12px;
+  font-size: 0.75rem;
+}
+
+.selection-counter {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .tabs {
   display: flex;
   gap: 8px;
@@ -62,6 +85,11 @@
   border-right: 1px solid var(--border);
 }
 
+.results-table th.checkbox-col {
+  width: 40px;
+  text-align: center;
+}
+
 .results-table th:last-child {
   border-right: none;
 }
@@ -76,12 +104,36 @@
   border-right: none;
 }
 
+.results-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
 .results-table tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.02);
 }
 
+.results-table tbody tr.selected {
+  background-color: rgba(255, 61, 107, 0.12);
+}
+
+.results-table tbody tr.selected:hover {
+  background-color: rgba(255, 61, 107, 0.18);
+}
+
 .results-table tbody tr:not(:last-child) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.checkbox-col {
+  width: 40px;
+  text-align: center;
+}
+
+.row-checkbox {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--accent);
 }
 
 .rank-cell {

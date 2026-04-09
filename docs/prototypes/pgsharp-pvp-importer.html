@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGSharp PVP Rank Importer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;600;800&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --bg: #0a0c14;
+    --surface: #111420;
+    --surface2: #181c2e;
+    --border: #2a2f4a;
+    --accent: #ff3d6b;
+    --accent2: #00e5ff;
+    --accent3: #ffe135;
+    --text: #e8eaf6;
+    --muted: #5c6385;
+    --success: #00e676;
+    --warn: #ff9100;
+    --gl: #ff3d6b;
+    --ul: #00e5ff;
+    --ml: #c6a500;
+    --electric: #ffe135;
+    --fantasy: #b388ff;
+    --spring: #69f0ae;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Oxanium', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid noise background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: linear-gradient(180deg, rgba(255,61,107,0.08) 0%, transparent 100%);
+  }
+
+  .logo-icon {
+    width: 52px; height: 52px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 0 24px rgba(255,61,107,0.5);
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+  .badge {
+    margin-left: auto;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* League selector */
+  .section-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .leagues-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .league-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+  }
+
+  .league-card:hover { border-color: var(--accent2); background: var(--surface2); }
+
+  .league-card.active {
+    border-color: var(--accent);
+    background: rgba(255,61,107,0.08);
+    box-shadow: 0 0 16px rgba(255,61,107,0.15);
+  }
+
+  .league-card .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .league-card span {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .check-icon {
+    margin-left: auto;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .league-card.active .check-icon { opacity: 1; }
+
+  /* Options row */
+  .options-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-group label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .field-group input, .field-group select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-family: 'Oxanium', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s;
+    min-width: 120px;
+  }
+
+  .field-group input:focus, .field-group select:focus {
+    border-color: var(--accent2);
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Oxanium', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255,61,107,0.35);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #ff1f55;
+    box-shadow: 0 4px 28px rgba(255,61,107,0.55);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.45; cursor: not-allowed; transform: none;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+  }
+  .btn-secondary:hover { background: rgba(0,229,255,0.08); }
+
+  .btn-success {
+    background: var(--success);
+    color: #000;
+    box-shadow: 0 4px 20px rgba(0,230,118,0.3);
+  }
+  .btn-success:hover { box-shadow: 0 4px 28px rgba(0,230,118,0.5); transform: translateY(-1px); }
+
+  /* Progress */
+  .progress-wrap {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+
+  .progress-wrap.visible { display: block; }
+
+  .progress-bar-bg {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    margin: 12px 0 8px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .progress-log {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    height: 70px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .log-line { color: var(--accent2); }
+  .log-line.ok { color: var(--success); }
+  .log-line.err { color: var(--accent); }
+
+  /* Results table */
+  .results-section { display: none; }
+  .results-section.visible { display: block; }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .results-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .rtab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .rtab.active {
+    color: var(--text);
+    border-color: var(--accent);
+    background: rgba(255,61,107,0.1);
+  }
+
+  .rtab:hover:not(.active) { color: var(--text); border-color: var(--muted); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  td {
+    padding: 11px 16px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(42,47,74,0.5);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+
+  .rank-1 { background: rgba(255,225,53,0.2); color: var(--electric); border: 1px solid rgba(255,225,53,0.4); }
+  .rank-2 { background: rgba(224,224,224,0.1); color: #e0e0e0; border: 1px solid rgba(200,200,200,0.3); }
+  .rank-3 { background: rgba(255,145,0,0.15); color: var(--warn); border: 1px solid rgba(255,145,0,0.35); }
+  .rank-other { background: rgba(92,99,133,0.2); color: var(--muted); border: 1px solid var(--border); }
+
+  .iv-chip {
+    display: inline-flex;
+    gap: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .iv-val {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .iv-val.atk { color: var(--accent); }
+  .iv-val.def { color: var(--accent2); }
+  .iv-val.hp  { color: var(--success); }
+
+  .lv-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent3);
+  }
+
+  .dex-num {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .pokemon-name { font-weight: 600; }
+
+  /* JSON output */
+  .json-section { display: none; margin-top: 24px; }
+  .json-section.visible { display: block; }
+
+  .json-box {
+    background: #080b12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .json-toolbar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .json-toolbar span {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .json-toolbar .toolbar-btns { display: flex; gap: 8px; }
+
+  textarea#jsonOutput {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #a8ff78;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    padding: 18px 20px;
+    height: 380px;
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+  }
+
+  /* Toasts */
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--success);
+    color: var(--success);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .stat-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .pulsing { animation: pulse 1.5s infinite; }
+
+  @media (max-width: 600px) {
+    header { padding: 20px; }
+    .container { padding: 20px 16px; }
+    .options-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">⚔️</div>
+  <div>
+    <h1>PGSharp <span>PVP</span> Rank Importer</h1>
+    <p>Obtén top rankings de PVPoke y genera JSON para PGSharp hlfeeds</p>
+  </div>
+  <span class="badge">v2.0</span>
+</header>
+
+<div class="container">
+
+  <!-- Liga selector -->
+  <div class="section-title">Selecciona ligas a importar</div>
+  <div class="leagues-grid" id="leaguesGrid"></div>
+
+  <!-- Options -->
+  <div class="options-row">
+    <div class="field-group">
+      <label>Top N pokémon</label>
+      <input type="number" id="topN" value="10" min="1" max="50">
+    </div>
+    <div class="field-group">
+      <label>Nivel mínimo (level)</label>
+      <input type="number" id="minLevel" value="1" min="1" max="51">
+    </div>
+    <div class="field-group">
+      <label>Nivel máximo (lvmax)</label>
+      <input type="number" id="maxLevel" value="51" min="1" max="51">
+    </div>
+    <div class="field-group">
+      <label>Distancia (km)</label>
+      <input type="number" id="distance" value="0" min="0">
+    </div>
+    <button class="btn btn-primary" id="fetchBtn" onclick="startFetch()">
+      <span>⚡</span> Obtener rankings
+    </button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:0.8rem;font-weight:600;letter-spacing:0.1em;">PROCESANDO LIGAS...</span>
+      <span id="progressCount" style="font-size:0.8rem;color:var(--muted);font-family:'Share Tech Mono'">0/0</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="progress-log" id="progressLog"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-section" id="resultsSection">
+    <div class="results-header">
+      <div>
+        <div class="section-title">Resultados por liga</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="showJson()">📋 Ver JSON</button>
+        <button class="btn btn-success" onclick="copyJson()">⬇️ Copiar JSON</button>
+        <button class="btn btn-success" onclick="downloadJson()">💾 Descargar JSON</button>
+      </div>
+    </div>
+
+    <div class="results-tabs" id="resultsTabs"></div>
+    <div id="resultsTable"></div>
+  </div>
+
+  <!-- JSON Output -->
+  <div class="json-section" id="jsonSection">
+    <div class="json-box">
+      <div class="json-toolbar">
+        <span>JSON — hlfeeds compatible con PGSharp</span>
+        <div class="toolbar-btns">
+          <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.78rem;" onclick="copyJson()">Copiar</button>
+          <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.78rem;" onclick="downloadJson()">Descargar</button>
+        </div>
+      </div>
+      <textarea id="jsonOutput" readonly></textarea>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== LEAGUES CONFIG ==========
+const LEAGUES = [
+  { id: 'great',    label: 'Great League',    cp: 1500, color: '#ff3d6b', dot: 'var(--gl)',       cup: 'all', icon: '🏆' },
+  { id: 'ultra',    label: 'Ultra League',    cp: 2500, color: '#00e5ff', dot: 'var(--ul)',       cup: 'all', icon: '💎' },
+  { id: 'master',   label: 'Master League',   cp: 10000,color: '#c6a500', dot: 'var(--ml)',       cup: 'all', icon: '👑' },
+  { id: 'electric', label: 'Electric Cup',    cp: 1500, color: '#ffe135', dot: 'var(--electric)', cup: 'electric', icon: '⚡' },
+  { id: 'fantasy',  label: 'Fantasy Cup',     cp: 1500, color: '#b388ff', dot: 'var(--fantasy)',  cup: 'fantasy',  icon: '🦋' },
+  { id: 'spring',   label: 'Spring Cup',      cp: 1500, color: '#69f0ae', dot: 'var(--spring)',   cup: 'spring',   icon: '🌸' },
+];
+
+// PVPoke API endpoints
+// PVPoke exposes rankings at: https://pvpoke.com/data/rankings/{cup}/overall/{cp}/
+// Mirror via allRankings endpoint
+const PVPOKE_BASE = 'https://pvpoke.com/data/rankings';
+
+// Selected leagues
+let selectedLeagues = new Set(['great']);
+// Fetched data: { leagueId: [{speciesId, pokemonName, rank, atk, def, hp, level, dexNum}] }
+let rankingData = {};
+
+// ========== RENDER LEAGUE CARDS ==========
+function renderLeagues() {
+  const grid = document.getElementById('leaguesGrid');
+  grid.innerHTML = '';
+  LEAGUES.forEach(lg => {
+    const card = document.createElement('div');
+    card.className = 'league-card' + (selectedLeagues.has(lg.id) ? ' active' : '');
+    card.innerHTML = `
+      <div class="dot" style="background:${lg.color};box-shadow:0 0 8px ${lg.color}88;"></div>
+      <span>${lg.icon} ${lg.label}</span>
+      <span class="check-icon">✓</span>
+    `;
+    card.onclick = () => {
+      if (selectedLeagues.has(lg.id)) selectedLeagues.delete(lg.id);
+      else selectedLeagues.add(lg.id);
+      renderLeagues();
+    };
+    grid.appendChild(card);
+  });
+}
+
+// ========== FETCH RANKINGS ==========
+async function startFetch() {
+  if (selectedLeagues.size === 0) { showToast('⚠️ Selecciona al menos una liga', 'warn'); return; }
+
+  const topN = parseInt(document.getElementById('topN').value) || 10;
+  rankingData = {};
+
+  document.getElementById('progressWrap').classList.add('visible');
+  document.getElementById('resultsSection').classList.remove('visible');
+  document.getElementById('jsonSection').classList.remove('visible');
+  document.getElementById('fetchBtn').disabled = true;
+  document.getElementById('progressLog').innerHTML = '';
+
+  const leagues = LEAGUES.filter(l => selectedLeagues.has(l.id));
+  let done = 0;
+
+  for (const lg of leagues) {
+    updateProgress(done, leagues.length, `Fetching ${lg.label}...`);
+    try {
+      const data = await fetchLeagueRanking(lg, topN);
+      rankingData[lg.id] = data;
+      logLine(`✓ ${lg.label}: ${data.length} pokémon obtenidos`, 'ok');
+    } catch(e) {
+      logLine(`✗ ${lg.label}: ${e.message}`, 'err');
+      rankingData[lg.id] = [];
+    }
+    done++;
+    updateProgress(done, leagues.length, done === leagues.length ? 'Completado ✓' : `Siguiente: ${leagues[done]?.label || ''}`);
+  }
+
+  document.getElementById('fetchBtn').disabled = false;
+  renderResults();
+  renderJson();
+
+  document.getElementById('resultsSection').classList.add('visible');
+  showToast('✅ Rankings importados correctamente');
+}
+
+async function fetchLeagueRanking(lg, topN) {
+  // PVPoke ranking URL format
+  const cup = lg.cup === 'all' ? 'all' : lg.cup;
+  const cp = lg.cp;
+  const url = `${PVPOKE_BASE}/${cup}/overall/${cp}/`;
+
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const json = await resp.json();
+
+  return json.slice(0, topN).map((mon, i) => {
+    const ivs = mon.ivs || {};
+    // PVPoke provides ivs.atk, ivs.def, ivs.hp and ivs.level
+    return {
+      rank: i + 1,
+      speciesId: mon.speciesId || mon.id || '',
+      pokemonName: mon.speciesName || mon.name || mon.speciesId || '',
+      dexNum: mon.dex || extractDex(mon.speciesId),
+      atk: ivs.atk ?? 0,
+      def: ivs.def ?? 15,
+      hp:  ivs.hp  ?? 15,
+      level: ivs.level ?? 20,
+      cp: ivs.cp || 0,
+      score: mon.score || 0,
+    };
+  });
+}
+
+// Fallback: extract dex number from speciesId using a local map
+// This map covers the most common PVP mons; for unknowns returns 0
+const DEX_MAP = {
+  bulbasaur:1,ivysaur:2,venusaur:3,charmander:4,charmeleon:5,charizard:6,squirtle:7,wartortle:8,blastoise:9,
+  caterpie:10,metapod:11,butterfree:12,weedle:13,kakuna:14,beedrill:15,pidgey:16,pidgeot:18,rattata:19,
+  raticate:20,spearow:21,fearow:22,ekans:23,arbok:24,pikachu:25,raichu:26,sandshrew:27,sandslash:28,
+  nidoranf:29,nidorina:30,nidoqueen:31,nidoranm:32,nidorino:33,nidoking:34,clefairy:35,clefable:36,
+  vulpix:37,ninetales:38,jigglypuff:39,wigglytuff:40,zubat:41,golbat:42,oddish:43,gloom:44,vileplume:45,
+  paras:46,parasect:47,venonat:48,venomoth:49,diglett:50,dugtrio:51,meowth:52,persian:53,psyduck:54,
+  golduck:55,mankey:56,primeape:57,growlithe:58,arcanine:59,poliwag:60,poliwhirl:61,poliwrath:62,
+  abra:63,kadabra:64,alakazam:65,machop:66,machoke:67,machamp:68,bellsprout:69,weepinbell:70,victreebel:71,
+  tentacool:72,tentacruel:73,geodude:74,graveler:75,golem:76,ponyta:77,rapidash:78,slowpoke:79,slowbro:80,
+  magnemite:81,magneton:82,farfetchd:83,doduo:84,dodrio:85,seel:86,dewgong:87,grimer:88,muk:89,
+  shellder:90,cloyster:91,gastly:92,haunter:93,gengar:94,onix:95,drowzee:96,hypno:97,krabby:98,
+  kingler:99,voltorb:100,electrode:101,exeggcute:102,exeggutor:103,cubone:104,marowak:105,hitmonlee:106,
+  hitmonchan:107,lickitung:108,koffing:109,weezing:110,rhyhorn:111,rhydon:112,chansey:113,tangela:114,
+  kangaskhan:115,horsea:116,seadra:117,goldeen:118,seaking:119,staryu:120,starmie:121,mrmime:122,
+  scyther:123,jynx:124,electabuzz:125,magmar:126,pinsir:127,tauros:128,magikarp:129,gyarados:130,
+  lapras:131,ditto:132,eevee:133,vaporeon:134,jolteon:135,flareon:136,porygon:137,omanyte:138,
+  omastar:139,kabuto:140,kabutops:141,aerodactyl:142,snorlax:143,articuno:144,zapdos:145,moltres:146,
+  dratini:147,dragonair:148,dragonite:149,mewtwo:150,mew:151,
+  chikorita:152,bayleef:153,meganium:154,cyndaquil:155,quilava:156,typhlosion:157,totodile:158,
+  croconaw:159,feraligatr:160,sentret:161,furret:162,hoothoot:163,noctowl:164,ledyba:165,ledian:166,
+  spinarak:167,ariados:168,crobat:169,chinchou:170,lanturn:171,pichu:172,cleffa:173,igglybuff:174,
+  togepi:175,togetic:176,natu:177,xatu:178,mareep:179,flaaffy:180,ampharos:181,bellossom:182,
+  marill:183,azumarill:184,sudowoodo:185,politoed:186,hoppip:187,skiploom:188,jumpluff:189,aipom:190,
+  sunkern:191,sunflora:192,yanma:193,wooper:194,quagsire:195,espeon:196,umbreon:197,murkrow:198,
+  slowking:199,misdreavus:200,unown:201,wobbuffet:202,girafarig:203,pineco:204,forretress:205,
+  dunsparce:206,gligar:207,steelix:208,snubbull:209,granbull:210,qwilfish:211,scizor:212,shuckle:213,
+  heracross:214,sneasel:215,teddiursa:216,ursaring:217,slugma:218,magcargo:219,swinub:220,piloswine:221,
+  corsola:222,remoraid:223,octillery:224,delibird:225,mantine:226,skarmory:227,houndour:228,
+  houndoom:229,kingdra:230,phanpy:231,donphan:232,porygon2:233,stantler:234,smeargle:235,tyrogue:236,
+  hitmontop:237,smoochum:238,elekid:239,magby:240,miltank:241,blissey:242,raikou:243,entei:244,
+  suicune:245,larvitar:246,pupitar:247,tyranitar:248,lugia:249,hooh:250,celebi:251,
+  treecko:252,grovyle:253,sceptile:254,torchic:255,combusken:256,blaziken:257,mudkip:258,
+  marshtomp:259,swampert:260,poochyena:261,mightyena:262,zigzagoon:263,linoone:264,wurmple:265,
+  silcoon:266,beautifly:267,cascoon:268,dustox:269,lotad:270,lombre:271,ludicolo:272,seedot:273,
+  nuzleaf:274,shiftry:275,taillow:276,swellow:277,wingull:278,pelipper:279,ralts:280,kirlia:281,
+  gardevoir:282,surskit:283,masquerain:284,shroomish:285,breloom:286,slakoth:287,vigoroth:288,
+  slaking:289,nincada:290,ninjask:291,shedinja:292,whismur:293,loudred:294,exploud:295,makuhita:296,
+  hariyama:297,azurill:298,nosepass:299,skitty:300,delcatty:301,sableye:302,mawile:303,aron:304,
+  lairon:305,aggron:306,meditite:307,medicham:308,electrike:309,manectric:310,plusle:311,minun:312,
+  volbeat:313,illumise:314,roselia:315,gulpin:316,swalot:317,carvanha:318,sharpedo:319,wailmer:320,
+  wailord:321,numel:322,camerupt:323,torkoal:324,spoink:325,grumpig:326,spinda:327,trapinch:328,
+  vibrava:329,flygon:330,cacnea:331,cacturne:332,swablu:333,altaria:334,zangoose:335,seviper:336,
+  lunatone:337,solrock:338,barboach:339,whiscash:340,corphish:341,crawdaunt:342,baltoy:343,claydol:344,
+  lileep:345,cradily:346,anorith:347,armaldo:348,feebas:349,milotic:350,castform:351,kecleon:352,
+  shuppet:353,banette:354,duskull:355,dusclops:356,tropius:357,chimecho:358,absol:359,wynaut:360,
+  snorunt:361,glalie:362,spheal:363,sealeo:364,walrein:365,clamperl:366,huntail:367,gorebyss:368,
+  relicanth:369,luvdisc:370,bagon:371,shelgon:372,salamence:373,beldum:374,metang:375,metagross:376,
+  regirock:377,regice:378,registeel:379,latias:380,latios:381,kyogre:382,groudon:383,rayquaza:384,
+  jirachi:385,deoxys:386,
+  turtwig:387,grotle:388,torterra:389,chimchar:390,monferno:391,infernape:392,piplup:393,prinplup:394,
+  empoleon:395,starly:396,staravia:397,staraptor:398,bidoof:399,bibarel:400,kricketot:401,kricketune:402,
+  shinx:403,luxio:404,luxray:405,budew:406,roserade:407,cranidos:408,rampardos:409,shieldon:410,
+  bastiodon:411,burmy:412,wormadam:413,mothim:414,combee:415,vespiquen:416,pachirisu:417,buizel:418,
+  floatzel:419,cherubi:420,cherrim:421,shellos:422,gastrodon:423,ambipom:424,drifloon:425,drifblim:426,
+  buneary:427,lopunny:428,mismagius:429,honchkrow:430,glameow:431,purugly:432,chingling:433,stunky:434,
+  skuntank:435,bronzor:436,bronzong:437,bonsly:438,mimejr:439,happiny:440,chatot:441,spiritomb:442,
+  gible:443,gabite:444,garchomp:445,munchlax:446,riolu:447,lucario:448,hippopotas:449,hippowdon:450,
+  skorupi:451,drapion:452,croagunk:453,toxicroak:454,carnivine:455,finneon:456,lumineon:457,mantyke:458,
+  snover:459,abomasnow:460,weavile:461,magnezone:462,lickilicky:463,rhyperior:464,tangrowth:465,
+  electivire:466,magmortar:467,togekiss:468,yanmega:469,leafeon:470,glaceon:471,gliscor:472,
+  mamoswine:473,porygonz:474,gallade:475,probopass:476,dusknoir:477,froslass:478,rotom:479,
+  uxie:480,mesprit:481,azelf:482,dialga:483,palkia:484,heatran:485,regigigas:486,giratina:487,
+  cresselia:488,phione:489,manaphy:490,darkrai:491,shaymin:492,arceus:493,
+  victini:494,snivy:495,servine:496,serperior:497,tepig:498,pignite:499,emboar:500,oshawott:501,
+  dewott:502,samurott:503,patrat:504,watchog:505,lillipup:506,herdier:507,stoutland:508,purrloin:509,
+  liepard:510,pansage:511,simisage:512,pansear:513,simisear:514,panpour:515,simipour:516,munna:517,
+  musharna:518,pidove:519,tranquill:520,unfezant:521,blitzle:522,zebstrika:523,roggenrola:524,
+  boldore:525,gigalith:526,woobat:527,swoobat:528,drilbur:529,excadrill:530,audino:531,timburr:532,
+  gurdurr:533,conkeldurr:534,tympole:535,palpitoad:536,seismitoad:537,throh:538,sawk:539,sewaddle:540,
+  swadloon:541,leavanny:542,venipede:543,whirlipede:544,scolipede:545,cottonee:546,whimsicott:547,
+  petilil:548,lilligant:549,basculin:550,sandile:551,krokorok:552,krookodile:553,darumaka:554,
+  darmanitan:555,maractus:556,dwebble:557,crustle:558,scraggy:559,scrafty:560,sigilyph:561,yamask:562,
+  cofagrigus:563,tirtouga:564,carracosta:565,archen:566,archeops:567,trubbish:568,garbodor:569,
+  zorua:570,zoroark:571,minccino:572,cinccino:573,gothita:574,gothorita:575,gothitelle:576,solosis:577,
+  duosion:578,reuniclus:579,ducklett:580,swanna:581,vanillite:582,vanillish:583,vanilluxe:584,
+  deerling:585,sawsbuck:586,emolga:587,karrablast:588,escavalier:589,foongus:590,amoonguss:591,
+  frillish:592,jellicent:593,alomomola:594,joltik:595,galvantula:596,ferroseed:597,ferrothorn:598,
+  klink:599,klang:600,klinklang:601,tynamo:602,eelektrik:603,eelektross:604,elgyem:605,beheeyem:606,
+  litwick:607,lampent:608,chandelure:609,axew:610,fraxure:611,haxorus:612,cubchoo:613,beartic:614,
+  cryogonal:615,shelmet:616,accelgor:617,stunfisk:618,mienfoo:619,mienshao:620,druddigon:621,golett:622,
+  golurk:623,pawniard:624,bisharp:625,bouffalant:626,rufflet:627,braviary:628,vullaby:629,mandibuzz:630,
+  heatmor:631,durant:632,deino:633,zweilous:634,hydreigon:635,larvesta:636,volcarona:637,cobalion:638,
+  terrakion:639,virizion:640,tornadus:641,thundurus:642,reshiram:643,zekrom:644,landorus:645,kyurem:646,
+  keldeo:647,meloetta:648,genesect:649,
+  chespin:650,quilladin:651,chesnaught:652,fennekin:653,braixen:654,delphox:655,froakie:656,frogadier:657,
+  greninja:658,bunnelby:659,diggersby:660,fletchling:661,fletchinder:662,talonflame:663,scatterbug:664,
+  spewpa:665,vivillon:666,litleo:667,pyroar:668,flabebe:669,floette:670,florges:671,skiddo:672,
+  gogoat:673,pancham:674,pangoro:675,furfrou:676,espurr:677,meowstic:678,honedge:679,doublade:680,
+  aegislash:681,spritzee:682,aromatisse:683,swirlix:684,slurpuff:685,inkay:686,malamar:687,binacle:688,
+  barbaracle:689,skrelp:690,dragalge:691,clauncher:692,clawitzer:693,helioptile:694,heliolisk:695,
+  tyrunt:696,tyrantrum:697,amaura:698,aurorus:699,sylveon:700,hawlucha:701,dedenne:702,carbink:703,
+  goomy:704,sliggoo:705,goodra:706,klefki:707,phantump:708,trevenant:709,pumpkaboo:710,gourgeist:711,
+  bergmite:712,avalugg:713,noibat:714,noivern:715,xerneas:716,yveltal:717,zygarde:718,diancie:719,
+  hoopa:720,volcanion:721,
+  rowlet:722,dartrix:723,decidueye:724,litten:725,torracat:726,incineroar:727,popplio:728,brionne:729,
+  primarina:730,pikipek:731,trumbeak:732,toucannon:733,yungoos:734,gumshoos:735,grubbin:736,charjabug:737,
+  vikavolt:738,crabrawler:739,crabominable:740,oricorio:741,cutiefly:742,ribombee:743,rockruff:744,
+  lycanroc:745,wishiwashi:746,mareanie:747,toxapex:748,mudbray:749,mudsdale:750,dewpider:751,araquanid:752,
+  fomantis:753,lurantis:754,morelull:755,shiinotic:756,salandit:757,salazzle:758,stufful:759,bewear:760,
+  bounsweet:761,steenee:762,tsareena:763,comfey:764,oranguru:765,passimian:766,wimpod:767,golisopod:768,
+  sandygast:769,palossand:770,pyukumuku:771,typenull:772,silvally:773,minior:774,komala:775,turtonator:776,
+  togedemaru:777,mimikyu:778,bruxish:779,drampa:780,dhelmise:781,jangmoo780:782,hakamoo:783,kommooo:784,
+  tapu_koko:785,tapu_lele:786,tapu_bulu:787,tapu_fini:788,cosmog:789,cosmoem:790,solgaleo:791,
+  lunala:792,nihilego:793,buzzwole:794,pheromosa:795,xurkitree:796,celesteela:797,kartana:798,
+  guzzlord:799,necrozma:800,magearna:801,marshadow:802,poipole:803,naganadel:804,stakataka:805,
+  blacephalon:806,zeraora:807,
+  meltan:808,melmetal:809,
+  grookey:810,thwackey:811,rillaboom:812,scorbunny:813,raboot:814,cinderace:815,sobble:816,drizzile:817,
+  inteleon:818,skwovet:819,greedent:820,rookidee:821,corvisquire:822,corviknight:823,blipbug:824,
+  dottler:825,orbeetle:826,nickit:827,thievul:828,gossifleur:829,eldegoss:830,wooloo:831,dubwool:832,
+  chewtle:833,drednaw:834,yamper:835,boltund:836,rolycoly:837,carkol:838,coalossal:839,applin:840,
+  flapple:841,appletun:842,silicobra:843,sandaconda:844,cramorant:845,arrokuda:846,barraskewda:847,
+  toxel:848,toxtricity:849,sizzlipede:850,centiskorch:851,clobbopus:852,grapploct:853,sinistea:854,
+  polteageist:855,hatenna:856,hattrem:857,hatterene:858,impidimp:859,morgrem:860,grimmsnarl:861,
+  obstagoon:862,perrserker:863,cursola:864,sirfetchd:865,mrmime_g:866,runerigus:867,milcery:868,
+  alcremie:869,falinks:870,pincurchin:871,snom:872,frosmoth:873,stonjourner:874,eiscue:875,indeedee:876,
+  morpeko:877,cufant:878,copperajah:879,dracozolt:880,arctozolt:881,dracovish:882,arctovish:883,
+  duraludon:884,dreepy:885,drakloak:886,dragapult:887,zacian:888,zamazenta:889,eternatus:890,
+  kubfu:891,urshifu:892,zarude:893,regieleki:894,regidrago:895,glastrier:896,spectrier:897,
+  calyrex:898,wyrdeer:899,kleavor:900,ursaluna:901,basculegion:902,sneasler:903,overqwil:904,enamorus:905
+};
+
+function extractDex(speciesId) {
+  if (!speciesId) return 0;
+  // Clean speciesId: remove suffixes like _shadow, _mega, _alolan, _galarian etc
+  const clean = speciesId.toLowerCase()
+    .replace(/_shadow$/, '').replace(/_mega.*$/, '').replace(/_alolan$/, '')
+    .replace(/_galarian$/, '').replace(/_hisuian$/, '').replace(/_paldean$/, '')
+    .replace(/_xl$/, '').replace(/-/g, '_').replace(/\s/g, '_');
+  return DEX_MAP[clean] || DEX_MAP[speciesId.toLowerCase()] || 0;
+}
+
+// ========== PROGRESS HELPERS ==========
+function updateProgress(done, total, msg) {
+  const pct = total === 0 ? 0 : Math.round(done / total * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = `${done}/${total}`;
+  logLine(msg);
+}
+
+function logLine(msg, cls = '') {
+  const log = document.getElementById('progressLog');
+  const d = document.createElement('div');
+  d.className = 'log-line ' + cls;
+  d.textContent = '> ' + msg;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ========== RENDER RESULTS ==========
+let activeTab = null;
+
+function renderResults() {
+  const tabs = document.getElementById('resultsTabs');
+  const table = document.getElementById('resultsTable');
+  tabs.innerHTML = '';
+
+  const leagues = LEAGUES.filter(l => selectedLeagues.has(l.id) && rankingData[l.id]?.length > 0);
+  if (leagues.length === 0) {
+    table.innerHTML = '<div class="empty-state"><div class="icon">😕</div><p>No se obtuvieron datos</p></div>';
+    return;
+  }
+
+  activeTab = leagues[0].id;
+
+  leagues.forEach(lg => {
+    const tab = document.createElement('div');
+    tab.className = 'rtab' + (lg.id === activeTab ? ' active' : '');
+    tab.textContent = lg.icon + ' ' + lg.label;
+    tab.style.borderColor = lg.id === activeTab ? lg.color : '';
+    tab.style.color = lg.id === activeTab ? lg.color : '';
+    tab.onclick = () => {
+      activeTab = lg.id;
+      document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderTable(lg);
+    };
+    tabs.appendChild(tab);
+  });
+
+  renderTable(leagues[0]);
+}
+
+function renderTable(lg) {
+  const table = document.getElementById('resultsTable');
+  const data = rankingData[lg.id] || [];
+
+  if (!data.length) {
+    table.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>Sin datos para esta liga</p></div>';
+    return;
+  }
+
+  let html = `<table>
+    <thead><tr>
+      <th>#</th>
+      <th>Pokémon</th>
+      <th>Dex</th>
+      <th>IVs (ATK/DEF/HP)</th>
+      <th>Nivel</th>
+      <th>CP</th>
+      <th>Score</th>
+    </tr></thead><tbody>`;
+
+  data.forEach(mon => {
+    const rankClass = mon.rank === 1 ? 'rank-1' : mon.rank === 2 ? 'rank-2' : mon.rank === 3 ? 'rank-3' : 'rank-other';
+    html += `<tr>
+      <td><span class="rank-badge ${rankClass}">${mon.rank}</span></td>
+      <td class="pokemon-name">${capitalize(mon.pokemonName)}</td>
+      <td class="dex-num">#${String(mon.dexNum).padStart(3,'0')}</td>
+      <td>
+        <span class="iv-chip">
+          <span class="iv-val atk" title="Attack">${mon.atk}</span>
+          <span class="iv-val def" title="Defense">${mon.def}</span>
+          <span class="iv-val hp" title="HP">${mon.hp}</span>
+        </span>
+      </td>
+      <td class="lv-val">Lv ${mon.level}</td>
+      <td class="dex-num">${mon.cp}</td>
+      <td class="dex-num">${typeof mon.score === 'number' ? mon.score.toFixed(1) : mon.score}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  table.innerHTML = html;
+}
+
+function capitalize(s) {
+  return (s || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// ========== JSON GENERATION ==========
+function renderJson() {
+  const minLevel = parseInt(document.getElementById('minLevel').value) || 1;
+  const maxLevel = parseInt(document.getElementById('maxLevel').value) || 51;
+  const distance = parseInt(document.getElementById('distance').value) || 0;
+
+  const feeds = [];
+
+  LEAGUES.filter(l => selectedLeagues.has(l.id)).forEach(lg => {
+    const data = rankingData[lg.id] || [];
+    if (!data.length) return;
+
+    const pokemons = [...new Set(data.map(m => m.dexNum).filter(d => d > 0))];
+
+    // Per-pokemon IV specific feeds (one per mon for precise IVs)
+    data.forEach(mon => {
+      if (!mon.dexNum) return;
+      feeds.push({
+        checkAll: false,
+        level: minLevel,
+        lvmax: maxLevel,
+        minIV: 0,
+        maxIV: 100,
+        onlyShiny: false,
+        attrMode: 1,
+        minatk: mon.atk,
+        maxatk: mon.atk,
+        mindef: mon.def,
+        maxdef: mon.def,
+        minsta: mon.hp,
+        maxsta: mon.hp,
+        gender: 0,
+        form: 0,
+        size: 0,
+        notif: true,
+        name: `[${lg.icon}${lg.label.replace(' League','').replace(' Cup','')}] #${mon.rank} ${capitalize(mon.pokemonName)} (${mon.atk}/${mon.def}/${mon.hp}) Lv${mon.level}`,
+        distance: distance,
+        priority: data.length - mon.rank,
+        sortValue: 0,
+        sortDirection: 1,
+        pokemons: [mon.dexNum]
+      });
+    });
+
+    // Also a bulk feed for the whole league (any IV)
+    feeds.push({
+      checkAll: false,
+      level: minLevel,
+      lvmax: maxLevel,
+      minIV: 0,
+      maxIV: 100,
+      onlyShiny: false,
+      attrMode: 0,
+      minatk: 0,
+      maxatk: 15,
+      mindef: 0,
+      maxdef: 15,
+      minsta: 0,
+      maxsta: 15,
+      gender: 0,
+      form: 0,
+      size: 0,
+      notif: true,
+      name: `[${lg.icon}${lg.label}] Top ${data.length} — Catch All`,
+      distance: distance,
+      priority: 0,
+      sortValue: 0,
+      sortDirection: 1,
+      pokemons
+    });
+  });
+
+  const output = { hlfeeds: feeds };
+  document.getElementById('jsonOutput').value = JSON.stringify(output, null, 2);
+}
+
+function showJson() {
+  const js = document.getElementById('jsonSection');
+  js.classList.toggle('visible');
+  js.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyJson() {
+  const txt = document.getElementById('jsonOutput').value;
+  if (!txt) { showToast('⚠️ No hay JSON generado aún', 'warn'); return; }
+  navigator.clipboard.writeText(txt).then(() => showToast('✅ JSON copiado al portapapeles'));
+}
+
+function downloadJson() {
+  const txt = document.getElementById('jsonOutput').value;
+  if (!txt) { showToast('⚠️ No hay JSON generado aún', 'warn'); return; }
+  const blob = new Blob([txt], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pgsharp_pvp_hlfeeds.json';
+  a.click();
+  showToast('💾 Descargando pgsharp_pvp_hlfeeds.json');
+}
+
+function showToast(msg, type = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = type === 'warn' ? 'var(--warn)' : 'var(--success)';
+  t.style.color = type === 'warn' ? 'var(--warn)' : 'var(--success)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ========== INIT ==========
+renderLeagues();
+</script>
+</body>
+</html>

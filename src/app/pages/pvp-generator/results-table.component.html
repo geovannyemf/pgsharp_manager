@@ -10,10 +10,21 @@
     </button>
   </div>
 
+  <div class="selection-toolbar">
+    <button class="btn btn-small" (click)="selectAll()" [disabled]="getSelectedCount() === mockData.length">
+      ☑️ Seleccionar todos
+    </button>
+    <button class="btn btn-small" (click)="deselectAll()" [disabled]="getSelectedCount() === 0">
+      ☐ Deseleccionar todos
+    </button>
+    <span class="selection-counter">{{ getSelectedCount() }} seleccionado(s)</span>
+  </div>
+
   <div class="table-wrapper">
     <table class="results-table">
       <thead>
         <tr>
+          <th class="checkbox-col">✓</th>
           <th>Rank</th>
           <th>Pokémon</th>
           <th>ATK</th>
@@ -25,7 +36,15 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let pokemon of mockData">
+        <tr *ngFor="let pokemon of mockData" [class.selected]="isPokemonSelected(pokemon.id)">
+          <td class="checkbox-col">
+            <input
+              type="checkbox"
+              class="row-checkbox"
+              [checked]="isPokemonSelected(pokemon.id)"
+              (change)="togglePokemon(pokemon.id)"
+            />
+          </td>
           <td class="rank-cell">
             <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
           </td>

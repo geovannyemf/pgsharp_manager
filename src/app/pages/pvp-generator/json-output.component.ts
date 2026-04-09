@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-json-output',
@@ -7,6 +7,7 @@ import { Component } from '@angular/core';
   standalone: true,
 })
 export class JsonOutputComponent {
+  @Output() addToFeeds = new EventEmitter<void>();
   mockJsonData = [
     {
       name: '[PVP GL #1] Galvantula',
@@ -63,5 +64,9 @@ export class JsonOutputComponent {
     a.download = 'pvp-rankings.json';
     a.click();
     window.URL.revokeObjectURL(url);
+  }
+
+  onAddToFeeds() {
+    this.addToFeeds.emit();
   }
 }

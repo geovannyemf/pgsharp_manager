@@ -1,8 +1,23 @@
 <div class="pvp-generator-container">
   <app-header></app-header>
-  <app-league-selector></app-league-selector>
-  <app-options-form></app-options-form>
-  <app-progress-indicator></app-progress-indicator>
+  <app-league-selector
+    [leagues]="leagues"
+    [selectedLeagues]="selectedLeagues()"
+    (leagueToggled)="toggleLeague($event)"
+  ></app-league-selector>
+  <app-options-form
+    [isLoading]="isLoading()"
+    (fetch)="fetchRankings($event.topN)"
+  ></app-options-form>
+  <app-progress-indicator
+    [progressPercent]="progressPercent()"
+    [logEntries]="progressLog()"
+    [visible]="isLoading()"
+  ></app-progress-indicator>
   <app-results-table></app-results-table>
-  <app-json-output (addToFeeds)="onAddToFeeds()"></app-json-output>
+  <app-json-output
+    #jsonOutput
+    [jsonData]="exporterService.generateMultiLeagueFeedsJson(resultsByLeague())"
+    (addToFeeds)="onAddToFeeds()"
+  ></app-json-output>
 </div>

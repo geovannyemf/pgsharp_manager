@@ -1,4 +1,5 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { FeedData } from '../../models/pvp-generator/pvp-ranking.model';
 
 @Component({
   selector: 'app-json-output',
@@ -8,7 +9,12 @@ import { Component, Output, EventEmitter } from '@angular/core';
 })
 export class JsonOutputComponent {
   @Output() addToFeeds = new EventEmitter<void>();
-  mockJsonData = [
+  @Input() set jsonData(data: FeedData[]) {
+    this.mockJsonData = data;
+    this.jsonString = JSON.stringify(data, null, 2);
+  }
+
+  mockJsonData: FeedData[] = [
     {
       name: '[PVP GL #1] Galvantula',
       pokemons: [596],
@@ -20,32 +26,6 @@ export class JsonOutputComponent {
       maxSta: 15,
       level: 51,
       lvmax: 51,
-      notif: true,
-    },
-    {
-      name: '[PVP GL #2] Crobat',
-      pokemons: [169],
-      minAtk: 0,
-      maxAtk: 0,
-      minDef: 14,
-      maxDef: 14,
-      minSta: 15,
-      maxSta: 15,
-      level: 51,
-      lvmax: 51,
-      notif: true,
-    },
-    {
-      name: '[PVP GL #3] Scrafty',
-      pokemons: [559],
-      minAtk: 0,
-      maxAtk: 0,
-      minDef: 13,
-      maxDef: 13,
-      minSta: 15,
-      maxSta: 15,
-      level: 50,
-      lvmax: 50,
       notif: true,
     },
   ];

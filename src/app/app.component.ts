@@ -40,6 +40,10 @@ import { NotifComponent } from './shared/notif.component';
           Misiones <span class="badge" [class.active]="state.quests().length > 0">{{ state.quests().length }}</span>
         </a>
         <div class="nav-section" style="margin-top:16px">Herramientas</div>
+        <a class="nav-item" routerLink="/pvp-generator" routerLinkActive="active">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.5 6.5a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm3 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm-8 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm1.5-9a.5.5 0 0 0-.5.5v.5H2.5a.5.5 0 0 0 0 1h11a.5.5 0 0 0 0-1H12V2a.5.5 0 0 0-.5-.5h-1V.5a.5.5 0 0 0-1 0v1h-5v-1a.5.5 0 0 0-1 0v1H4.5z"/></svg>
+          📊 PVP Generator
+        </a>
         <a class="nav-item" routerLink="/import" routerLinkActive="active">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/></svg>
           Importar JSON

@@ -1,0 +1,74 @@
+<section class="results-section">
+  <div class="selection-toolbar">
+    <button class="btn btn-small" (click)="selectAll()" [disabled]="getSelectedCount() === mockData.length">
+      ☑️ Seleccionar todos
+    </button>
+    <button class="btn btn-small" (click)="deselectAll()" [disabled]="getSelectedCount() === 0">
+      ☐ Deseleccionar todos
+    </button>
+    <span class="selection-counter">{{ getSelectedCount() }} seleccionado(s)</span>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th class="checkbox-col">✓</th>
+          <th>Rank</th>
+          <th>Pokémon</th>
+          <th>LV</th>
+          <th class="iv-header" title="IV de Ataque rank 1 PvP">Atk IV</th>
+          <th class="iv-header" title="IV de Defensa rank 1 PvP">Def IV</th>
+          <th class="iv-header" title="IV de HP rank 1 PvP">HP IV</th>
+          <th class="cp-header" title="CP resultante del rank 1">CP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let pokemon of mockData" [class.selected]="isPokemonSelected(pokemon.id)">
+          <td class="checkbox-col">
+            <input
+              type="checkbox"
+              class="row-checkbox"
+              [checked]="isPokemonSelected(pokemon.id)"
+              (change)="togglePokemon(pokemon.id)"
+            />
+          </td>
+          <td class="rank-cell">
+            <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
+          </td>
+          <td class="pokemon-cell">{{ pokemon.pokemon }}</td>
+          <td class="level-cell">{{ pokemon.level }}</td>
+          <td class="iv-rank-cell">
+            <span *ngIf="pokemon.ivsLoading; else atkIvVal" class="iv-loading">...</span>
+            <ng-template #atkIvVal>
+              <span *ngIf="pokemon.atkIV !== undefined; else noIv">{{ pokemon.atkIV }}</span>
+              <ng-template #noIv><span class="iv-na">N/A</span></ng-template>
+            </ng-template>
+          </td>
+          <td class="iv-rank-cell">
+            <span *ngIf="pokemon.ivsLoading; else defIvVal" class="iv-loading">...</span>
+            <ng-template #defIvVal>
+              <span *ngIf="pokemon.defIV !== undefined; else noIvDef">{{ pokemon.defIV }}</span>
+              <ng-template #noIvDef><span class="iv-na">N/A</span></ng-template>
+            </ng-template>
+          </td>
+          <td class="iv-rank-cell">
+            <span *ngIf="pokemon.ivsLoading; else hpIvVal" class="iv-loading">...</span>
+            <ng-template #hpIvVal>
+              <span *ngIf="pokemon.hpIV !== undefined; else noIvHp">{{ pokemon.hpIV }}</span>
+              <ng-template #noIvHp><span class="iv-na">N/A</span></ng-template>
+            </ng-template>
+          </td>
+          <td class="cp-cell">
+            <span *ngIf="pokemon.ivsLoading; else cpVal" class="iv-loading">...</span>
+            <ng-template #cpVal>{{ pokemon.cp }}</ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-footer">
+    Mostrando {{ mockData.length }} de {{ mockData.length }} resultados
+  </div>
+</section>

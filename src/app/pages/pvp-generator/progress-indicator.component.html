@@ -1,0 +1,16 @@
+<section class="progress-section" [class.visible]="visible">
+  <div class="progress-header">
+    <span class="progress-label">PROCESANDO LIGAS...</span>
+    <span class="progress-counter">{{ currentCount }}/{{ totalCount }}</span>
+  </div>
+
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" [style.width.%]="progressPercent"></div>
+  </div>
+
+  <div class="progress-log">
+    <div *ngFor="let entry of logEntries" class="log-line" [class.ok]="entry.type === 'ok'" [class.error]="entry.type === 'error'">
+      {{ entry.message }}
+    </div>
+  </div>
+</section>

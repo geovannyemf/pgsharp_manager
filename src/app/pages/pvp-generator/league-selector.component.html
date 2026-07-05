@@ -1,0 +1,22 @@
+<section class="league-selector-section">
+  <div class="league-container">
+    <h2>Selecciona las Ligas de PVP</h2>
+    <div class="leagues-grid">
+      <div
+        *ngFor="let league of leagues"
+        class="league-card"
+        [class.active]="isSelected(league.id)"
+        (click)="selectLeague(league.id)"
+      >
+        <div class="card-content">
+          <div class="league-dot" [style.backgroundColor]="league.color"></div>
+          <div class="league-info">
+            <span class="league-icon">{{ league.icon }}</span>
+            <span class="league-label">{{ league.label }}</span>
+          </div>
+        </div>
+        <span *ngIf="isSelected(league.id)" class="checkmark">✓</span>
+      </div>
+    </div>
+  </div>
+</section>

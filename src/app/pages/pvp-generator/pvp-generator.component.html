@@ -1,0 +1,27 @@
+<div class="pvp-generator-container">
+  <app-header></app-header>
+  <app-league-selector
+    [leagues]="leagues"
+    [selectedLeagues]="selectedLeagues()"
+    (leagueToggled)="toggleLeague($event)"
+  ></app-league-selector>
+  <app-options-form
+    [isLoading]="isLoading()"
+    (fetch)="fetchRankings($event.topN)"
+  ></app-options-form>
+  <app-progress-indicator
+    [progressPercent]="progressPercent()"
+    [logEntries]="progressLog()"
+    [visible]="isLoading()"
+  ></app-progress-indicator>
+  <app-results-table
+    [rankings]="currentTableRankings()"
+    [league]="currentLeague()"
+    (rankingsEnriched)="onRankingsEnriched($event)"
+  ></app-results-table>
+  <app-json-output
+    #jsonOutput
+    [jsonData]="currentJsonData()"
+    (addToFeeds)="onAddToFeeds()"
+  ></app-json-output>
+</div>

@@ -16,6 +16,8 @@
   ></app-progress-indicator>
   <app-results-table
     [rankings]="currentTableRankings()"
+    [league]="currentLeague()"
+    (rankingsEnriched)="onRankingsEnriched($event)"
   ></app-results-table>
   <app-json-output
     #jsonOutput

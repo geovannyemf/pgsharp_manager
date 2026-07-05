@@ -10,13 +10,19 @@ export class PvpTransformerService {
         rank: index + 1,
         pokemon: item.speciesName,
         speciesId: item.speciesId,
+        dex: item.dex,
         atk: item.attack || 0,
         def: item.defense || 0,
         hp: item.hp || 0,
-        level: 51,
-        cp: 0,
+        level: item.level ?? 50,
+        cp: item.cp ?? 0,
         score: bestScore.rating || 0,
         id: `${league}-${item.speciesId}`,
+        // Base stats para calculo de IVs en el componente
+        baseAtk: item.baseAtk,
+        baseDef: item.baseDef,
+        baseHp: item.baseHp,
+        ivsLoading: !!(item.baseAtk && item.baseDef && item.baseHp),
       };
     });
   }

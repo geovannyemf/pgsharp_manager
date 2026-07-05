@@ -130,6 +130,15 @@ export class PvpGeneratorComponent {
     }
   }
 
+  onRankingsEnriched(enriched: PvpRanking[]) {
+    const league = this.currentLeague();
+    const updated = new Map(this.resultsByLeague());
+    updated.set(league, enriched);
+    this.resultsByLeague.set(updated);
+    const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(updated);
+    this.currentJsonData.set(feedsJson);
+  }
+
   onAddToFeeds() {
     const selectedCount = this.resultsTable.getSelectedCount();
     if (selectedCount === 0) {
@@ -147,18 +156,18 @@ export class PvpGeneratorComponent {
         name: feedData.name,
         pokemons: feedData.pokemons || [],
         checkAll: false,
-        level: feedData.level || 1,
-        lvmax: feedData.lvmax || 51,
+        level: feedData.level,
+        lvmax: feedData.lvmax,
         minIV: 0,
         maxIV: 100,
         onlyShiny: false,
-        attrMode: 0,
-        minatk: feedData.minAtk || 0,
-        maxatk: feedData.maxAtk || 15,
-        mindef: feedData.minDef || 0,
-        maxdef: feedData.maxDef || 15,
-        minsta: feedData.minSta || 0,
-        maxsta: feedData.maxSta || 15,
+        attrMode: 1,
+        minatk: feedData.minAtk ?? 0,
+        maxatk: feedData.maxAtk ?? 15,
+        mindef: feedData.minDef ?? 0,
+        maxdef: feedData.maxDef ?? 15,
+        minsta: feedData.minSta ?? 0,
+        maxsta: feedData.maxSta ?? 15,
         gender: 0,
         form: 0,
         size: 0,

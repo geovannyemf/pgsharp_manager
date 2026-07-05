@@ -1,7 +1,8 @@
 export interface PvpRanking {
   rank: number;
   pokemon: string;
-  speciesId: number;
+  speciesId: string | number;
+  dex?: number;
   atk: number;
   def: number;
   hp: number;
@@ -9,6 +10,16 @@ export interface PvpRanking {
   cp: number;
   score: number;
   id?: string;
+  // Base stats del gamemaster (para calculo de IVs)
+  baseAtk?: number;
+  baseDef?: number;
+  baseHp?: number;
+  // IVs rank 1 PvP (calculados exhaustivamente, no defaultIVs de gamemaster)
+  atkIV?: number;
+  defIV?: number;
+  hpIV?: number;
+  statProduct?: number;
+  ivsLoading?: boolean;
 }
 
 export interface PvpLeague {
@@ -20,7 +31,7 @@ export interface PvpLeague {
 }
 
 export interface PvpResponse {
-  speciesId: number;
+  speciesId: string | number;
   speciesName: string;
   types: string[];
   attack: number;
@@ -32,11 +43,18 @@ export interface PvpResponse {
     rating: number;
     capped: boolean;
   }>;
+  level?: number;
+  cp?: number;
+  dex?: number;
+  // Base stats originales (del gamemaster) para calculo de IVs
+  baseAtk?: number;
+  baseDef?: number;
+  baseHp?: number;
 }
 
 export interface FeedData {
   name: string;
-  pokemons: number[];
+  pokemons: (string | number)[];
   minAtk: number;
   maxAtk: number;
   minDef: number;

@@ -1,6 +1,7 @@
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
+import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
 
 @Component({
   selector: 'app-results-table',
@@ -10,10 +11,54 @@ import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
   imports: [CommonModule],
 })
 export class ResultsTableComponent {
+  private pvpIv = inject(PvpIvService);
+
+  @Input() set league(value: string) {
+    this.currentLeague = value;
+    if (this.mockData.length > 0) {
+      this.calculateIVsForAll(this.mockData);
+    }
+  }
+
   @Input() set rankings(data: PvpRanking[] | null) {
     if (data) {
       this.mockData = data;
+      this.calculateIVsForAll(data);
     }
+  }
+
+  @Output() rankingsEnriched = new EventEmitter<PvpRanking[]>();
+
+  private calculateIVsForAll(data: PvpRanking[]): void {
+    const cpLimits: Record<string, number> = { great: 1500, ultra: 2500, master: Infinity };
+    const cpLimit = cpLimits[this.currentLeague] ?? 1500;
+
+    data.forEach((pokemon, index) => {
+      if (!pokemon.baseAtk || !pokemon.baseDef || !pokemon.baseHp) {
+        this.mockData[index] = { ...pokemon, ivsLoading: false };
+        return;
+      }
+
+      // Calculo sincrono — 4096 combinaciones son rapidas en JS
+      const result = this.pvpIv.getRank1IVs(
+        pokemon.baseAtk,
+        pokemon.baseDef,
+        pokemon.baseHp,
+        cpLimit
+      );
+
+      this.mockData[index] = {
+        ...pokemon,
+        level: result.level,
+        cp: result.cp,
+        atkIV: result.atkIV,
+        defIV: result.defIV,
+        hpIV: result.hpIV,
+        statProduct: result.statProduct,
+        ivsLoading: false,
+      };
+    });
+    this.rankingsEnriched.emit([...this.mockData]);
   }
 
   currentLeague: string = 'great';

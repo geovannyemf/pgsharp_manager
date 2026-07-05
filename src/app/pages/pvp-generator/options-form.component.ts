@@ -10,19 +10,11 @@ import { FormsModule } from '@angular/forms';
 })
 export class OptionsFormComponent {
   @Input() isLoading = false;
-  @Output() fetch = new EventEmitter<{ topN: number; minLevel: number; maxLevel: number; distance: number }>();
+  @Output() fetch = new EventEmitter<{ topN: number }>();
 
   topN: number = 10;
-  minLevel: number = 1;
-  maxLevel: number = 51;
-  distance: number = 0;
 
   onFetch() {
-    this.fetch.emit({
-      topN: this.topN,
-      minLevel: this.minLevel,
-      maxLevel: this.maxLevel,
-      distance: this.distance,
-    });
+    this.fetch.emit({ topN: this.topN });
   }
 }

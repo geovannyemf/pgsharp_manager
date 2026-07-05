@@ -12,14 +12,14 @@ export class PvpExporterService {
       })
       .map(r => ({
         name: `[PVP ${league.toUpperCase()} #${r.rank}] ${r.pokemon}`,
-        pokemons: [r.speciesId],
-        minAtk: r.atk,
-        maxAtk: r.atk,
-        minDef: r.def,
-        maxDef: r.def,
-        minSta: r.hp,
-        maxSta: r.hp,
-        level: r.level,
+        pokemons: r.dex ? [r.dex] : [r.speciesId],
+        minAtk: r.atkIV ?? r.atk,
+        maxAtk: r.atkIV ?? r.atk,
+        minDef: r.defIV ?? r.def,
+        maxDef: r.defIV ?? r.def,
+        minSta: r.hpIV ?? r.hp,
+        maxSta: r.hpIV ?? r.hp,
+        level: 1,
         lvmax: r.level,
         notif: true,
       }));

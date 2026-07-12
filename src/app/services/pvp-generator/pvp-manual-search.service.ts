@@ -47,7 +47,7 @@ export class PvpManualSearchService {
         r.speciesName?.toLowerCase() === nameNorm
       );
 
-      const rank = match ? (match.scores?.[0]?.rank ?? 1) : 0;
+      const rank = match?.scores?.[0]?.rank ?? 0;
       const evolutionChain: number[] = match?.evolutionChainDexes?.length
         ? match.evolutionChainDexes
         : dexNumber ? [dexNumber] : [];

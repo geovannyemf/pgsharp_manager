@@ -1,27 +1,54 @@
 <div class="pvp-generator-container">
   <app-header></app-header>
-  <app-league-selector
-    [leagues]="leagues"
-    [selectedLeagues]="selectedLeagues()"
-    (leagueToggled)="toggleLeague($event)"
-  ></app-league-selector>
-  <app-options-form
-    [isLoading]="isLoading()"
-    (fetch)="fetchRankings($event.topN)"
-  ></app-options-form>
-  <app-progress-indicator
-    [progressPercent]="progressPercent()"
-    [logEntries]="progressLog()"
-    [visible]="isLoading()"
-  ></app-progress-indicator>
-  <app-results-table
-    [rankings]="currentTableRankings()"
-    [league]="currentLeague()"
-    (rankingsEnriched)="onRankingsEnriched($event)"
-  ></app-results-table>
-  <app-json-output
-    #jsonOutput
-    [jsonData]="currentJsonData()"
-    (addToFeeds)="onAddToFeeds()"
-  ></app-json-output>
+
+  <!-- Tab switcher -->
+  <div class="pvp-tabs">
+    <button
+      class="pvp-tab"
+      [class.pvp-tab--active]="activeTab() === 'generator'"
+      (click)="activeTab.set('generator')"
+    >
+      Generador de ligas
+    </button>
+    <button
+      class="pvp-tab"
+      [class.pvp-tab--active]="activeTab() === 'manual'"
+      (click)="activeTab.set('manual')"
+    >
+      Busqueda manual
+    </button>
+  </div>
+
+  <!-- Tab: Generador -->
+  @if (activeTab() === 'generator') {
+    <app-league-selector
+      [cups]="cups()"
+      [selectedLeagues]="selectedLeagues()"
+      (leagueToggled)="toggleLeague($event)"
+    ></app-league-selector>
+    <app-options-form
+      [isLoading]="isLoading()"
+      (fetch)="fetchRankings($event.topN)"
+    ></app-options-form>
+    <app-progress-indicator
+      [progressPercent]="progressPercent()"
+      [logEntries]="progressLog()"
+      [visible]="isLoading()"
+    ></app-progress-indicator>
+    <app-results-table
+      [rankings]="currentTableRankings()"
+      [league]="currentLeague()"
+      (rankingsEnriched)="onRankingsEnriched($event)"
+    ></app-results-table>
+    <app-json-output
+      #jsonOutput
+      [jsonData]="currentJsonData()"
+      (addToFeeds)="onAddToFeeds()"
+    ></app-json-output>
+  }
+
+  <!-- Tab: Busqueda manual -->
+  @if (activeTab() === 'manual') {
+    <app-manual-search></app-manual-search>
+  }
 </div>

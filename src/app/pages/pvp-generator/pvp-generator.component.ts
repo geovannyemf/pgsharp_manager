@@ -1,4 +1,4 @@
-import { Component, ViewChild, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from './header.component';
@@ -7,11 +7,14 @@ import { OptionsFormComponent } from './options-form.component';
 import { ProgressIndicatorComponent } from './progress-indicator.component';
 import { ResultsTableComponent } from './results-table.component';
 import { JsonOutputComponent } from './json-output.component';
+import { ManualSearchComponent } from './manual-search.component';
 import { NotifService } from '../../services/notif.service';
 import { StateService } from '../../services/state.service';
 import { PvpRankingService } from '../../services/pvp-generator/pvp-ranking.service';
 import { PvpExporterService } from '../../services/pvp-generator/pvp-exporter.service';
-import { PvpRanking, FeedData } from '../../models/pvp-generator/pvp-ranking.model';
+import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
+import { PvpRanking, FeedData, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
+import { CupNotAvailableError } from '../../services/pvp-generator/pvp-rankings.service';
 
 interface LogEntry {
   message: string;
@@ -32,9 +35,10 @@ interface LogEntry {
     ProgressIndicatorComponent,
     ResultsTableComponent,
     JsonOutputComponent,
+    ManualSearchComponent,
   ],
 })
-export class PvpGeneratorComponent {
+export class PvpGeneratorComponent implements OnInit {
   @ViewChild(ResultsTableComponent) resultsTable!: ResultsTableComponent;
   @ViewChild(ProgressIndicatorComponent) progress!: ProgressIndicatorComponent;
   @ViewChild(JsonOutputComponent) jsonOutput!: JsonOutputComponent;
@@ -42,9 +46,10 @@ export class PvpGeneratorComponent {
   private readonly notif = inject(NotifService);
   private readonly state = inject(StateService);
   private readonly rankingService = inject(PvpRankingService);
+  private readonly levelService = inject(PvpLevelService);
   readonly exporterService = inject(PvpExporterService);
 
-  // State
+  activeTab = signal<'generator' | 'manual'>('generator');
   selectedLeagues = signal<Set<string>>(new Set());
   currentLeague = signal<string>('great');
   resultsByLeague = signal<Map<string, PvpRanking[]>>(new Map());
@@ -53,15 +58,16 @@ export class PvpGeneratorComponent {
   isLoading = signal(false);
   progressLog = signal<LogEntry[]>([]);
   progressPercent = signal(0);
+  cups = signal<CupDefinition[]>([]);
 
-  leagues = [
-    { id: 'great', label: 'Great League', icon: '🏆', color: '#ff3d6b' },
-    { id: 'ultra', label: 'Ultra League', icon: '💎', color: '#00e5ff' },
-    { id: 'master', label: 'Master League', icon: '👑', color: '#c6a500' },
-    { id: 'electric', label: 'Electric Cup', icon: '⚡', color: '#ffe135' },
-    { id: 'fantasy', label: 'Fantasy Cup', icon: '🦋', color: '#b388ff' },
-    { id: 'spring', label: 'Spring Cup', icon: '🌸', color: '#69f0ae' },
-  ];
+  async ngOnInit() {
+    try {
+      const cups = await this.levelService.getCups();
+      this.cups.set(cups);
+    } catch {
+      this.notif.show('Error cargando ligas desde PVPoke', false);
+    }
+  }
 
   toggleLeague(leagueId: string) {
     const selected = new Set(this.selectedLeagues());
@@ -78,8 +84,9 @@ export class PvpGeneratorComponent {
   }
 
   async fetchRankings(topN: number = 10) {
-    const selected = Array.from(this.selectedLeagues());
-    if (selected.length === 0) {
+    const selectedIds = this.selectedLeagues();
+    const selectedCups = this.cups().filter(c => selectedIds.has(c.name));
+    if (selectedCups.length === 0) {
       this.notif.show('Selecciona al menos una liga', false);
       return;
     }
@@ -90,13 +97,13 @@ export class PvpGeneratorComponent {
 
     try {
       const results = await this.rankingService.fetchMultipleLeagues(
-        selected,
+        selectedCups,
         topN,
         (message: string, type: 'ok' | 'error') => {
           const logs = [...this.progressLog()];
           logs.push({ message, type });
           this.progressLog.set(logs);
-          this.progressPercent.set((logs.length / selected.length) * 100);
+          this.progressPercent.set((logs.length / selectedCups.length) * 100);
         }
       );
 
@@ -121,7 +128,7 @@ export class PvpGeneratorComponent {
         const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results);
         this.currentJsonData.set(feedsJson);
 
-        this.notif.show(`✅ ${selected.length} ligas cargadas correctamente`);
+        this.notif.show(`✅ ${selectedCups.length} ligas cargadas correctamente`);
       }
     } catch (error) {
       this.notif.show('Error al obtener rankings', false);

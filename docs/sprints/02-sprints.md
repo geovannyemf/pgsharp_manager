@@ -11,6 +11,8 @@
 | Misiones | ✅ | — | — |
 | Importar JSON | ✅ | — | — |
 | JSON Raw | ✅ | — | — |
+| PVP Generator | ✅ | — | — |
+| Farm Spots | — | diseno ✅ | US-016 a US-019 |
 | Persistencia rawDat | — | — | BUG-02 |
 
 ---

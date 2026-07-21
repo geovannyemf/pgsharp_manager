@@ -4,7 +4,7 @@ import { PvpIvService } from './pvp-iv.service';
 
 export interface ManualFeed {
   pokemonName: string;
-  league: 'GL' | 'UL';
+  league: 'GL' | 'UL' | 'ML';
   rank: number;
   evolutionChain: number[];
   feedData: {
@@ -29,17 +29,14 @@ export class PvpManualSearchService {
   private api = inject(PvpApiService);
   private ivs = inject(PvpIvService);
 
-  async searchPokemonForFeeds(speciesName: string, dexNumber: number): Promise<ManualFeed[]> {
+  async searchPokemonForFeeds(speciesName: string, dexNumber: number, activeLeagues: Set<'GL' | 'UL' | 'ML'> = new Set(['GL', 'UL', 'ML'])): Promise<ManualFeed[]> {
     const nameNorm = speciesName.toLowerCase();
 
-    const [glResults, ulResults] = await Promise.all(
-      LEAGUES.map(l => this.api.getLeagueRankings(l.cup, l.cp, 500).catch(() => []))
+    const activeLl = LEAGUES.filter(l => activeLeagues.has(l.key));
+    const apiResults = await Promise.all(
+      activeLl.map(l => this.api.getLeagueRankings(l.cup, l.cp, 500).catch(() => []))
     );
-
-    const leagueResults = [
-      { league: LEAGUES[0], results: glResults },
-      { league: LEAGUES[1], results: ulResults },
-    ];
+    const leagueResults = activeLl.map((league, i) => ({ league, results: apiResults[i] }));
 
     const feeds: ManualFeed[] = [];
 
@@ -78,7 +75,30 @@ export class PvpManualSearchService {
           minSta: hpIV,
           maxSta: hpIV,
           level: 1,
-          lvmax: match?.level ?? 40,
+          lvmax: Math.floor(match?.level ?? 40),
+          notif: true,
+        },
+      });
+    }
+
+    if (activeLeagues.has('ML')) {
+      const evolutionChainMl: number[] = feeds[0]?.evolutionChain?.length
+        ? feeds[0].evolutionChain
+        : dexNumber ? [dexNumber] : [];
+
+      feeds.push({
+        pokemonName: speciesName,
+        league: 'ML',
+        rank: 1,
+        evolutionChain: evolutionChainMl,
+        feedData: {
+          name: `${speciesName} ML Rank 1`,
+          pokemons: evolutionChainMl.length ? evolutionChainMl : [dexNumber],
+          minAtk: 15, maxAtk: 15,
+          minDef: 15, maxDef: 15,
+          minSta: 15, maxSta: 15,
+          level: 1,
+          lvmax: 50,
           notif: true,
         },
       });

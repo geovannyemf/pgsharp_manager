@@ -117,9 +117,41 @@ import { NotifService } from '../../services/notif.service';
       border-top: 1px solid var(--border);
     }
     .manual-feeds-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+    .league-chips { display: flex; gap: 8px; margin-bottom: 4px; }
+    .league-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: opacity 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .league-chip.inactive { opacity: 0.35; background: var(--surface2); color: var(--muted); border-color: var(--border); }
+    .chip-gl { background: rgba(62,207,142,0.12); color: #3ecf8e; border-color: #3ecf8e; }
+    .chip-ul { background: var(--accent-soft, rgba(108,99,255,0.12)); color: var(--accent); border-color: var(--accent); }
+    .chip-ml { background: rgba(150,150,150,0.12); color: #aaa; border-color: #aaa; }
   `],
   template: `
     <div class="manual-search">
+
+      <!-- League chips -->
+      <div class="league-chips">
+        @for (lg of leagueOptions; track lg) {
+          <span
+            class="league-chip"
+            [class.chip-gl]="lg === 'GL' && activeLeagues().has('GL')"
+            [class.chip-ul]="lg === 'UL' && activeLeagues().has('UL')"
+            [class.chip-ml]="lg === 'ML' && activeLeagues().has('ML')"
+            [class.inactive]="!activeLeagues().has(lg)"
+            (click)="toggleLeague(lg)"
+          >{{ lg }}</span>
+        }
+      </div>
 
       <!-- Search field -->
       <div class="search-section">
@@ -213,6 +245,8 @@ export class ManualSearchComponent {
   dropdownOpen = signal(false);
   isLoading = signal(false);
   pendingFeeds = signal<ManualFeed[]>([]);
+  activeLeagues = signal<Set<'GL' | 'UL' | 'ML'>>(new Set(['GL', 'UL', 'ML']));
+  readonly leagueOptions: ('GL' | 'UL' | 'ML')[] = ['GL', 'UL', 'ML'];
 
   readonly searchResults = computed(() => {
     const q = this.query();
@@ -228,6 +262,14 @@ export class ManualSearchComponent {
     }
     return Array.from(map.entries()).map(([name, feeds]) => ({ name, feeds }));
   });
+
+  toggleLeague(league: 'GL' | 'UL' | 'ML') {
+    const current = this.activeLeagues();
+    if (current.has(league) && current.size === 1) return;
+    const next = new Set(current);
+    next.has(league) ? next.delete(league) : next.add(league);
+    this.activeLeagues.set(next);
+  }
 
   getName(dex: number): string {
     return POKEMON_NAMES[dex - 1] ?? `Pokemon #${dex}`;
@@ -248,7 +290,7 @@ export class ManualSearchComponent {
     this.dropdownOpen.set(false);
     this.isLoading.set(true);
     try {
-      const feeds = await this.manualSearch.searchPokemonForFeeds(name, dex);
+      const feeds = await this.manualSearch.searchPokemonForFeeds(name, dex, this.activeLeagues());
       this.pendingFeeds.update(prev => [...prev, ...feeds]);
     } catch {
       this.notif.show('Error al obtener rankings para ' + name, false);

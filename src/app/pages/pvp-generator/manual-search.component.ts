@@ -416,6 +416,62 @@ interface BatchItemState {
         </div>
       }
 
+      <!-- Batch progress -->
+      @if (isBatchLoading() && batchProgress().length > 0) {
+        <div class="import-panel">
+          <div class="progress-panel">
+            <div class="progress-header">
+              <span class="progress-title">Obteniendo rankings</span>
+              <span class="progress-counter">{{ batchDoneCount() }} / {{ batchProgress().length }}</span>
+            </div>
+            <div class="progress-bar-track">
+              <div
+                class="progress-bar-fill"
+                [style.width.%]="batchProgress().length ? (batchDoneCount() / batchProgress().length * 100) : 0"
+              ></div>
+            </div>
+            <div class="progress-list">
+              @for (item of batchProgress(); track item.name) {
+                <div
+                  class="progress-item"
+                  [class.p-done]="item.gl === 'done' && item.ul === 'done' && item.ml === 'done'"
+                  [class.p-active]="item.gl === 'loading' || item.ul === 'loading' || item.ml === 'loading'"
+                  [class.p-pending]="item.gl === 'pending' && item.ul === 'pending' && item.ml === 'pending'"
+                >
+                  <span class="prog-name">{{ item.name }}</span>
+                  <div class="prog-leagues">
+                    @if (activeLeagues().has('GL')) {
+                      <span class="league-dot"
+                        [class.dot-gl-done]="item.gl === 'done'"
+                        [class.dot-spin]="item.gl === 'loading'"
+                        [class.dot-wait]="item.gl === 'pending'"
+                        [class.dot-err]="item.gl === 'error'"
+                      >GL {{ item.gl === 'done' ? '&#10003;' : item.gl === 'loading' ? '&#8635;' : item.gl === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}</span>
+                    }
+                    @if (activeLeagues().has('UL')) {
+                      <span class="league-dot"
+                        [class.dot-ul-done]="item.ul === 'done'"
+                        [class.dot-spin]="item.ul === 'loading'"
+                        [class.dot-wait]="item.ul === 'pending'"
+                        [class.dot-err]="item.ul === 'error'"
+                      >UL {{ item.ul === 'done' ? '&#10003;' : item.ul === 'loading' ? '&#8635;' : item.ul === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}</span>
+                    }
+                    @if (activeLeagues().has('ML')) {
+                      <span class="league-dot"
+                        [class.dot-ml-done]="item.ml === 'done'"
+                        [class.dot-spin]="item.ml === 'loading'"
+                        [class.dot-wait]="item.ml === 'pending'"
+                        [class.dot-err]="item.ml === 'error'"
+                      >ML {{ item.ml === 'done' ? '&#10003;' : item.ml === 'loading' ? '&#8635;' : item.ml === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
       <!-- Loading -->
       @if (isLoading()) {
         <div class="manual-loading">Obteniendo rankings GL y UL...</div>
@@ -537,6 +593,14 @@ export class ManualSearchComponent {
 
   readonly confirmedCount = computed(() =>
     this.parsedItems().filter(i => i.status !== 'notfound').length
+  );
+
+  readonly batchDoneCount = computed(() =>
+    this.batchProgress().filter(i =>
+      i.gl !== 'pending' && i.gl !== 'loading' &&
+      i.ul !== 'pending' && i.ul !== 'loading' &&
+      i.ml !== 'pending' && i.ml !== 'loading'
+    ).length
   );
 
   async runBatchImport(): Promise<void> {

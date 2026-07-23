@@ -5,6 +5,22 @@ import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator
 import { StateService } from '../../services/state.service';
 import { NotifService } from '../../services/notif.service';
 
+interface ParsedItem {
+  raw: string;
+  status: 'ok' | 'suggest' | 'notfound';
+  dex: number | null;
+  suggestions: number[];
+  selectedDex: number | null;
+}
+
+interface BatchItemState {
+  name: string;
+  dex: number;
+  gl: 'pending' | 'loading' | 'done' | 'error';
+  ul: 'pending' | 'loading' | 'done' | 'error';
+  ml: 'pending' | 'loading' | 'done' | 'error';
+}
+
 @Component({
   selector: 'app-manual-search',
   standalone: true,
@@ -275,6 +291,12 @@ export class ManualSearchComponent {
   selectedDistances = signal<number[]>([0]);
   readonly distanceOptions = [0, 5, 10, 50];
 
+  importPanelOpen = signal(false);
+  importText = signal('');
+  parsedItems = signal<ParsedItem[]>([]);
+  batchProgress = signal<BatchItemState[]>([]);
+  isBatchLoading = signal(false);
+
   hasDistance(km: number): boolean {
     return this.selectedDistances().includes(km);
   }
@@ -285,6 +307,52 @@ export class ManualSearchComponent {
       cur.includes(km) ? cur.filter(d => d !== km) : [...cur, km]
     );
   }
+
+  parseImportText(): void {
+    const text = this.importText();
+    const tokens = text
+      .split(/[,;\n]/)
+      .map(t => t.trim())
+      .filter(t => t.length > 0);
+
+    // dedup case-insensitive, preservar primer ocurrencia
+    const seen = new Set<string>();
+    const unique = tokens.filter(t => {
+      const key = t.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    const items: ParsedItem[] = unique.map(raw => {
+      const nameLower = raw.toLowerCase();
+      // exact match en POKEMON_NAMES (1-indexed)
+      const exactIdx = POKEMON_NAMES.findIndex(n => n.toLowerCase() === nameLower);
+      if (exactIdx !== -1) {
+        return { raw, status: 'ok', dex: exactIdx + 1, suggestions: [], selectedDex: exactIdx + 1 };
+      }
+      // fuzzy: primeros 5 de searchPokemon
+      const suggestions = searchPokemon(raw).slice(0, 5);
+      if (suggestions.length > 0) {
+        return { raw, status: 'suggest', dex: null, suggestions, selectedDex: suggestions[0] };
+      }
+      return { raw, status: 'notfound', dex: null, suggestions: [], selectedDex: null };
+    });
+
+    this.parsedItems.set(items);
+  }
+
+  updateSuggestion(index: number, dex: number): void {
+    this.parsedItems.update(items => {
+      const copy = [...items];
+      copy[index] = { ...copy[index], selectedDex: Number(dex) };
+      return copy;
+    });
+  }
+
+  readonly confirmedCount = computed(() =>
+    this.parsedItems().filter(i => i.status !== 'notfound').length
+  );
 
   readonly searchResults = computed(() => {
     const q = this.query();

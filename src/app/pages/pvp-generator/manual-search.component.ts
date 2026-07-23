@@ -354,6 +354,96 @@ export class ManualSearchComponent {
     this.parsedItems().filter(i => i.status !== 'notfound').length
   );
 
+  async runBatchImport(): Promise<void> {
+    const confirmed = this.parsedItems().filter(i => i.selectedDex !== null);
+    if (confirmed.length === 0) return;
+
+    // inicializar progreso
+    const progress: BatchItemState[] = confirmed.map(i => ({
+      name: this.getName(i.selectedDex!),
+      dex: i.selectedDex!,
+      gl: this.activeLeagues().has('GL') ? 'pending' : 'done',
+      ul: this.activeLeagues().has('UL') ? 'pending' : 'done',
+      ml: this.activeLeagues().has('ML') ? 'pending' : 'done',
+    }));
+    this.batchProgress.set(progress);
+    this.isBatchLoading.set(true);
+    this.importPanelOpen.set(false);
+
+    const results = await Promise.allSettled(
+      confirmed.map(async (item, idx) => {
+        const name = this.getName(item.selectedDex!);
+        const leagues = this.activeLeagues();
+
+        // marcar cada liga como loading antes de fetch
+        this.batchProgress.update(p => {
+          const copy = [...p];
+          copy[idx] = {
+            ...copy[idx],
+            gl: leagues.has('GL') ? 'loading' : copy[idx].gl,
+            ul: leagues.has('UL') ? 'loading' : copy[idx].ul,
+            ml: leagues.has('ML') ? 'loading' : copy[idx].ml,
+          };
+          return copy;
+        });
+
+        const feeds = await this.manualSearch.searchPokemonForFeeds(name, item.selectedDex!, leagues);
+
+        // marcar done al resolver
+        this.batchProgress.update(p => {
+          const copy = [...p];
+          copy[idx] = {
+            ...copy[idx],
+            gl: leagues.has('GL') ? 'done' : copy[idx].gl,
+            ul: leagues.has('UL') ? 'done' : copy[idx].ul,
+            ml: leagues.has('ML') ? 'done' : copy[idx].ml,
+          };
+          return copy;
+        });
+
+        return feeds;
+      })
+    );
+
+    // acumular feeds exitosos
+    const newFeeds: ManualFeed[] = [];
+    results.forEach((r, idx) => {
+      if (r.status === 'fulfilled') {
+        newFeeds.push(...r.value);
+      } else {
+        // marcar error en el item fallido
+        this.batchProgress.update(p => {
+          const copy = [...p];
+          const cur = copy[idx];
+          copy[idx] = {
+            ...cur,
+            gl: cur.gl === 'loading' ? 'error' : cur.gl,
+            ul: cur.ul === 'loading' ? 'error' : cur.ul,
+            ml: cur.ml === 'loading' ? 'error' : cur.ml,
+          };
+          return copy;
+        });
+      }
+    });
+
+    this.pendingFeeds.update(prev => [...prev, ...newFeeds]);
+    this.isBatchLoading.set(false);
+
+    const errCount = results.filter(r => r.status === 'rejected').length;
+    if (errCount > 0) {
+      this.notif.show(`${newFeeds.length} feeds agregados (${errCount} errores)`, false);
+    } else {
+      this.notif.show(`${newFeeds.length} feeds agregados`);
+    }
+
+    // limpiar estado del batch despues de 3s
+    setTimeout(() => {
+      this.parsedItems.set([]);
+      this.importText.set('');
+      this.batchProgress.set([]);
+    }, 3000);
+  }
+
   readonly searchResults = computed(() => {
     const q = this.query();
     if (q.trim().length < 2) return [];

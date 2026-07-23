@@ -159,8 +159,8 @@ import { NotifService } from '../../services/notif.service';
         @for (km of distanceOptions; track km) {
           <span
             class="league-chip"
-            [class.chip-dist-active]="selectedDistances().has(km)"
-            [class.inactive]="!selectedDistances().has(km)"
+            [class.chip-dist-active]="hasDistance(km)"
+            [class.inactive]="!hasDistance(km)"
             (click)="toggleDistance(km)"
           >{{ km === 0 ? 'Unlim' : km + 'km' }}</span>
         }
@@ -260,13 +260,18 @@ export class ManualSearchComponent {
   pendingFeeds = signal<ManualFeed[]>([]);
   activeLeagues = signal<Set<'GL' | 'UL' | 'ML'>>(new Set(['GL', 'UL', 'ML']));
   readonly leagueOptions: ('GL' | 'UL' | 'ML')[] = ['GL', 'UL', 'ML'];
-  selectedDistances = signal<Set<number>>(new Set([0]));
+  selectedDistances = signal<number[]>([0]);
   readonly distanceOptions = [0, 5, 10, 50];
 
+  hasDistance(km: number): boolean {
+    return this.selectedDistances().includes(km);
+  }
+
   toggleDistance(km: number) {
-    const next = new Set(this.selectedDistances());
-    next.has(km) ? next.delete(km) : next.add(km);
-    this.selectedDistances.set(next);
+    const cur = this.selectedDistances();
+    this.selectedDistances.set(
+      cur.includes(km) ? cur.filter(d => d !== km) : [...cur, km]
+    );
   }
 
   readonly searchResults = computed(() => {
@@ -336,7 +341,7 @@ export class ManualSearchComponent {
     let count = 0;
     feeds.forEach(f => {
       toAdd.forEach(dist => {
-        const suffix = dist > 0 ? ` · ${dist}km` : '';
+        const suffix = dist > 0 ? ` - ${dist}km` : ' - Unlimited';
         this.state.addFeed({
           name: f.feedData.name + suffix,
           pokemons: f.feedData.pokemons as number[],

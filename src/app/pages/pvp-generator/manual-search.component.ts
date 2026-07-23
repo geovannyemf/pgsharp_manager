@@ -305,42 +305,116 @@ interface BatchItemState {
         }
       </div>
 
-      <!-- Search field -->
+      <!-- Search field + import toggle -->
       <div class="search-section">
-        <div class="search-wrap" style="position:relative">
-          <span class="search-icon">&#128270;</span>
-          <input
-            type="text"
-            [ngModel]="query()"
-            (ngModelChange)="onQueryChange($event)"
-            placeholder="Buscar Pokemon... ej: Tyranitar, Altaria"
-            (focus)="dropdownOpen.set(true)"
-            (blur)="onBlur()"
-            [disabled]="isLoading()"
+        <div class="import-row">
+          <div class="search-wrap">
+            <span class="search-icon">&#128270;</span>
+            <input
+              type="text"
+              [ngModel]="query()"
+              (ngModelChange)="onQueryChange($event)"
+              placeholder="Buscar Pokemon... ej: Tyranitar, Altaria"
+              (focus)="dropdownOpen.set(true)"
+              (blur)="onBlur()"
+              [disabled]="isLoading() || isBatchLoading()"
+            >
+          </div>
+          <button
+            class="btn-import-toggle"
+            (click)="importPanelOpen.set(!importPanelOpen())"
+            [disabled]="isBatchLoading()"
           >
+            &#43; Importar lista {{ importPanelOpen() ? '&#9652;' : '&#9662;' }}
+          </button>
         </div>
 
-        <!-- Dropdown -->
+        <!-- Dropdown busqueda individual -->
         @if (dropdownOpen() && searchResults().length > 0) {
           <div class="manual-dropdown">
             @for (dex of searchResults(); track dex) {
-              <div
-                class="manual-dropdown-item"
-                (mousedown)="selectPokemon(dex)"
-              >
+              <div class="manual-dropdown-item" (mousedown)="selectPokemon(dex)">
                 <span class="dex-num">#{{ dex }}</span>
                 <span>{{ getName(dex) }}</span>
               </div>
             }
           </div>
         }
-
         @if (dropdownOpen() && query().length > 0 && searchResults().length === 0) {
           <div class="manual-dropdown">
             <div class="manual-dropdown-empty">No se encontraron Pokemon con "{{ query() }}"</div>
           </div>
         }
       </div>
+
+      <!-- Import panel colapsable -->
+      @if (importPanelOpen()) {
+        <div class="import-panel">
+          <div class="import-label">Lista de Pokemon</div>
+          <textarea
+            class="import-textarea"
+            [ngModel]="importText()"
+            (ngModelChange)="importText.set($event)"
+            placeholder="Venusaur, Charizard, Blastoise&#10;Meganium, Typhlosion, Feraligatr"
+          ></textarea>
+          <div class="import-hint">Separar por coma, salto de linea o punto y coma</div>
+          <button class="btn-analyze" (click)="parseImportText()" [disabled]="!importText().trim()">
+            Analizar lista
+          </button>
+        </div>
+      }
+
+      <!-- Preview de resultados del analisis -->
+      @if (parsedItems().length > 0 && !isBatchLoading()) {
+        <div class="import-panel">
+          <div class="preview-label">Resultado del analisis</div>
+          <div class="preview-list">
+            @for (item of parsedItems(); track item.raw; let i = $index) {
+              @if (item.status === 'ok') {
+                <div class="preview-item ok">
+                  <span class="preview-icon" style="color:#3ecf8e">&#10003;</span>
+                  <span class="preview-name">{{ item.raw }}</span>
+                  <span class="preview-dex">#{{ item.dex }}</span>
+                </div>
+              } @else if (item.status === 'suggest') {
+                <div class="preview-item warn">
+                  <span class="preview-icon" style="color:#fbbf24">?</span>
+                  <span class="preview-name" style="color:#fbbf24">{{ item.raw }}</span>
+                  <div class="suggest-wrap">
+                    <span class="suggest-label">quisiste decir?</span>
+                    <select
+                      class="suggest-select"
+                      [ngModel]="item.selectedDex"
+                      (ngModelChange)="updateSuggestion(i, $event)"
+                    >
+                      @for (dex of item.suggestions; track dex) {
+                        <option [value]="dex">{{ getName(dex) }} #{{ dex }}</option>
+                      }
+                    </select>
+                  </div>
+                </div>
+              } @else {
+                <div class="preview-item err">
+                  <span class="preview-icon" style="color:#ef4444">&#10005;</span>
+                  <span class="preview-name" style="color:#ef4444">{{ item.raw }}</span>
+                  <span class="preview-err-label">no encontrado</span>
+                </div>
+              }
+            }
+          </div>
+          <div class="preview-actions">
+            <button class="btn btn-accent" (click)="runBatchImport()" [disabled]="confirmedCount() === 0">
+              Importar {{ confirmedCount() }} Pokemon
+            </button>
+            <button class="btn" (click)="parsedItems.set([]); importText.set('')">Cancelar</button>
+            <span class="preview-summary">
+              {{ confirmedCount() }} OK
+              &nbsp;&middot;&nbsp;
+              {{ parsedItems().length - confirmedCount() }} error(es)
+            </span>
+          </div>
+        </div>
+      }
 
       <!-- Loading -->
       @if (isLoading()) {

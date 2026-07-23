@@ -225,24 +225,19 @@ import { NotifService } from '../../services/notif.service';
         <div class="manual-pending">
           <div class="manual-pending-header">
             <span class="manual-pending-label">Feeds a agregar</span>
-            <span class="manual-pending-count">{{ pendingFeeds().length }} feeds</span>
+            <span class="manual-pending-count">{{ totalExpanded }} feeds</span>
           </div>
 
           @for (group of groupedFeeds(); track group.name) {
             <div class="manual-group-label">{{ group.name }}</div>
-            @for (feed of group.feeds; track feed.feedData.name) {
+            @for (row of group.rows; track row.label) {
               <div class="manual-feed-row">
-                <span class="manual-badge" [class.badge-gl]="feed.league === 'GL'" [class.badge-ul]="feed.league === 'UL'">
-                  {{ feed.league }}
+                <span class="manual-badge" [class.badge-gl]="row.feed.league === 'GL'" [class.badge-ul]="row.feed.league === 'UL'">
+                  {{ row.feed.league }}
                 </span>
-                <span class="manual-feed-name">{{ feed.feedData.name }}</span>
-                <span class="dist-preview">
-                  @for (km of selectedDistances(); track km) {
-                    <span class="dist-badge">{{ km === 0 ? 'Unlim' : km + 'km' }}</span>
-                  }
-                </span>
-                <span class="manual-evo-chain">{{ feed.evolutionChain.join(' · ') }}</span>
-                <button class="manual-remove-btn" (click)="removeFeed(feed)">&#10005;</button>
+                <span class="manual-feed-name">{{ row.label }}</span>
+                <span class="manual-evo-chain">{{ row.feed.evolutionChain.join(' · ') }}</span>
+                <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
               </div>
             }
           }
@@ -259,7 +254,7 @@ import { NotifService } from '../../services/notif.service';
         <div class="manual-actions">
           <button class="btn btn-accent" (click)="addToFeeds()">Agregar a Feeds</button>
           <button class="btn" (click)="clearList()">Limpiar lista</button>
-          <span class="manual-feeds-count">{{ pendingFeeds().length }} feeds listos</span>
+          <span class="manual-feeds-count">{{ totalExpanded }} feeds listos</span>
         </div>
       }
 
@@ -298,13 +293,23 @@ export class ManualSearchComponent {
   });
 
   readonly groupedFeeds = computed(() => {
-    const map = new Map<string, ManualFeed[]>();
+    const distances = this.selectedDistances().length ? this.selectedDistances() : [0];
+    const map = new Map<string, { feed: ManualFeed; dist: number; label: string }[]>();
     for (const f of this.pendingFeeds()) {
+      const rows = distances.map(dist => ({
+        feed: f,
+        dist,
+        label: f.feedData.name + (dist > 0 ? ` - ${dist}km` : ' - Unlimited'),
+      }));
       const existing = map.get(f.pokemonName) ?? [];
-      map.set(f.pokemonName, [...existing, f]);
+      map.set(f.pokemonName, [...existing, ...rows]);
     }
-    return Array.from(map.entries()).map(([name, feeds]) => ({ name, feeds }));
+    return Array.from(map.entries()).map(([name, rows]) => ({ name, rows }));
   });
+
+  get totalExpanded(): number {
+    return this.groupedFeeds().reduce((s, g) => s + g.rows.length, 0);
+  }
 
   toggleLeague(league: 'GL' | 'UL' | 'ML') {
     const current = this.activeLeagues();

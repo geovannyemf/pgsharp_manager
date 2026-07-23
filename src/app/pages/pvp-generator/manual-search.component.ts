@@ -136,6 +136,18 @@ import { NotifService } from '../../services/notif.service';
     .chip-ul { background: var(--accent-soft, rgba(108,99,255,0.12)); color: var(--accent); border-color: var(--accent); }
     .chip-ml { background: rgba(150,150,150,0.12); color: #aaa; border-color: #aaa; }
     .chip-dist-active { background: rgba(251,191,36,0.12); color: #fbbf24; border-color: #fbbf24; }
+    .dist-preview { display: flex; gap: 4px; flex-shrink: 0; }
+    .dist-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(251,191,36,0.12);
+      color: #fbbf24;
+      border: 1px solid #fbbf24;
+    }
   `],
   template: `
     <div class="manual-search">
@@ -224,6 +236,11 @@ import { NotifService } from '../../services/notif.service';
                   {{ feed.league }}
                 </span>
                 <span class="manual-feed-name">{{ feed.feedData.name }}</span>
+                <span class="dist-preview">
+                  @for (km of selectedDistances(); track km) {
+                    <span class="dist-badge">{{ km === 0 ? 'Unlim' : km + 'km' }}</span>
+                  }
+                </span>
                 <span class="manual-evo-chain">{{ feed.evolutionChain.join(' · ') }}</span>
                 <button class="manual-remove-btn" (click)="removeFeed(feed)">&#10005;</button>
               </div>

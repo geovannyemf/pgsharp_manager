@@ -135,6 +135,7 @@ import { NotifService } from '../../services/notif.service';
     .chip-gl { background: rgba(62,207,142,0.12); color: #3ecf8e; border-color: #3ecf8e; }
     .chip-ul { background: var(--accent-soft, rgba(108,99,255,0.12)); color: var(--accent); border-color: var(--accent); }
     .chip-ml { background: rgba(150,150,150,0.12); color: #aaa; border-color: #aaa; }
+    .chip-dist-active { background: rgba(251,191,36,0.12); color: #fbbf24; border-color: #fbbf24; }
   `],
   template: `
     <div class="manual-search">
@@ -150,6 +151,18 @@ import { NotifService } from '../../services/notif.service';
             [class.inactive]="!activeLeagues().has(lg)"
             (click)="toggleLeague(lg)"
           >{{ lg }}</span>
+        }
+      </div>
+
+      <!-- Distance chips -->
+      <div class="league-chips">
+        @for (km of distanceOptions; track km) {
+          <span
+            class="league-chip"
+            [class.chip-dist-active]="selectedDistances().has(km)"
+            [class.inactive]="!selectedDistances().has(km)"
+            (click)="toggleDistance(km)"
+          >{{ km }}km</span>
         }
       </div>
 
@@ -247,6 +260,14 @@ export class ManualSearchComponent {
   pendingFeeds = signal<ManualFeed[]>([]);
   activeLeagues = signal<Set<'GL' | 'UL' | 'ML'>>(new Set(['GL', 'UL', 'ML']));
   readonly leagueOptions: ('GL' | 'UL' | 'ML')[] = ['GL', 'UL', 'ML'];
+  selectedDistances = signal<Set<number>>(new Set());
+  readonly distanceOptions = [5, 10, 50];
+
+  toggleDistance(km: number) {
+    const next = new Set(this.selectedDistances());
+    next.has(km) ? next.delete(km) : next.add(km);
+    this.selectedDistances.set(next);
+  }
 
   readonly searchResults = computed(() => {
     const q = this.query();
@@ -310,35 +331,42 @@ export class ManualSearchComponent {
   addToFeeds() {
     const feeds = this.pendingFeeds();
     if (feeds.length === 0) return;
+    const distances = [...this.selectedDistances()].sort((a, b) => a - b);
+    const toAdd = distances.length === 0 ? [0] : distances;
+    let count = 0;
     feeds.forEach(f => {
-      this.state.addFeed({
-        name: f.feedData.name,
-        pokemons: f.feedData.pokemons as number[],
-        checkAll: false,
-        level: f.feedData.level,
-        lvmax: f.feedData.lvmax,
-        minIV: 0,
-        maxIV: 100,
-        onlyShiny: false,
-        attrMode: 1,
-        minatk: f.feedData.minAtk,
-        maxatk: f.feedData.maxAtk,
-        mindef: f.feedData.minDef,
-        maxdef: f.feedData.maxDef,
-        minsta: f.feedData.minSta,
-        maxsta: f.feedData.maxSta,
-        gender: 0,
-        form: 0,
-        size: 0,
-        notif: true,
-        distance: 0,
-        priority: 0,
-        shiny: false,
-        sortValue: 0,
-        sortDirection: 0,
+      toAdd.forEach(dist => {
+        const suffix = dist > 0 ? ` · ${dist}km` : '';
+        this.state.addFeed({
+          name: f.feedData.name + suffix,
+          pokemons: f.feedData.pokemons as number[],
+          checkAll: false,
+          level: f.feedData.level,
+          lvmax: f.feedData.lvmax,
+          minIV: 0,
+          maxIV: 100,
+          onlyShiny: false,
+          attrMode: 1,
+          minatk: f.feedData.minAtk,
+          maxatk: f.feedData.maxAtk,
+          mindef: f.feedData.minDef,
+          maxdef: f.feedData.maxDef,
+          minsta: f.feedData.minSta,
+          maxsta: f.feedData.maxSta,
+          gender: 0,
+          form: 0,
+          size: 0,
+          notif: true,
+          distance: dist,
+          priority: 0,
+          shiny: false,
+          sortValue: 0,
+          sortDirection: 0,
+        });
+        count++;
       });
     });
-    this.notif.show(`${feeds.length} feeds agregados`);
+    this.notif.show(`${count} feeds agregados`);
     this.pendingFeeds.set([]);
   }
 }

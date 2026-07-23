@@ -164,6 +164,117 @@ interface BatchItemState {
       color: #fbbf24;
       border: 1px solid #fbbf24;
     }
+    /* --- Import panel --- */
+    .import-row { display: flex; gap: 8px; align-items: center; }
+    .import-row .search-wrap { flex: 1; position: relative; }
+    .btn-import-toggle {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--accent-soft, rgba(108,99,255,0.08));
+      color: var(--accent); border: 1px solid var(--accent);
+      border-radius: 8px; padding: 9px 14px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; cursor: pointer; white-space: nowrap;
+      font-family: var(--mono); transition: background 0.15s;
+    }
+    .btn-import-toggle:hover { background: rgba(108,99,255,0.16); }
+    .import-panel {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px; display: flex;
+      flex-direction: column; gap: 10px; position: relative; overflow: hidden;
+    }
+    .import-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), #8b5cf6, #3ecf8e);
+      opacity: 0.6;
+    }
+    .import-label {
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--accent); font-family: var(--mono); opacity: 0.7;
+    }
+    .import-textarea {
+      width: 100%; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px 12px; color: var(--text);
+      font-size: 13px; font-family: var(--mono); line-height: 1.6;
+      resize: vertical; min-height: 72px; outline: none;
+      transition: border-color 0.15s;
+    }
+    .import-textarea:focus { border-color: var(--accent); }
+    .import-hint { font-size: 11px; color: var(--muted); }
+    .btn-analyze {
+      align-self: flex-start; background: var(--accent); color: #000;
+      border: none; border-radius: 6px; padding: 8px 18px;
+      font-size: 11px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; cursor: pointer; font-family: var(--mono);
+    }
+    .btn-analyze:hover { opacity: 0.88; }
+    /* Preview */
+    .preview-label {
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); font-family: var(--mono);
+    }
+    .preview-list { display: flex; flex-direction: column; gap: 5px; }
+    .preview-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 6px;
+      border: 1px solid var(--border); font-size: 13px;
+    }
+    .preview-item.ok    { border-color: rgba(62,207,142,0.35); background: rgba(62,207,142,0.06); }
+    .preview-item.warn  { border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.06); }
+    .preview-item.err   { border-color: rgba(239,68,68,0.3);   background: rgba(239,68,68,0.06); }
+    .preview-icon { font-size: 13px; width: 16px; text-align: center; flex-shrink: 0; }
+    .preview-name { flex: 1; font-weight: 600; }
+    .preview-dex  { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .preview-err-label { font-size: 11px; color: #ef4444; }
+    .suggest-wrap { display: flex; align-items: center; gap: 8px; }
+    .suggest-label { font-size: 11px; color: #fbbf24; font-style: italic; }
+    .suggest-select {
+      background: var(--surface); border: 1px solid #fbbf24;
+      border-radius: 4px; color: #fbbf24; font-size: 11px;
+      font-weight: 700; padding: 2px 8px; cursor: pointer; outline: none;
+      font-family: var(--mono);
+    }
+    .preview-actions {
+      display: flex; gap: 8px; align-items: center;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .preview-summary { margin-left: auto; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    /* Progress */
+    .progress-panel { display: flex; flex-direction: column; gap: 10px; }
+    .progress-header { display: flex; align-items: center; justify-content: space-between; }
+    .progress-title { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); font-family: var(--mono); }
+    .progress-counter { font-size: 12px; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+    .progress-bar-track {
+      width: 100%; height: 5px; background: var(--surface2);
+      border-radius: 99px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), #8b5cf6);
+      transition: width 0.3s ease;
+    }
+    .progress-list { display: flex; flex-direction: column; gap: 4px; }
+    .progress-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 10px; border-radius: 6px;
+      border: 1px solid var(--border); font-size: 12px;
+    }
+    .progress-item.p-done    { border-color: rgba(62,207,142,0.25); background: rgba(62,207,142,0.05); }
+    .progress-item.p-active  { border-color: rgba(108,99,255,0.35); background: rgba(108,99,255,0.06); }
+    .progress-item.p-pending { opacity: 0.4; }
+    .prog-name { flex: 1; font-weight: 600; }
+    .prog-leagues { display: flex; gap: 5px; }
+    .league-dot {
+      font-size: 10px; font-weight: 700; font-family: var(--mono);
+      padding: 2px 6px; border-radius: 4px; letter-spacing: 0.5px;
+    }
+    .dot-gl-done { background: rgba(62,207,142,0.12);   color: #3ecf8e; border: 1px solid #3ecf8e; }
+    .dot-ul-done { background: rgba(108,99,255,0.12);   color: var(--accent); border: 1px solid var(--accent); }
+    .dot-ml-done { background: rgba(150,150,150,0.12);  color: #aaa; border: 1px solid #aaa; }
+    .dot-err     { background: rgba(239,68,68,0.12);    color: #ef4444; border: 1px solid #ef4444; }
+    .dot-spin    { background: rgba(251,191,36,0.12);   color: #fbbf24; border: 1px solid #fbbf24; animation: blink 0.8s ease-in-out infinite; }
+    .dot-wait    { background: var(--surface); color: var(--border); border: 1px solid var(--border); opacity: 0.5; }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
   `],
   template: `
     <div class="manual-search">

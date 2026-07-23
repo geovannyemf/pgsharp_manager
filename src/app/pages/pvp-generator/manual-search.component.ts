@@ -162,7 +162,7 @@ import { NotifService } from '../../services/notif.service';
             [class.chip-dist-active]="selectedDistances().has(km)"
             [class.inactive]="!selectedDistances().has(km)"
             (click)="toggleDistance(km)"
-          >{{ km }}km</span>
+          >{{ km === 0 ? 'Unlim' : km + 'km' }}</span>
         }
       </div>
 
@@ -260,8 +260,8 @@ export class ManualSearchComponent {
   pendingFeeds = signal<ManualFeed[]>([]);
   activeLeagues = signal<Set<'GL' | 'UL' | 'ML'>>(new Set(['GL', 'UL', 'ML']));
   readonly leagueOptions: ('GL' | 'UL' | 'ML')[] = ['GL', 'UL', 'ML'];
-  selectedDistances = signal<Set<number>>(new Set());
-  readonly distanceOptions = [5, 10, 50];
+  selectedDistances = signal<Set<number>>(new Set([0]));
+  readonly distanceOptions = [0, 5, 10, 50];
 
   toggleDistance(km: number) {
     const next = new Set(this.selectedDistances());
@@ -332,7 +332,7 @@ export class ManualSearchComponent {
     const feeds = this.pendingFeeds();
     if (feeds.length === 0) return;
     const distances = [...this.selectedDistances()].sort((a, b) => a - b);
-    const toAdd = distances.length === 0 ? [0] : distances;
+    const toAdd = distances.length === 0 ? [0] : distances; // 0 = Unlimited
     let count = 0;
     feeds.forEach(f => {
       toAdd.forEach(dist => {

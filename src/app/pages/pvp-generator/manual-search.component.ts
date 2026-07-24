@@ -21,6 +21,14 @@ interface BatchItemState {
   ml: 'pending' | 'loading' | 'done' | 'error';
 }
 
+type GroupCriterion = 'liga' | 'dist' | 'pkmn';
+
+interface GroupBlock {
+  key: string;
+  label: string;
+  rows: { feed: ManualFeed; dist: number; label: string }[];
+}
+
 @Component({
   selector: 'app-manual-search',
   standalone: true,
@@ -253,6 +261,14 @@ interface BatchItemState {
       background: linear-gradient(90deg, var(--accent), #8b5cf6);
       transition: width 0.3s ease;
     }
+    .progress-bar-indeterminate {
+      width: 40% !important;
+      animation: slide-indeterminate 1.2s ease-in-out infinite;
+    }
+    @keyframes slide-indeterminate {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
     .progress-list { display: flex; flex-direction: column; gap: 4px; }
     .progress-item {
       display: flex; align-items: center; gap: 10px;
@@ -275,6 +291,33 @@ interface BatchItemState {
     .dot-spin    { background: rgba(251,191,36,0.12);   color: #fbbf24; border: 1px solid #fbbf24; animation: blink 0.8s ease-in-out infinite; }
     .dot-wait    { background: var(--surface); color: var(--border); border: 1px solid var(--border); opacity: 0.5; }
     @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+    /* --- Grouping selector --- */
+    .group-selector { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
+    .group-label { font-size: 11px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+    .group-chips { display: flex; gap: 6px; }
+    .group-chip {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      padding: 4px 12px; border-radius: 20px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--muted); transition: background 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .group-chip.active { background: var(--accent-soft, rgba(108,99,255,0.12)); color: var(--accent); border-color: var(--accent); }
+    .group-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 2px 4px; border-bottom: 1px solid var(--border);
+      margin-bottom: 6px; margin-top: 10px; cursor: pointer; user-select: none;
+    }
+    .group-header:first-of-type { margin-top: 0; }
+    .group-header-label {
+      font-size: 11px; color: var(--muted); font-family: var(--mono);
+      text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;
+    }
+    .group-header-meta { display: flex; align-items: center; gap: 8px; }
+    .group-count { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .group-chevron { font-size: 10px; color: var(--muted); transition: transform 0.15s; display: inline-block; }
+    .group-chevron.collapsed { transform: rotate(-90deg); }
   `],
   template: `
     <div class="manual-search">
@@ -358,9 +401,24 @@ interface BatchItemState {
             placeholder="Venusaur, Charizard, Blastoise&#10;Meganium, Typhlosion, Feraligatr"
           ></textarea>
           <div class="import-hint">Separar por coma, salto de linea o punto y coma</div>
-          <button class="btn-analyze" (click)="parseImportText()" [disabled]="!importText().trim()">
-            Analizar lista
+          <button class="btn-analyze" (click)="parseImportText()" [disabled]="!importText().trim() || isAnalyzing()">
+            {{ isAnalyzing() ? 'Analizando...' : 'Analizar lista' }}
           </button>
+        </div>
+      }
+
+      <!-- Loading analisis -->
+      @if (isAnalyzing()) {
+        <div class="import-panel">
+          <div class="progress-panel">
+            <div class="progress-header">
+              <span class="progress-title">Analizando lista</span>
+              <span class="progress-counter">&#8635;</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill progress-bar-indeterminate"></div>
+            </div>
+          </div>
         </div>
       }
 
@@ -477,6 +535,24 @@ interface BatchItemState {
         <div class="manual-loading">Obteniendo rankings GL y UL...</div>
       }
 
+      <!-- Grouping selector -->
+      @if (pendingFeeds().length > 0) {
+        <div class="group-selector">
+          <span class="group-label">Agrupar por:</span>
+          <div class="group-chips">
+            <span class="group-chip" [class.active]="groupBy().has('liga')" (click)="toggleGroupBy('liga')">
+              {{ groupBy().has('liga') ? '&#10003; ' : '' }}Liga
+            </span>
+            <span class="group-chip" [class.active]="groupBy().has('dist')" (click)="toggleGroupBy('dist')">
+              {{ groupBy().has('dist') ? '&#10003; ' : '' }}Dist.
+            </span>
+            <span class="group-chip" [class.active]="groupBy().has('pkmn')" (click)="toggleGroupBy('pkmn')">
+              {{ groupBy().has('pkmn') ? '&#10003; ' : '' }}Pokemon
+            </span>
+          </div>
+        </div>
+      }
+
       <!-- Pending feeds list -->
       @if (pendingFeeds().length > 0) {
         <div class="manual-pending">
@@ -485,17 +561,27 @@ interface BatchItemState {
             <span class="manual-pending-count">{{ totalExpanded }} feeds</span>
           </div>
 
-          @for (group of groupedFeeds(); track group.name) {
-            <div class="manual-group-label">{{ group.name }}</div>
-            @for (row of group.rows; track row.label) {
-              <div class="manual-feed-row">
-                <span class="manual-badge" [class.badge-gl]="row.feed.league === 'GL'" [class.badge-ul]="row.feed.league === 'UL'">
-                  {{ row.feed.league }}
-                </span>
-                <span class="manual-feed-name">{{ row.label }}</span>
-                <span class="manual-evo-chain">{{ row.feed.evolutionChain.join(' · ') }}</span>
-                <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+          @for (block of groupedBlocks(); track block.key) {
+            @if (block.label) {
+              <div class="group-header" (click)="toggleCollapse(block.key)">
+                <span class="group-header-label">{{ block.label }}</span>
+                <div class="group-header-meta">
+                  <span class="group-count">{{ block.rows.length }} item{{ block.rows.length !== 1 ? 's' : '' }}</span>
+                  <span class="group-chevron" [class.collapsed]="isCollapsed(block.key)">&#9660;</span>
+                </div>
               </div>
+            }
+            @if (!isCollapsed(block.key)) {
+              @for (row of block.rows; track row.label) {
+                <div class="manual-feed-row">
+                  <span class="manual-badge" [class.badge-gl]="row.feed.league === 'GL'" [class.badge-ul]="row.feed.league === 'UL'">
+                    {{ row.feed.league }}
+                  </span>
+                  <span class="manual-feed-name">{{ row.label }}</span>
+                  <span class="manual-evo-chain">{{ row.feed.evolutionChain.join(' · ') }}</span>
+                  <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+                </div>
+              }
             }
           }
         </div>
@@ -537,6 +623,7 @@ export class ManualSearchComponent {
   parsedItems = signal<ParsedItem[]>([]);
   batchProgress = signal<BatchItemState[]>([]);
   isBatchLoading = signal(false);
+  isAnalyzing = signal(false);
 
   hasDistance(km: number): boolean {
     return this.selectedDistances().includes(km);
@@ -549,7 +636,7 @@ export class ManualSearchComponent {
     );
   }
 
-  parseImportText(): void {
+  async parseImportText(): Promise<void> {
     const text = this.importText();
     const tokens = text
       .split(/[,;\n]/)
@@ -565,21 +652,26 @@ export class ManualSearchComponent {
       return true;
     });
 
-    const items: ParsedItem[] = unique.map(raw => {
-      const nameLower = raw.toLowerCase();
-      // exact match en POKEMON_NAMES (1-indexed)
-      const exactIdx = POKEMON_NAMES.findIndex(n => n.toLowerCase() === nameLower);
-      if (exactIdx !== -1) {
-        return { raw, status: 'ok', dex: exactIdx + 1, suggestions: [], selectedDex: exactIdx + 1 };
-      }
-      // fuzzy: primeros 5 de searchPokemon
-      const suggestions = searchPokemon(raw).slice(0, 5);
-      if (suggestions.length > 0) {
-        return { raw, status: 'suggest', dex: null, suggestions, selectedDex: suggestions[0] };
-      }
-      return { raw, status: 'notfound', dex: null, suggestions: [], selectedDex: null };
-    });
+    this.isAnalyzing.set(true);
+    this.parsedItems.set([]);
 
+    const [items] = await Promise.all([
+      Promise.resolve(unique.map(raw => {
+        const nameLower = raw.toLowerCase();
+        const exactIdx = POKEMON_NAMES.findIndex(n => n.toLowerCase() === nameLower);
+        if (exactIdx !== -1) {
+          return { raw, status: 'ok' as const, dex: exactIdx + 1, suggestions: [], selectedDex: exactIdx + 1 };
+        }
+        const suggestions = searchPokemon(raw).slice(0, 5);
+        if (suggestions.length > 0) {
+          return { raw, status: 'suggest' as const, dex: null, suggestions, selectedDex: suggestions[0] };
+        }
+        return { raw, status: 'notfound' as const, dex: null, suggestions: [], selectedDex: null };
+      })),
+      new Promise(r => setTimeout(r, 600)),
+    ]);
+
+    this.isAnalyzing.set(false);
     this.parsedItems.set(items);
   }
 
@@ -636,7 +728,10 @@ export class ManualSearchComponent {
           return copy;
         });
 
-        const feeds = await this.manualSearch.searchPokemonForFeeds(name, item.selectedDex!, leagues);
+        const [feeds] = await Promise.all([
+          this.manualSearch.searchPokemonForFeeds(name, item.selectedDex!, leagues),
+          new Promise(r => setTimeout(r, 350)),
+        ]);
 
         // marcar done al resolver
         this.batchProgress.update(p => {
@@ -699,23 +794,63 @@ export class ManualSearchComponent {
     return searchPokemon(q).slice(0, 20);
   });
 
-  readonly groupedFeeds = computed(() => {
+  groupBy = signal<Set<GroupCriterion>>(new Set());
+  collapsedGroups = signal<Set<string>>(new Set());
+
+  readonly groupedBlocks = computed((): GroupBlock[] => {
+    const feeds = this.pendingFeeds();
     const distances = this.selectedDistances().length ? this.selectedDistances() : [0];
-    const map = new Map<string, { feed: ManualFeed; dist: number; label: string }[]>();
-    for (const f of this.pendingFeeds()) {
-      const rows = distances.map(dist => ({
-        feed: f,
-        dist,
-        label: f.feedData.name + (dist > 0 ? ` - ${dist}km` : ' - Unlimited'),
-      }));
-      const existing = map.get(f.pokemonName) ?? [];
-      map.set(f.pokemonName, [...existing, ...rows]);
+    const criteria = this.groupBy();
+
+    const rows: GroupBlock['rows'] = [];
+    for (const f of feeds) {
+      for (const dist of distances) {
+        rows.push({
+          feed: f,
+          dist,
+          label: f.feedData.name + (dist > 0 ? ` - ${dist}km` : ' - Unlimited'),
+        });
+      }
     }
-    return Array.from(map.entries()).map(([name, rows]) => ({ name, rows }));
+
+    if (criteria.size === 0) {
+      return [{ key: '__all__', label: '', rows }];
+    }
+
+    const map = new Map<string, { label: string; rows: GroupBlock['rows'] }>();
+    for (const row of rows) {
+      const parts: string[] = [];
+      if (criteria.has('liga')) parts.push(row.feed.league);
+      if (criteria.has('dist')) parts.push(row.dist === 0 ? 'Unlimited' : `${row.dist}km`);
+      if (criteria.has('pkmn')) parts.push(row.feed.pokemonName);
+      const key = parts.join('|');
+      const label = parts.join(' / ');
+      const existing = map.get(key);
+      if (existing) existing.rows.push(row);
+      else map.set(key, { label, rows: [row] });
+    }
+    return Array.from(map.entries()).map(([key, v]) => ({ key, label: v.label, rows: v.rows }));
   });
 
   get totalExpanded(): number {
-    return this.groupedFeeds().reduce((s, g) => s + g.rows.length, 0);
+    return this.groupedBlocks().reduce((s, b) => s + b.rows.length, 0);
+  }
+
+  toggleGroupBy(c: GroupCriterion) {
+    const s = new Set(this.groupBy());
+    s.has(c) ? s.delete(c) : s.add(c);
+    this.groupBy.set(s);
+    this.collapsedGroups.set(new Set());
+  }
+
+  toggleCollapse(key: string) {
+    const s = new Set(this.collapsedGroups());
+    s.has(key) ? s.delete(key) : s.add(key);
+    this.collapsedGroups.set(s);
+  }
+
+  isCollapsed(key: string): boolean {
+    return this.collapsedGroups().has(key);
   }
 
   toggleLeague(league: 'GL' | 'UL' | 'ML') {

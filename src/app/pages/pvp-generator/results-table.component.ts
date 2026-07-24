@@ -1,7 +1,15 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
+
+type GroupCriterion = 'liga' | 'pkmn';
+
+interface RankingBlock {
+  key: string;
+  label: string;
+  rows: PvpRanking[];
+}
 
 @Component({
   selector: 'app-results-table',
@@ -120,5 +128,45 @@ export class ResultsTableComponent {
 
   getSelectedCount(): number {
     return this.selectedPokemon.size;
+  }
+
+  groupBy = signal<Set<GroupCriterion>>(new Set());
+  collapsedGroups = signal<Set<string>>(new Set());
+
+  readonly groupedBlocks = computed((): RankingBlock[] => {
+    const data = this.mockData;
+    const criteria = this.groupBy();
+    if (criteria.size === 0) {
+      return [{ key: '__all__', label: '', rows: data }];
+    }
+    const map = new Map<string, { label: string; rows: PvpRanking[] }>();
+    for (const row of data) {
+      const parts: string[] = [];
+      if (criteria.has('liga')) parts.push(this.currentLeague.toUpperCase());
+      if (criteria.has('pkmn')) parts.push(row.pokemon);
+      const key = parts.join('|');
+      const label = parts.join(' / ');
+      const existing = map.get(key);
+      if (existing) existing.rows.push(row);
+      else map.set(key, { label, rows: [row] });
+    }
+    return Array.from(map.entries()).map(([key, v]) => ({ key, label: v.label, rows: v.rows }));
+  });
+
+  toggleGroupBy(c: GroupCriterion) {
+    const s = new Set(this.groupBy());
+    s.has(c) ? s.delete(c) : s.add(c);
+    this.groupBy.set(s);
+    this.collapsedGroups.set(new Set());
+  }
+
+  toggleCollapse(key: string) {
+    const s = new Set(this.collapsedGroups());
+    s.has(key) ? s.delete(key) : s.add(key);
+    this.collapsedGroups.set(s);
+  }
+
+  isCollapsed(key: string): boolean {
+    return this.collapsedGroups().has(key);
   }
 }

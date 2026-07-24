@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { PvpApiService } from './pvp-api.service';
 import { PvpIvService } from './pvp-iv.service';
 import { PvpLevelService } from './pvp-level.service';
+import { formatFeedName } from './pvp-exporter.service';
 
 export interface ManualFeed {
   pokemonName: string;
@@ -18,13 +19,6 @@ export interface ManualFeed {
     lvmax: number;
     notif: boolean;
   };
-}
-
-export function formatFeedName(pokemon: string, league: string, rank: number, dist: number): string {
-  const p = pokemon.slice(0, 8).padEnd(8);
-  const r = String(rank).padStart(3);
-  const d = dist === 0 ? ' Unl' : ` ${String(dist).padStart(2)}km`;
-  return `${p} ${league} Rank ${r}${d}`;
 }
 
 const LEAGUES: { key: 'GL' | 'UL'; cup: string; cp: number }[] = [
@@ -78,7 +72,7 @@ export class PvpManualSearchService {
         rank,
         evolutionChain,
         feedData: {
-          name: speciesName,
+          name: formatFeedName(speciesName, league.key, rank || 0, 0),
           pokemons: evolutionChain.length ? evolutionChain : [dexNumber],
           minAtk: atkIV,
           maxAtk: atkIV,
@@ -104,7 +98,7 @@ export class PvpManualSearchService {
         rank: 1,
         evolutionChain: evolutionChainMl,
         feedData: {
-          name: speciesName,
+          name: formatFeedName(speciesName, 'ML', 1, 0),
           pokemons: evolutionChainMl.length ? evolutionChainMl : [dexNumber],
           minAtk: 15, maxAtk: 15,
           minDef: 15, maxDef: 15,

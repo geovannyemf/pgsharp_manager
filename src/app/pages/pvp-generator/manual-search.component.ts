@@ -1,9 +1,10 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
-import { PvpManualSearchService, ManualFeed, formatFeedName } from '../../services/pvp-generator/pvp-manual-search.service';
+import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator/pvp-manual-search.service';
 import { StateService } from '../../services/state.service';
 import { NotifService } from '../../services/notif.service';
+import { formatFeedName } from '../../services/pvp-generator/pvp-exporter.service';
 
 interface ParsedItem {
   raw: string;
@@ -808,7 +809,7 @@ export class ManualSearchComponent {
         rows.push({
           feed: f,
           dist,
-          label: formatFeedName(f.feedData.name, f.league, f.rank, dist),
+          label: formatFeedName(f.pokemonName, f.league, f.rank, dist),
         });
       }
     }
@@ -906,7 +907,7 @@ export class ManualSearchComponent {
     feeds.forEach(f => {
       toAdd.forEach(dist => {
         this.state.addFeed({
-          name: formatFeedName(f.feedData.name, f.league, f.rank, dist),
+          name: formatFeedName(f.pokemonName, f.league, f.rank, dist),
           pokemons: f.feedData.pokemons as number[],
           checkAll: false,
           level: f.feedData.level,

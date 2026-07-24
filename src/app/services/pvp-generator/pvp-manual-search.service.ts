@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { PvpApiService } from './pvp-api.service';
 import { PvpIvService } from './pvp-iv.service';
+import { PvpLevelService } from './pvp-level.service';
 
 export interface ManualFeed {
   pokemonName: string;
@@ -19,6 +20,13 @@ export interface ManualFeed {
   };
 }
 
+export function formatFeedName(pokemon: string, league: string, rank: number, dist: number): string {
+  const p = pokemon.slice(0, 8).padEnd(8);
+  const r = String(rank).padStart(3);
+  const d = dist === 0 ? ' Unl' : ` ${String(dist).padStart(2)}km`;
+  return `${p} ${league} Rank ${r}${d}`;
+}
+
 const LEAGUES: { key: 'GL' | 'UL'; cup: string; cp: number }[] = [
   { key: 'GL', cup: 'great', cp: 1500 },
   { key: 'UL', cup: 'ultra', cp: 2500 },
@@ -28,6 +36,7 @@ const LEAGUES: { key: 'GL' | 'UL'; cup: string; cp: number }[] = [
 export class PvpManualSearchService {
   private api = inject(PvpApiService);
   private ivs = inject(PvpIvService);
+  private levels = inject(PvpLevelService);
 
   async searchPokemonForFeeds(speciesName: string, dexNumber: number, activeLeagues: Set<'GL' | 'UL' | 'ML'> = new Set(['GL', 'UL', 'ML'])): Promise<ManualFeed[]> {
     const nameNorm = speciesName.toLowerCase();
@@ -37,6 +46,9 @@ export class PvpManualSearchService {
       activeLl.map(l => this.api.getLeagueRankings(l.cup, l.cp, 500).catch(() => []))
     );
     const leagueResults = activeLl.map((league, i) => ({ league, results: apiResults[i] }));
+
+    const fallbackChain = await this.levels.getEvolutionChainDexes(nameNorm);
+    const baseChain = fallbackChain.length ? fallbackChain : (dexNumber ? [dexNumber] : []);
 
     const feeds: ManualFeed[] = [];
 
@@ -49,7 +61,7 @@ export class PvpManualSearchService {
       const rank = match?.scores?.[0]?.rank ?? 0;
       const evolutionChain: number[] = match?.evolutionChainDexes?.length
         ? match.evolutionChainDexes
-        : dexNumber ? [dexNumber] : [];
+        : baseChain;
 
       // Calcular IVs Rank 1 igual que PvpExporterService: min=max=IV exacto
       let atkIV = 0, defIV = 15, hpIV = 15;
@@ -66,7 +78,7 @@ export class PvpManualSearchService {
         rank,
         evolutionChain,
         feedData: {
-          name: `${speciesName} ${league.key} Rank ${rank || '?'}`,
+          name: speciesName,
           pokemons: evolutionChain.length ? evolutionChain : [dexNumber],
           minAtk: atkIV,
           maxAtk: atkIV,
@@ -84,7 +96,7 @@ export class PvpManualSearchService {
     if (activeLeagues.has('ML')) {
       const evolutionChainMl: number[] = feeds[0]?.evolutionChain?.length
         ? feeds[0].evolutionChain
-        : dexNumber ? [dexNumber] : [];
+        : baseChain;
 
       feeds.push({
         pokemonName: speciesName,
@@ -92,7 +104,7 @@ export class PvpManualSearchService {
         rank: 1,
         evolutionChain: evolutionChainMl,
         feedData: {
-          name: `${speciesName} ML Rank 1`,
+          name: speciesName,
           pokemons: evolutionChainMl.length ? evolutionChainMl : [dexNumber],
           minAtk: 15, maxAtk: 15,
           minDef: 15, maxDef: 15,

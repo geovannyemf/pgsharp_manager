@@ -460,6 +460,83 @@ interface GroupBlock {
     .sort-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft, rgba(108,99,255,0.08)); }
     .sort-arrow { font-size: 9px; opacity: 0.7; }
     .sort-sep { color: var(--border); font-size: 11px; }
+    /* --- Drag & Drop --- */
+    .drag-handle {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: grab;
+      padding: 2px 4px;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .drag-handle:active { cursor: grabbing; }
+    .drag-handle span {
+      display: block;
+      width: 14px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--muted);
+      transition: background 0.15s;
+    }
+    .drag-handle:hover span { background: var(--accent); }
+    .manual-feed-row:hover .drag-handle { opacity: 1; }
+    .cdk-drag-placeholder {
+      opacity: 0.35;
+      background: rgba(108,99,255,0.06) !important;
+      border: 1px dashed var(--accent) !important;
+      border-radius: 8px;
+    }
+    .cdk-drag-preview {
+      background: var(--surface2);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(108,99,255,0.25), 0 2px 8px rgba(0,0,0,0.3);
+      opacity: 0.95;
+    }
+    .cdk-drop-list-dragging .manual-feed-row:not(.cdk-drag-placeholder) {
+      transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+    }
+    .group-drag-handle {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: grab;
+      padding: 2px 4px;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .group-drag-handle:active { cursor: grabbing; }
+    .group-drag-handle span {
+      display: block;
+      width: 14px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--muted);
+      transition: background 0.15s;
+    }
+    .group-header:hover .group-drag-handle { opacity: 1; }
+    .group-drag-handle:hover span { background: var(--accent); }
+    .group-preview {
+      background: var(--surface2);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--accent);
+      box-shadow: 0 8px 24px rgba(108,99,255,0.2);
+    }
+    .feed-list-flat { display: flex; flex-direction: column; gap: 5px; }
+    .groups-container { display: flex; flex-direction: column; gap: 0; }
+    .group-block-wrap { display: flex; flex-direction: column; }
+    .group-inner-list { display: flex; flex-direction: column; gap: 5px; padding-left: 8px; border-left: 2px solid var(--border); margin-bottom: 10px; }
   `],
   template: `
     <div class="manual-search">

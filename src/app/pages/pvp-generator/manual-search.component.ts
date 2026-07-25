@@ -1,5 +1,6 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
 import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator/pvp-manual-search.service';
 import { StateService } from '../../services/state.service';
@@ -23,6 +24,7 @@ interface BatchItemState {
 }
 
 type GroupCriterion = 'liga' | 'dist' | 'pkmn';
+type SortField = 'name' | 'rank' | 'km' | 'dex';
 
 interface GroupBlock {
   key: string;
@@ -33,7 +35,7 @@ interface GroupBlock {
 @Component({
   selector: 'app-manual-search',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, DragDropModule],
   styles: [`
     .manual-search { display: flex; flex-direction: column; gap: 16px; }
     .search-section { position: relative; }
@@ -59,7 +61,8 @@ interface GroupBlock {
       font-size: 13px;
     }
     .manual-dropdown-item:last-child { border-bottom: none; }
-    .manual-dropdown-item:hover { background: var(--surface2); color: var(--accent); }
+    .manual-dropdown-item:hover,
+    .manual-dropdown-item.active { background: var(--surface2); color: var(--accent); }
     .manual-dropdown-empty { padding: 12px 14px; font-size: 13px; color: var(--muted); }
     .dex-num { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 36px; }
     .manual-loading { font-size: 13px; color: var(--muted); padding: 8px 0; }
@@ -118,8 +121,9 @@ interface GroupBlock {
       border-radius: 5px;
       flex-shrink: 0;
     }
-    .badge-gl { background: rgba(62,207,142,0.12); color: #3ecf8e; border: 1px solid #3ecf8e; }
-    .badge-ul { background: var(--accent-soft, rgba(108,99,255,0.12)); color: var(--accent); border: 1px solid var(--accent); }
+    .badge-gl { background: rgba(255,61,107,.07); color: rgba(255,100,130,.85); border: 1px solid rgba(255,61,107,.55); }
+    .badge-ul { background: rgba(0,229,255,.07); color: rgba(80,220,240,.85); border: 1px solid rgba(0,229,255,.45); }
+    .badge-ml { background: rgba(198,165,0,.07); color: rgba(200,170,60,.85); border: 1px solid rgba(198,165,0,.50); }
     .manual-feed-name { flex: 1; font-size: 13px; }
     .manual-evo-chain { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
     .manual-remove-btn {
@@ -142,7 +146,129 @@ interface GroupBlock {
       border-top: 1px solid var(--border);
     }
     .manual-feeds-count { margin-left: auto; font-size: 12px; color: var(--muted); }
-    .league-chips { display: flex; gap: 8px; margin-bottom: 4px; }
+    /* Config panel inline */
+    .config-panel {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .config-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .config-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .config-row-label {
+      font-size: 10px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    /* Pills A+B: icono SVG + color por categoria */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px 6px 9px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill:hover:not(.pill-inactive) {
+      border-color: var(--muted);
+      background: var(--surface);
+    }
+    .pill svg { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.45; transition: opacity 140ms; }
+    .pill-check { width: 11px; height: 11px; flex-shrink: 0; opacity: 0; transition: opacity 140ms; }
+    .pill-inactive { opacity: 0.32; }
+    /* Liga: GL rosa, UL cyan, ML dorado */
+    .pill-gl.pill-on  { border-color: rgba(255,61,107,.55); background: rgba(255,61,107,.07); color: rgba(255,100,130,.85); }
+    .pill-gl.pill-on svg { opacity: 0.8; stroke: rgba(255,100,130,.85); }
+    .pill-gl.pill-on .pill-check { opacity: 1; stroke: rgba(255,100,130,.85); }
+    .pill-ul.pill-on  { border-color: rgba(0,229,255,.45); background: rgba(0,229,255,.07); color: rgba(80,220,240,.85); }
+    .pill-ul.pill-on svg { opacity: 0.8; stroke: rgba(80,220,240,.85); }
+    .pill-ul.pill-on .pill-check { opacity: 1; stroke: rgba(80,220,240,.85); }
+    .pill-ml.pill-on  { border-color: rgba(198,165,0,.50); background: rgba(198,165,0,.07); color: rgba(200,170,60,.85); }
+    .pill-ml.pill-on svg { opacity: 0.8; stroke: rgba(200,170,60,.85); }
+    .pill-ml.pill-on .pill-check { opacity: 1; stroke: rgba(200,170,60,.85); }
+    /* Distancia: azul */
+    .pill-dist.pill-on { border-color: rgba(59,130,246,.50); background: rgba(59,130,246,.07); color: rgba(100,150,240,.85); }
+    .pill-dist.pill-on svg { opacity: 0.8; stroke: rgba(100,150,240,.85); }
+    .pill-dist.pill-on .pill-check { opacity: 1; stroke: rgba(100,150,240,.85); }
+    /* Tabs modo buscar / importar */
+    .mode-tabs {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .mode-tab {
+      flex: 1;
+      padding: 9px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      border: none;
+      background: var(--surface2);
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .mode-tab svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; transition: opacity 0.15s; }
+    .mode-tab.active {
+      background: var(--accent-soft, rgba(108,99,255,0.12));
+      color: var(--accent);
+    }
+    .mode-tab.active svg { opacity: 1; }
+    .mode-tab:first-child { border-right: 1px solid var(--border); }
+    /* Feeds pending header con agrupar inline */
+    .feeds-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .feeds-header-left { display: flex; align-items: center; gap: 8px; }
+    .feeds-header-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .feeds-group-label {
+      font-size: 10px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .league-chips { display: flex; gap: 6px; flex-wrap: wrap; }
     .league-chip {
       font-family: var(--mono);
       font-size: 11px;
@@ -319,39 +445,80 @@ interface GroupBlock {
     .group-count { font-size: 11px; color: var(--muted); font-family: var(--mono); }
     .group-chevron { font-size: 10px; color: var(--muted); transition: transform 0.15s; display: inline-block; }
     .group-chevron.collapsed { transform: rotate(-90deg); }
+    /* Sort header */
+    .sort-header { display: flex; align-items: center; gap: 4px; }
+    .sort-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--muted); background: none; border: 1px solid transparent;
+      border-radius: 5px; padding: 3px 8px; cursor: pointer;
+      transition: color 0.1s, border-color 0.1s, background 0.1s;
+      white-space: nowrap;
+    }
+    .sort-btn:hover { color: var(--text); border-color: var(--border); }
+    .sort-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft, rgba(108,99,255,0.08)); }
+    .sort-arrow { font-size: 9px; opacity: 0.7; }
+    .sort-sep { color: var(--border); font-size: 11px; }
   `],
   template: `
     <div class="manual-search">
 
-      <!-- League chips -->
-      <div class="league-chips">
-        @for (lg of leagueOptions; track lg) {
-          <span
-            class="league-chip"
-            [class.chip-gl]="lg === 'GL' && activeLeagues().has('GL')"
-            [class.chip-ul]="lg === 'UL' && activeLeagues().has('UL')"
-            [class.chip-ml]="lg === 'ML' && activeLeagues().has('ML')"
-            [class.inactive]="!activeLeagues().has(lg)"
-            (click)="toggleLeague(lg)"
-          >{{ lg }}</span>
-        }
+      <!-- Config panel inline: Liga | Dist -->
+      <div class="config-panel">
+        <div class="config-row">
+          <span class="config-row-label">Liga</span>
+          <div class="league-chips">
+            <!-- GL -->
+            <span class="pill" [class.pill-gl]="true" [class.pill-on]="activeLeagues().has('GL')" [class.pill-inactive]="!activeLeagues().has('GL')" (click)="toggleLeague('GL')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              GL
+              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <!-- UL -->
+            <span class="pill" [class.pill-ul]="true" [class.pill-on]="activeLeagues().has('UL')" [class.pill-inactive]="!activeLeagues().has('UL')" (click)="toggleLeague('UL')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              UL
+              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <!-- ML -->
+            <span class="pill" [class.pill-ml]="true" [class.pill-on]="activeLeagues().has('ML')" [class.pill-inactive]="!activeLeagues().has('ML')" (click)="toggleLeague('ML')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></svg>
+              ML
+              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+        </div>
+        <div class="config-divider"></div>
+        <div class="config-row">
+          <span class="config-row-label">Dist.</span>
+          <div class="league-chips">
+            @for (km of distanceOptions; track km) {
+              <span class="pill pill-dist" [class.pill-on]="hasDistance(km)" [class.pill-inactive]="!hasDistance(km)" (click)="toggleDistance(km)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                {{ km === 0 ? 'Unlim' : km + 'km' }}
+                <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            }
+          </div>
+        </div>
       </div>
 
-      <!-- Distance chips -->
-      <div class="league-chips">
-        @for (km of distanceOptions; track km) {
-          <span
-            class="league-chip"
-            [class.chip-dist-active]="hasDistance(km)"
-            [class.inactive]="!hasDistance(km)"
-            (click)="toggleDistance(km)"
-          >{{ km === 0 ? 'Unlim' : km + 'km' }}</span>
-        }
+      <!-- Tabs modo: Buscar / Importar -->
+      <div class="mode-tabs">
+        <button class="mode-tab" [class.active]="activeMode() === 'search'" (click)="activeMode.set('search')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Buscar Pokemon
+        </button>
+        <button class="mode-tab" [class.active]="activeMode() === 'import'" (click)="activeMode.set('import')" [disabled]="isBatchLoading()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importar lista
+        </button>
       </div>
 
-      <!-- Search field + import toggle -->
-      <div class="search-section">
-        <div class="import-row">
+      <!-- Panel: Busqueda individual -->
+      @if (activeMode() === 'search') {
+        <div class="search-section">
           <div class="search-wrap">
             <span class="search-icon">&#128270;</span>
             <input
@@ -361,205 +528,181 @@ interface GroupBlock {
               placeholder="Buscar Pokemon... ej: Tyranitar, Altaria"
               (focus)="dropdownOpen.set(true)"
               (blur)="onBlur()"
+              (keydown)="onKeydown($event)"
               [disabled]="isLoading() || isBatchLoading()"
             >
           </div>
-          <button
-            class="btn-import-toggle"
-            (click)="importPanelOpen.set(!importPanelOpen())"
-            [disabled]="isBatchLoading()"
-          >
-            &#43; Importar lista {{ importPanelOpen() ? '&#9652;' : '&#9662;' }}
-          </button>
-        </div>
-
-        <!-- Dropdown busqueda individual -->
-        @if (dropdownOpen() && searchResults().length > 0) {
-          <div class="manual-dropdown">
-            @for (dex of searchResults(); track dex) {
-              <div class="manual-dropdown-item" (mousedown)="selectPokemon(dex)">
-                <span class="dex-num">#{{ dex }}</span>
-                <span>{{ getName(dex) }}</span>
-              </div>
-            }
-          </div>
-        }
-        @if (dropdownOpen() && query().length > 0 && searchResults().length === 0) {
-          <div class="manual-dropdown">
-            <div class="manual-dropdown-empty">No se encontraron Pokemon con "{{ query() }}"</div>
-          </div>
-        }
-      </div>
-
-      <!-- Import panel colapsable -->
-      @if (importPanelOpen()) {
-        <div class="import-panel">
-          <div class="import-label">Lista de Pokemon</div>
-          <textarea
-            class="import-textarea"
-            [ngModel]="importText()"
-            (ngModelChange)="importText.set($event)"
-            placeholder="Venusaur, Charizard, Blastoise&#10;Meganium, Typhlosion, Feraligatr"
-          ></textarea>
-          <div class="import-hint">Separar por coma, salto de linea o punto y coma</div>
-          <button class="btn-analyze" (click)="parseImportText()" [disabled]="!importText().trim() || isAnalyzing()">
-            {{ isAnalyzing() ? 'Analizando...' : 'Analizar lista' }}
-          </button>
-        </div>
-      }
-
-      <!-- Loading analisis -->
-      @if (isAnalyzing()) {
-        <div class="import-panel">
-          <div class="progress-panel">
-            <div class="progress-header">
-              <span class="progress-title">Analizando lista</span>
-              <span class="progress-counter">&#8635;</span>
-            </div>
-            <div class="progress-bar-track">
-              <div class="progress-bar-fill progress-bar-indeterminate"></div>
-            </div>
-          </div>
-        </div>
-      }
-
-      <!-- Preview de resultados del analisis -->
-      @if (parsedItems().length > 0 && !isBatchLoading()) {
-        <div class="import-panel">
-          <div class="preview-label">Resultado del analisis</div>
-          <div class="preview-list">
-            @for (item of parsedItems(); track item.raw; let i = $index) {
-              @if (item.status === 'ok') {
-                <div class="preview-item ok">
-                  <span class="preview-icon" style="color:#3ecf8e">&#10003;</span>
-                  <span class="preview-name">{{ item.raw }}</span>
-                  <span class="preview-dex">#{{ item.dex }}</span>
-                </div>
-              } @else if (item.status === 'suggest') {
-                <div class="preview-item warn">
-                  <span class="preview-icon" style="color:#fbbf24">?</span>
-                  <span class="preview-name" style="color:#fbbf24">{{ item.raw }}</span>
-                  <div class="suggest-wrap">
-                    <span class="suggest-label">quisiste decir?</span>
-                    <select
-                      class="suggest-select"
-                      [ngModel]="item.selectedDex"
-                      (ngModelChange)="updateSuggestion(i, $event)"
-                    >
-                      @for (dex of item.suggestions; track dex) {
-                        <option [value]="dex">{{ getName(dex) }} #{{ dex }}</option>
-                      }
-                    </select>
-                  </div>
-                </div>
-              } @else {
-                <div class="preview-item err">
-                  <span class="preview-icon" style="color:#ef4444">&#10005;</span>
-                  <span class="preview-name" style="color:#ef4444">{{ item.raw }}</span>
-                  <span class="preview-err-label">no encontrado</span>
+          @if (dropdownOpen() && searchResults().length > 0) {
+            <div class="manual-dropdown">
+              @for (dex of searchResults(); track dex; let i = $index) {
+                <div class="manual-dropdown-item" [class.active]="i === activeIndex()" (mousedown)="selectPokemon(dex)">
+                  <span class="dex-num">#{{ dex }}</span>
+                  <span>{{ getName(dex) }}</span>
                 </div>
               }
-            }
-          </div>
-          <div class="preview-actions">
-            <button class="btn btn-accent" (click)="runBatchImport()" [disabled]="confirmedCount() === 0">
-              Importar {{ confirmedCount() }} Pokemon
+            </div>
+          }
+          @if (dropdownOpen() && query().length > 0 && searchResults().length === 0) {
+            <div class="manual-dropdown">
+              <div class="manual-dropdown-empty">No se encontraron Pokemon con "{{ query() }}"</div>
+            </div>
+          }
+        </div>
+        @if (isLoading()) {
+          <div class="manual-loading">Obteniendo rankings...</div>
+        }
+      }
+
+      <!-- Panel: Importar lista batch -->
+      @if (activeMode() === 'import') {
+        @if (!isAnalyzing() && parsedItems().length === 0 && !isBatchLoading()) {
+          <div class="import-panel">
+            <div class="import-label">Lista de Pokemon</div>
+            <textarea
+              class="import-textarea"
+              [ngModel]="importText()"
+              (ngModelChange)="importText.set($event)"
+              placeholder="Venusaur, Charizard, Blastoise&#10;Meganium, Typhlosion, Feraligatr"
+            ></textarea>
+            <div class="import-hint">Separar por coma, salto de linea o punto y coma</div>
+            <button class="btn-analyze" (click)="parseImportText()" [disabled]="!importText().trim()">
+              Analizar lista
             </button>
-            <button class="btn" (click)="parsedItems.set([]); importText.set('')">Cancelar</button>
-            <span class="preview-summary">
-              {{ confirmedCount() }} OK
-              &nbsp;&middot;&nbsp;
-              {{ parsedItems().length - confirmedCount() }} error(es)
-            </span>
           </div>
-        </div>
-      }
-
-      <!-- Batch progress -->
-      @if (isBatchLoading() && batchProgress().length > 0) {
-        <div class="import-panel">
-          <div class="progress-panel">
-            <div class="progress-header">
-              <span class="progress-title">Obteniendo rankings</span>
-              <span class="progress-counter">{{ batchDoneCount() }} / {{ batchProgress().length }}</span>
+        }
+        @if (isAnalyzing()) {
+          <div class="import-panel">
+            <div class="progress-panel">
+              <div class="progress-header">
+                <span class="progress-title">Analizando lista</span>
+                <span class="progress-counter">&#8635;</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill progress-bar-indeterminate"></div>
+              </div>
             </div>
-            <div class="progress-bar-track">
-              <div
-                class="progress-bar-fill"
-                [style.width.%]="batchProgress().length ? (batchDoneCount() / batchProgress().length * 100) : 0"
-              ></div>
-            </div>
-            <div class="progress-list">
-              @for (item of batchProgress(); track item.name) {
-                <div
-                  class="progress-item"
-                  [class.p-done]="item.gl === 'done' && item.ul === 'done' && item.ml === 'done'"
-                  [class.p-active]="item.gl === 'loading' || item.ul === 'loading' || item.ml === 'loading'"
-                  [class.p-pending]="item.gl === 'pending' && item.ul === 'pending' && item.ml === 'pending'"
-                >
-                  <span class="prog-name">{{ item.name }}</span>
-                  <div class="prog-leagues">
-                    @if (activeLeagues().has('GL')) {
-                      <span class="league-dot"
-                        [class.dot-gl-done]="item.gl === 'done'"
-                        [class.dot-spin]="item.gl === 'loading'"
-                        [class.dot-wait]="item.gl === 'pending'"
-                        [class.dot-err]="item.gl === 'error'"
-                      >GL {{ item.gl === 'done' ? '&#10003;' : item.gl === 'loading' ? '&#8635;' : item.gl === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}</span>
-                    }
-                    @if (activeLeagues().has('UL')) {
-                      <span class="league-dot"
-                        [class.dot-ul-done]="item.ul === 'done'"
-                        [class.dot-spin]="item.ul === 'loading'"
-                        [class.dot-wait]="item.ul === 'pending'"
-                        [class.dot-err]="item.ul === 'error'"
-                      >UL {{ item.ul === 'done' ? '&#10003;' : item.ul === 'loading' ? '&#8635;' : item.ul === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}</span>
-                    }
-                    @if (activeLeagues().has('ML')) {
-                      <span class="league-dot"
-                        [class.dot-ml-done]="item.ml === 'done'"
-                        [class.dot-spin]="item.ml === 'loading'"
-                        [class.dot-wait]="item.ml === 'pending'"
-                        [class.dot-err]="item.ml === 'error'"
-                      >ML {{ item.ml === 'done' ? '&#10003;' : item.ml === 'loading' ? '&#8635;' : item.ml === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}</span>
-                    }
+          </div>
+        }
+        @if (parsedItems().length > 0 && !isBatchLoading()) {
+          <div class="import-panel">
+            <div class="preview-label">Resultado del analisis</div>
+            <div class="preview-list">
+              @for (item of parsedItems(); track item.raw; let i = $index) {
+                @if (item.status === 'ok') {
+                  <div class="preview-item ok">
+                    <span class="preview-icon" style="color:#3ecf8e">&#10003;</span>
+                    <span class="preview-name">{{ item.raw }}</span>
+                    <span class="preview-dex">#{{ item.dex }}</span>
                   </div>
-                </div>
+                } @else if (item.status === 'suggest') {
+                  <div class="preview-item warn">
+                    <span class="preview-icon" style="color:#fbbf24">?</span>
+                    <span class="preview-name" style="color:#fbbf24">{{ item.raw }}</span>
+                    <div class="suggest-wrap">
+                      <span class="suggest-label">quisiste decir?</span>
+                      <select
+                        class="suggest-select"
+                        [ngModel]="item.selectedDex"
+                        (ngModelChange)="updateSuggestion(i, $event)"
+                      >
+                        @for (dex of item.suggestions; track dex) {
+                          <option [value]="dex">{{ getName(dex) }} #{{ dex }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="preview-item err">
+                    <span class="preview-icon" style="color:#ef4444">&#10005;</span>
+                    <span class="preview-name" style="color:#ef4444">{{ item.raw }}</span>
+                    <span class="preview-err-label">no encontrado</span>
+                  </div>
+                }
               }
             </div>
+            <div class="preview-actions">
+              <button class="btn btn-accent" (click)="runBatchImport()" [disabled]="confirmedCount() === 0">
+                Importar {{ confirmedCount() }} Pokemon
+              </button>
+              <button class="btn" (click)="parsedItems.set([]); importText.set('')">Cancelar</button>
+              <span class="preview-summary">
+                {{ confirmedCount() }} OK &nbsp;&middot;&nbsp; {{ parsedItems().length - confirmedCount() }} error(es)
+              </span>
+            </div>
           </div>
-        </div>
-      }
-
-      <!-- Loading -->
-      @if (isLoading()) {
-        <div class="manual-loading">Obteniendo rankings GL y UL...</div>
-      }
-
-      <!-- Grouping selector -->
-      @if (pendingFeeds().length > 0) {
-        <div class="group-selector">
-          <span class="group-label">Agrupar por:</span>
-          <div class="group-chips">
-            <span class="group-chip" [class.active]="groupBy().has('liga')" (click)="toggleGroupBy('liga')">
-              {{ groupBy().has('liga') ? '&#10003; ' : '' }}Liga
-            </span>
-            <span class="group-chip" [class.active]="groupBy().has('dist')" (click)="toggleGroupBy('dist')">
-              {{ groupBy().has('dist') ? '&#10003; ' : '' }}Dist.
-            </span>
-            <span class="group-chip" [class.active]="groupBy().has('pkmn')" (click)="toggleGroupBy('pkmn')">
-              {{ groupBy().has('pkmn') ? '&#10003; ' : '' }}Pokemon
-            </span>
+        }
+        @if (isBatchLoading() && batchProgress().length > 0) {
+          <div class="import-panel">
+            <div class="progress-panel">
+              <div class="progress-header">
+                <span class="progress-title">Obteniendo rankings</span>
+                <span class="progress-counter">{{ batchDoneCount() }} / {{ batchProgress().length }}</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" [style.width.%]="batchProgress().length ? (batchDoneCount() / batchProgress().length * 100) : 0"></div>
+              </div>
+              <div class="progress-list">
+                @for (item of batchProgress(); track item.name) {
+                  <div
+                    class="progress-item"
+                    [class.p-done]="item.gl === 'done' && item.ul === 'done' && item.ml === 'done'"
+                    [class.p-active]="item.gl === 'loading' || item.ul === 'loading' || item.ml === 'loading'"
+                    [class.p-pending]="item.gl === 'pending' && item.ul === 'pending' && item.ml === 'pending'"
+                  >
+                    <span class="prog-name">{{ item.name }}</span>
+                    <div class="prog-leagues">
+                      @if (activeLeagues().has('GL')) {
+                        <span class="league-dot" [class.dot-gl-done]="item.gl === 'done'" [class.dot-spin]="item.gl === 'loading'" [class.dot-wait]="item.gl === 'pending'" [class.dot-err]="item.gl === 'error'">
+                          GL {{ item.gl === 'done' ? '&#10003;' : item.gl === 'loading' ? '&#8635;' : item.gl === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}
+                        </span>
+                      }
+                      @if (activeLeagues().has('UL')) {
+                        <span class="league-dot" [class.dot-ul-done]="item.ul === 'done'" [class.dot-spin]="item.ul === 'loading'" [class.dot-wait]="item.ul === 'pending'" [class.dot-err]="item.ul === 'error'">
+                          UL {{ item.ul === 'done' ? '&#10003;' : item.ul === 'loading' ? '&#8635;' : item.ul === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}
+                        </span>
+                      }
+                      @if (activeLeagues().has('ML')) {
+                        <span class="league-dot" [class.dot-ml-done]="item.ml === 'done'" [class.dot-spin]="item.ml === 'loading'" [class.dot-wait]="item.ml === 'pending'" [class.dot-err]="item.ml === 'error'">
+                          ML {{ item.ml === 'done' ? '&#10003;' : item.ml === 'loading' ? '&#8635;' : item.ml === 'error' ? '&#10005;' : '&#183;&#183;&#183;' }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
           </div>
-        </div>
+        }
       }
 
-      <!-- Pending feeds list -->
+      <!-- Feeds pendientes con agrupar en el header -->
       @if (pendingFeeds().length > 0) {
         <div class="manual-pending">
-          <div class="manual-pending-header">
-            <span class="manual-pending-label">Feeds a agregar</span>
-            <span class="manual-pending-count">{{ totalExpanded }} feeds</span>
+          <div class="feeds-header">
+            <div class="feeds-header-left">
+              <span class="manual-pending-label">Feeds a agregar</span>
+              <span class="manual-pending-count">{{ totalExpanded }}</span>
+            </div>
+            <div class="sort-header">
+              <button class="sort-btn" [class.active]="sortBy() === 'name'" (click)="setSort('name')">
+                Pokemon <span class="sort-arrow">{{ sortBy() === 'name' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
+              </button>
+              <button class="sort-btn" [class.active]="sortBy() === 'rank'" (click)="setSort('rank')">
+                Rank <span class="sort-arrow">{{ sortBy() === 'rank' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
+              </button>
+              <button class="sort-btn" [class.active]="sortBy() === 'km'" (click)="setSort('km')">
+                Km <span class="sort-arrow">{{ sortBy() === 'km' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
+              </button>
+              <button class="sort-btn" [class.active]="sortBy() === 'dex'" (click)="setSort('dex')">
+                #Dex <span class="sort-arrow">{{ sortBy() === 'dex' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
+              </button>
+            </div>
+            <div class="feeds-header-right">
+              <span class="feeds-group-label">Agrupar:</span>
+              <span class="group-chip" [class.active]="groupBy().has('liga')" (click)="toggleGroupBy('liga')">Liga</span>
+              <span class="group-chip" [class.active]="groupBy().has('dist')" (click)="toggleGroupBy('dist')">Dist.</span>
+              <span class="group-chip" [class.active]="groupBy().has('pkmn')" (click)="toggleGroupBy('pkmn')">Pokemon</span>
+            </div>
           </div>
 
           @for (block of groupedBlocks(); track block.key) {
@@ -575,7 +718,7 @@ interface GroupBlock {
             @if (!isCollapsed(block.key)) {
               @for (row of block.rows; track row.label) {
                 <div class="manual-feed-row">
-                  <span class="manual-badge" [class.badge-gl]="row.feed.league === 'GL'" [class.badge-ul]="row.feed.league === 'UL'">
+                  <span class="manual-badge" [class.badge-gl]="row.feed.league === 'GL'" [class.badge-ul]="row.feed.league === 'UL'" [class.badge-ml]="row.feed.league === 'ML'">
                     {{ row.feed.league }}
                   </span>
                   <span class="manual-feed-name">{{ row.label }}</span>
@@ -612,12 +755,14 @@ export class ManualSearchComponent {
 
   query = signal('');
   dropdownOpen = signal(false);
+  activeIndex = signal(-1);
   isLoading = signal(false);
   pendingFeeds = signal<ManualFeed[]>([]);
   activeLeagues = signal<Set<'GL' | 'UL' | 'ML'>>(new Set(['GL', 'UL', 'ML']));
   readonly leagueOptions: ('GL' | 'UL' | 'ML')[] = ['GL', 'UL', 'ML'];
   selectedDistances = signal<number[]>([0]);
-  readonly distanceOptions = [0, 5, 10, 50];
+  readonly distanceOptions = [0, 5, 10, 50, 100];
+  activeMode = signal<'search' | 'import'>('search');
 
   importPanelOpen = signal(false);
   importText = signal('');
@@ -712,6 +857,8 @@ export class ManualSearchComponent {
     this.isBatchLoading.set(true);
     this.importPanelOpen.set(false);
 
+    await this.manualSearch.warmupCache(this.activeLeagues());
+
     const results = await Promise.allSettled(
       confirmed.map(async (item, idx) => {
         const name = this.getName(item.selectedDex!);
@@ -797,11 +944,35 @@ export class ManualSearchComponent {
 
   groupBy = signal<Set<GroupCriterion>>(new Set());
   collapsedGroups = signal<Set<string>>(new Set());
+  sortBy = signal<SortField>('name');
+  sortDir = signal<'asc' | 'desc'>('asc');
+
+  setSort(field: SortField) {
+    if (this.sortBy() === field) {
+      this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortBy.set(field);
+      this.sortDir.set('asc');
+    }
+  }
+
+  private sortRows(rows: GroupBlock['rows'], field: SortField, dir: 1 | -1): GroupBlock['rows'] {
+    return [...rows].sort((a, b) => {
+      let cmp = 0;
+      if (field === 'name') cmp = a.feed.pokemonName.localeCompare(b.feed.pokemonName);
+      else if (field === 'rank') cmp = a.feed.rank - b.feed.rank;
+      else if (field === 'km') cmp = a.dist - b.dist;
+      else cmp = a.feed.dex - b.feed.dex;
+      return cmp * dir;
+    });
+  }
 
   readonly groupedBlocks = computed((): GroupBlock[] => {
     const feeds = this.pendingFeeds();
     const distances = this.selectedDistances().length ? this.selectedDistances() : [0];
     const criteria = this.groupBy();
+    const field = this.sortBy();
+    const dir: 1 | -1 = this.sortDir() === 'asc' ? 1 : -1;
 
     const rows: GroupBlock['rows'] = [];
     for (const f of feeds) {
@@ -815,7 +986,7 @@ export class ManualSearchComponent {
     }
 
     if (criteria.size === 0) {
-      return [{ key: '__all__', label: '', rows }];
+      return [{ key: '__all__', label: '', rows: this.sortRows(rows, field, dir) }];
     }
 
     const map = new Map<string, { label: string; rows: GroupBlock['rows'] }>();
@@ -830,7 +1001,7 @@ export class ManualSearchComponent {
       if (existing) existing.rows.push(row);
       else map.set(key, { label, rows: [row] });
     }
-    return Array.from(map.entries()).map(([key, v]) => ({ key, label: v.label, rows: v.rows }));
+    return Array.from(map.entries()).map(([key, v]) => ({ key, label: v.label, rows: this.sortRows(v.rows, field, dir) }));
   });
 
   get totalExpanded(): number {
@@ -854,6 +1025,60 @@ export class ManualSearchComponent {
     return this.collapsedGroups().has(key);
   }
 
+  onDropItem(event: CdkDragDrop<{ feed: ManualFeed; dist: number; label: string }[]>, groupKey: string): void {
+    if (event.previousIndex === event.currentIndex) return;
+
+    const feeds = [...this.pendingFeeds()];
+    const blocks = this.groupedBlocks();
+
+    if (this.groupBy().size === 0) {
+      const rows = blocks[0]?.rows ?? [];
+      const movedFeed = rows[event.previousIndex].feed;
+      const targetFeed = rows[event.currentIndex].feed;
+      const fromIdx = feeds.indexOf(movedFeed);
+      const toIdx = feeds.indexOf(targetFeed);
+      moveItemInArray(feeds, fromIdx, toIdx);
+    } else {
+      const block = blocks.find(b => b.key === groupKey);
+      if (!block) return;
+      const movedFeed = block.rows[event.previousIndex].feed;
+      const targetFeed = block.rows[event.currentIndex].feed;
+      const fromIdx = feeds.indexOf(movedFeed);
+      const toIdx = feeds.indexOf(targetFeed);
+      moveItemInArray(feeds, fromIdx, toIdx);
+    }
+
+    this.pendingFeeds.set(feeds);
+  }
+
+  onDropGroup(event: CdkDragDrop<{ key: string; label: string; rows: { feed: ManualFeed; dist: number; label: string }[] }[]>): void {
+    if (event.previousIndex === event.currentIndex) return;
+
+    const blocks = this.groupedBlocks();
+    const feeds = [...this.pendingFeeds()];
+
+    const reorderedBlocks = [...blocks];
+    moveItemInArray(reorderedBlocks, event.previousIndex, event.currentIndex);
+
+    const newFeeds: ManualFeed[] = [];
+    const seen = new Set<ManualFeed>();
+
+    for (const block of reorderedBlocks) {
+      for (const row of block.rows) {
+        if (!seen.has(row.feed)) {
+          seen.add(row.feed);
+          newFeeds.push(row.feed);
+        }
+      }
+    }
+
+    for (const f of feeds) {
+      if (!seen.has(f)) newFeeds.push(f);
+    }
+
+    this.pendingFeeds.set(newFeeds);
+  }
+
   toggleLeague(league: 'GL' | 'UL' | 'ML') {
     const current = this.activeLeagues();
     if (current.has(league) && current.size === 1) return;
@@ -869,10 +1094,30 @@ export class ManualSearchComponent {
   onQueryChange(val: string) {
     this.query.set(val);
     this.dropdownOpen.set(true);
+    this.activeIndex.set(-1);
   }
 
   onBlur() {
     setTimeout(() => this.dropdownOpen.set(false), 150);
+  }
+
+  onKeydown(event: KeyboardEvent) {
+    const results = this.searchResults();
+    if (!this.dropdownOpen() || results.length === 0) return;
+    const idx = this.activeIndex();
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.activeIndex.set(Math.min(idx + 1, results.length - 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.activeIndex.set(Math.max(idx - 1, -1));
+    } else if ((event.key === 'Enter' || event.key === 'Tab') && idx >= 0) {
+      event.preventDefault();
+      this.selectPokemon(results[idx]);
+    } else if (event.key === 'Escape') {
+      this.dropdownOpen.set(false);
+      this.activeIndex.set(-1);
+    }
   }
 
   async selectPokemon(dex: number) {

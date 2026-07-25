@@ -782,20 +782,27 @@ interface GroupBlock {
             </div>
           </div>
 
-          @for (block of groupedBlocks(); track block.key) {
-            @if (block.label) {
-              <div class="group-header" (click)="toggleCollapse(block.key)">
-                <span class="group-header-label">{{ block.label }}</span>
-                <div class="group-header-meta">
-                  <span class="group-count">{{ block.rows.length }} item{{ block.rows.length !== 1 ? 's' : '' }}</span>
-                  <span class="group-chevron" [class.collapsed]="isCollapsed(block.key)">&#9660;</span>
-                </div>
-              </div>
-            }
-            @if (!isCollapsed(block.key)) {
-              @for (row of block.rows; track row.label) {
-                <div class="manual-feed-row">
-                  <span class="manual-badge" [class.badge-gl]="row.feed.league === 'GL'" [class.badge-ul]="row.feed.league === 'UL'" [class.badge-ml]="row.feed.league === 'ML'">
+          <!-- Sin agrupamiento: lista flat draggable -->
+          @if (groupBy().size === 0) {
+            <div
+              cdkDropList
+              [cdkDropListData]="groupedBlocks()[0]?.rows ?? []"
+              (cdkDropListDropped)="onDropItem($event, '__all__')"
+              class="feed-list-flat"
+            >
+              @for (row of groupedBlocks()[0]?.rows ?? []; track row.label) {
+                <div
+                  class="manual-feed-row"
+                  cdkDrag
+                  [cdkDragData]="row"
+                >
+                  <div class="drag-handle" cdkDragHandle>
+                    <span></span><span></span><span></span>
+                  </div>
+                  <span class="manual-badge"
+                    [class.badge-gl]="row.feed.league === 'GL'"
+                    [class.badge-ul]="row.feed.league === 'UL'"
+                    [class.badge-ml]="row.feed.league === 'ML'">
                     {{ row.feed.league }}
                   </span>
                   <span class="manual-feed-name">{{ row.label }}</span>
@@ -803,7 +810,69 @@ interface GroupBlock {
                   <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
                 </div>
               }
-            }
+            </div>
+          }
+
+          <!-- Con agrupamiento: drop list por grupo + drop list de grupos -->
+          @if (groupBy().size > 0) {
+            <div
+              cdkDropList
+              [cdkDropListData]="groupedBlocks()"
+              (cdkDropListDropped)="onDropGroup($event)"
+              class="groups-container"
+            >
+              @for (block of groupedBlocks(); track block.key) {
+                <div cdkDrag [cdkDragData]="block" class="group-block-wrap">
+
+                  @if (block.label) {
+                    <div class="group-header" (click)="toggleCollapse(block.key)">
+                      <div class="group-drag-handle" cdkDragHandle (click)="$event.stopPropagation()">
+                        <span></span><span></span><span></span>
+                      </div>
+                      <span class="group-header-label">{{ block.label }}</span>
+                      <div class="group-header-meta">
+                        <span class="group-count">{{ block.rows.length }} item{{ block.rows.length !== 1 ? 's' : '' }}</span>
+                        <span class="group-chevron" [class.collapsed]="isCollapsed(block.key)">&#9660;</span>
+                      </div>
+                    </div>
+                    <ng-template cdkDragPreview>
+                      <div class="group-preview">{{ block.label }} ({{ block.rows.length }} items)</div>
+                    </ng-template>
+                  }
+
+                  @if (!isCollapsed(block.key)) {
+                    <div
+                      cdkDropList
+                      [cdkDropListData]="block.rows"
+                      (cdkDropListDropped)="onDropItem($event, block.key)"
+                      class="group-inner-list"
+                    >
+                      @for (row of block.rows; track row.label) {
+                        <div
+                          class="manual-feed-row"
+                          cdkDrag
+                          [cdkDragData]="row"
+                        >
+                          <div class="drag-handle" cdkDragHandle>
+                            <span></span><span></span><span></span>
+                          </div>
+                          <span class="manual-badge"
+                            [class.badge-gl]="row.feed.league === 'GL'"
+                            [class.badge-ul]="row.feed.league === 'UL'"
+                            [class.badge-ml]="row.feed.league === 'ML'">
+                            {{ row.feed.league }}
+                          </span>
+                          <span class="manual-feed-name">{{ row.label }}</span>
+                          <span class="manual-evo-chain">{{ row.feed.evolutionChain.join(' · ') }}</span>
+                          <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+                        </div>
+                      }
+                    </div>
+                  }
+
+                </div>
+              }
+            </div>
           }
         </div>
       } @else if (!isLoading()) {

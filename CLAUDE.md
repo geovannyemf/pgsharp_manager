@@ -10,6 +10,8 @@
 - ENH-TAB-DEFAULT ✅ — tab default en búsqueda manual = Importar Lista
 - ENH-NIVEL-GROUP ✅ — chip "Nivel" en agrupar; filas expand por BAS/MED/MAX; sufijo en nombre feed
 - BUG-NIVEL-SUFFIX ✅ — nombre feed mostraba LV20 en lugar de BAS/MED/MAX; fix compilación TS
+- BUG-PVP-014 ✅ — calculo nivel min incorrecto en MED/MAX; fix getLevel + cap 35 tope salvaje
+- ENH-PVP-015 ✅ — boton detalle feed (modal overlay) + tooltips chips Nivel + columna LV min-max
 
 **Siguiente:**
 - (ninguno definido)

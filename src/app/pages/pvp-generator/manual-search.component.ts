@@ -5,7 +5,7 @@ import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
 import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator/pvp-manual-search.service';
 import { StateService } from '../../services/state.service';
 import { NotifService } from '../../services/notif.service';
-import { formatFeedName } from '../../services/pvp-generator/pvp-exporter.service';
+import { formatFeedName, formatFeedNameGrouped } from '../../services/pvp-generator/pvp-exporter.service';
 
 interface ParsedItem {
   raw: string;
@@ -24,12 +24,14 @@ interface BatchItemState {
 }
 
 type GroupCriterion = 'liga' | 'dist' | 'pkmn';
-type SortField = 'name' | 'rank' | 'km' | 'dex';
+type SortField = 'name' | 'rank' | 'km' | 'dex' | 'ivs';
+
+interface FeedRow { feed: ManualFeed; dist: number; label: string; groupCount?: number; groupedFeeds?: ManualFeed[]; }
 
 interface GroupBlock {
   key: string;
   label: string;
-  rows: { feed: ManualFeed; dist: number; label: string }[];
+  rows: FeedRow[];
 }
 
 @Component({
@@ -125,7 +127,35 @@ interface GroupBlock {
     .badge-ul { background: rgba(0,229,255,.07); color: rgba(80,220,240,.85); border: 1px solid rgba(0,229,255,.45); }
     .badge-ml { background: rgba(198,165,0,.07); color: rgba(200,170,60,.85); border: 1px solid rgba(198,165,0,.50); }
     .manual-feed-name { flex: 1; font-size: 13px; }
-    .manual-evo-chain { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .manual-evo-chain { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 220px; flex-shrink: 0; text-align: left; white-space: normal; word-break: break-word; }
+    .manual-ivs { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; width: 72px; text-align: right; }
+    .iv-group-badge { color: var(--accent); font-weight: 600; }
+    .evo-header { cursor: pointer; user-select: none; }
+    .evo-header:hover { color: var(--fg); }
+    .evo-toggle { font-family: var(--mono); font-size: 10px; margin-left: 4px; opacity: 0.6; }
+    .evo-names { white-space: nowrap; }
+    .evo-multigroup { display: flex; flex-direction: column; gap: 2px; }
+    .evo-line { white-space: nowrap; font-size: 11px; }
+    .feed-table-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .col-drag { width: 18px; flex-shrink: 0; }
+    .col-liga { width: 36px; flex-shrink: 0; }
+    .col-feed { flex: 1; }
+    .col-evo { font-size: 11px; text-align: left; width: 220px; flex-shrink: 0; }
+    .col-level { width: 40px; flex-shrink: 0; text-align: right; font-family: var(--mono); font-size: 11px; }
+    .col-ivs { width: 72px; flex-shrink: 0; text-align: right; }
+    .col-remove { width: 20px; flex-shrink: 0; }
     .manual-remove-btn {
       background: none;
       border: none;
@@ -217,6 +247,53 @@ interface GroupBlock {
     .pill-dist.pill-on { border-color: rgba(59,130,246,.50); background: rgba(59,130,246,.07); color: rgba(100,150,240,.85); }
     .pill-dist.pill-on svg { opacity: 0.8; stroke: rgba(100,150,240,.85); }
     .pill-dist.pill-on .pill-check { opacity: 1; stroke: rgba(100,150,240,.85); }
+    /* Nivel: violeta */
+    .pill-nivel.pill-on { border-color: rgba(167,139,250,.45); background: rgba(167,139,250,.08); color: rgba(167,139,250,.9); }
+    .pill-nivel.pill-on svg { opacity: 0.8; stroke: rgba(167,139,250,.9); }
+    .pill-nivel.pill-on .pill-check { opacity: 1; stroke: rgba(167,139,250,.9); }
+    /* Card agrupar por IVs — inline compacto */
+    .group-ivs-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid rgba(0,229,160,0.22);
+      border-radius: 8px;
+      padding: 8px 10px 8px 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color .2s, box-shadow .2s;
+      width: 100%;
+    }
+    .group-ivs-card.on {
+      border-color: rgba(0,229,160,0.28);
+      box-shadow: none;
+    }
+    .group-ivs-top { display: flex; align-items: center; gap: 8px; }
+    .group-ivs-text { display: flex; align-items: center; gap: 6px; flex: 1; }
+    .group-ivs-title { font-size: 11px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; font-family: var(--mono); letter-spacing: 0.3px; }
+    .group-ivs-badge {
+      font-family: var(--mono); font-size: 9px; letter-spacing: 1px;
+      text-transform: uppercase; padding: 1px 5px; border-radius: 4px;
+      background: var(--surface2); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .group-ivs-badge.off { background: var(--surface2); color: var(--muted); border-color: var(--border); }
+    .group-ivs-desc { font-size: 11px; color: var(--muted); line-height: 1.5; padding-top: 2px; }
+    .group-ivs-desc em { color: rgba(0,229,160,0.7); font-style: normal; font-family: var(--mono); font-size: 10px; }
+    .toggle-track {
+      width: 42px; height: 24px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 24px;
+      position: relative; cursor: pointer; flex-shrink: 0;
+      transition: background .2s, border-color .2s;
+    }
+    .toggle-track.on { background: var(--accent); border-color: var(--accent); }
+    .toggle-thumb {
+      position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--muted); transition: transform .2s, background .2s;
+    }
+    .toggle-track.on .toggle-thumb { transform: translateX(18px); background: #000; }
     /* Tabs modo buscar / importar */
     .mode-tabs {
       display: flex;
@@ -433,13 +510,19 @@ interface GroupBlock {
     .group-chip.active { background: var(--accent-soft, rgba(108,99,255,0.12)); color: var(--accent); border-color: var(--accent); }
     .group-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 2px 4px; border-bottom: 1px solid var(--border);
-      margin-bottom: 6px; margin-top: 10px; cursor: pointer; user-select: none;
+      padding: 5px 8px; margin-bottom: 4px; margin-top: 10px;
+      cursor: pointer; user-select: none; border-radius: 6px;
+      background: rgba(255,255,255,0.04);
     }
     .group-header:first-of-type { margin-top: 0; }
+    .group-header.bg-gl { background: rgba(255,61,107,.12); }
+    .group-header.bg-ul { background: rgba(0,229,255,.10); }
+    .group-header.bg-ml { background: rgba(198,165,0,.12); }
+    .group-header.bg-dist { background: rgba(59,130,246,.12); }
+    .group-header.bg-pkmn { background: rgba(62,207,142,.12); }
     .group-header-label {
-      font-size: 11px; color: var(--muted); font-family: var(--mono);
-      text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;
+      flex: 1; font-size: 13px; color: var(--text); font-family: var(--mono);
+      text-transform: uppercase; letter-spacing: 0.8px; font-weight: 800;
     }
     .group-header-meta { display: flex; align-items: center; gap: 8px; }
     .group-count { font-size: 11px; color: var(--muted); font-family: var(--mono); }
@@ -536,7 +619,12 @@ interface GroupBlock {
     .feed-list-flat { display: flex; flex-direction: column; gap: 5px; }
     .groups-container { display: flex; flex-direction: column; gap: 0; }
     .group-block-wrap { display: flex; flex-direction: column; }
-    .group-inner-list { display: flex; flex-direction: column; gap: 5px; padding-left: 8px; border-left: 2px solid var(--border); margin-bottom: 10px; }
+    .group-inner-list { display: flex; flex-direction: column; gap: 5px; padding-left: 10px; border-left: 3px solid var(--border); margin-bottom: 10px; }
+    .group-inner-list.pip-gl { border-left-color: rgba(255,61,107,.45); }
+    .group-inner-list.pip-ul { border-left-color: rgba(0,229,255,.40); }
+    .group-inner-list.pip-ml { border-left-color: rgba(198,165,0,.45); }
+    .group-inner-list.pip-dist { border-left-color: rgba(59,130,246,.45); }
+    .group-inner-list.pip-pkmn { border-left-color: rgba(62,207,142,.45); }
   `],
   template: `
     <div class="manual-search">
@@ -576,6 +664,48 @@ interface GroupBlock {
                 {{ km === 0 ? 'Unlim' : km + 'km' }}
                 <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
               </span>
+            }
+          </div>
+        </div>
+        <div class="config-divider"></div>
+        <div class="config-row">
+          <span class="config-row-label" style="color:rgba(167,139,250,0.6)">Nivel</span>
+          <div class="league-chips">
+            <span class="pill pill-nivel" [class.pill-on]="levelModes().has('base')" [class.pill-inactive]="!levelModes().has('base')" (click)="toggleLevel('base')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Base
+              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="pill pill-nivel" [class.pill-on]="levelModes().has('mid')" [class.pill-inactive]="!levelModes().has('mid')" (click)="toggleLevel('mid')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Medio
+              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="pill pill-nivel" [class.pill-on]="levelModes().has('max')" [class.pill-inactive]="!levelModes().has('max')" (click)="toggleLevel('max')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+              Max
+              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+        </div>
+        <div class="config-divider"></div>
+        <div class="config-row">
+          <div class="group-ivs-card" [class.on]="groupByIvs()" (click)="toggleGroupByIvs()">
+            <div class="group-ivs-top">
+              <div class="group-ivs-text">
+                <div class="group-ivs-title">
+                  Agrupar IVs
+                  <span class="group-ivs-badge" [class.off]="!groupByIvs()">{{ groupByIvs() ? 'On' : 'Off' }}</span>
+                </div>
+              </div>
+              <div class="toggle-track" [class.on]="groupByIvs()">
+                <div class="toggle-thumb"></div>
+              </div>
+            </div>
+            @if (groupByIvs()) {
+              <div class="group-ivs-desc">
+                Pokemon con los mismos IVs se combinan en un feed. Nivel: <em>minimo compartido</em>.
+              </div>
             }
           </div>
         </div>
@@ -773,6 +903,9 @@ interface GroupBlock {
               <button class="sort-btn" [class.active]="sortBy() === 'dex'" (click)="setSort('dex')">
                 #Dex <span class="sort-arrow">{{ sortBy() === 'dex' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
               </button>
+              <button class="sort-btn" [class.active]="sortBy() === 'ivs'" (click)="setSort('ivs')">
+                IVs <span class="sort-arrow">{{ sortBy() === 'ivs' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
+              </button>
             </div>
             <div class="feeds-header-right">
               <span class="feeds-group-label">Agrupar:</span>
@@ -780,6 +913,19 @@ interface GroupBlock {
               <span class="group-chip" [class.active]="groupBy().has('dist')" (click)="toggleGroupBy('dist')">Dist.</span>
               <span class="group-chip" [class.active]="groupBy().has('pkmn')" (click)="toggleGroupBy('pkmn')">Pokemon</span>
             </div>
+          </div>
+
+          <!-- Header de tabla -->
+          <div class="feed-table-header">
+            <span class="col-drag"></span>
+            <span class="col-liga">Liga</span>
+            <span class="col-feed">Feed</span>
+            <span class="col-evo evo-header" (click)="evoExpanded.set(!evoExpanded())">
+              Evo chain <span class="evo-toggle">{{ evoExpanded() ? '[-]' : '[+]' }}</span>
+            </span>
+            <span class="col-level">Lv</span>
+            <span class="col-ivs">IVs</span>
+            <span class="col-remove"></span>
           </div>
 
           <!-- Sin agrupamiento: lista flat draggable -->
@@ -806,8 +952,28 @@ interface GroupBlock {
                     {{ row.feed.league }}
                   </span>
                   <span class="manual-feed-name">{{ row.label }}</span>
-                  <span class="manual-evo-chain">{{ row.feed.evolutionChain.join(' · ') }}</span>
-                  <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+                  <span class="manual-evo-chain">
+                    @if (!evoExpanded()) {
+                      @if (!row.groupCount) {
+                        {{ dexName(row.feed.evolutionChain[0]) }}
+                      } @else {
+                        <span class="iv-group-badge">x{{ row.groupCount }} pokemon</span>
+                      }
+                    } @else {
+                      @if (!row.groupCount) {
+                        <span class="evo-names">{{ evoChainNames(row.feed.evolutionChain) }}</span>
+                      } @else {
+                        <span class="evo-multigroup">
+                          @for (f of row.groupedFeeds; track f.dex) {
+                            <span class="evo-line">{{ evoChainNames(f.evolutionChain) }}</span>
+                          }
+                        </span>
+                      }
+                    }
+                  </span>
+                  <span class="col-level">{{ row.feed.feedData.lvmax }}</span>
+                  <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
+                  <button class="manual-remove-btn" (click)="row.groupedFeeds ? removeFeedGroup(row.groupedFeeds) : removeFeed(row.feed)">&#10005;</button>
                 </div>
               }
             </div>
@@ -825,7 +991,7 @@ interface GroupBlock {
                 <div cdkDrag [cdkDragData]="block" class="group-block-wrap">
 
                   @if (block.label) {
-                    <div class="group-header" (click)="toggleCollapse(block.key)">
+                    <div class="group-header" [class]="'group-header ' + groupBgClass(block)" (click)="toggleCollapse(block.key)">
                       <div class="group-drag-handle" cdkDragHandle (click)="$event.stopPropagation()">
                         <span></span><span></span><span></span>
                       </div>
@@ -845,7 +1011,7 @@ interface GroupBlock {
                       cdkDropList
                       [cdkDropListData]="block.rows"
                       (cdkDropListDropped)="onDropItem($event, block.key)"
-                      class="group-inner-list"
+                      [class]="'group-inner-list ' + groupPipClass(block)"
                     >
                       @for (row of block.rows; track row.label) {
                         <div
@@ -863,8 +1029,28 @@ interface GroupBlock {
                             {{ row.feed.league }}
                           </span>
                           <span class="manual-feed-name">{{ row.label }}</span>
-                          <span class="manual-evo-chain">{{ row.feed.evolutionChain.join(' · ') }}</span>
-                          <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+                          <span class="manual-evo-chain">
+                            @if (!evoExpanded()) {
+                              @if (!row.groupCount) {
+                                {{ dexName(row.feed.evolutionChain[0]) }}
+                              } @else {
+                                <span class="iv-group-badge">x{{ row.groupCount }} pokemon</span>
+                              }
+                            } @else {
+                              @if (!row.groupCount) {
+                                <span class="evo-names">{{ evoChainNames(row.feed.evolutionChain) }}</span>
+                              } @else {
+                                <span class="evo-multigroup">
+                                  @for (f of row.groupedFeeds; track f.dex) {
+                                    <span class="evo-line">{{ evoChainNames(f.evolutionChain) }}</span>
+                                  }
+                                </span>
+                              }
+                            }
+                          </span>
+                          <span class="col-level">{{ row.feed.feedData.lvmax }}</span>
+                  <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
+                          <button class="manual-remove-btn" (click)="row.groupedFeeds ? removeFeedGroup(row.groupedFeeds) : removeFeed(row.feed)">&#10005;</button>
                         </div>
                       }
                     </div>
@@ -1088,6 +1274,31 @@ export class ManualSearchComponent {
     return searchPokemon(q).slice(0, 20);
   });
 
+  levelModes = signal<Set<'base' | 'mid' | 'max'>>(new Set(['base']));
+  groupByIvs = signal(localStorage.getItem('pvp_groupByIvs') !== 'false');
+  evoExpanded = signal(true);
+
+  dexName(dex: number): string {
+    return POKEMON_NAMES[dex - 1] ?? `#${dex}`;
+  }
+
+  evoChainNames(chain: number[]): string {
+    return chain.map(d => POKEMON_NAMES[d - 1] ?? `#${d}`).join(' > ');
+  }
+
+  toggleGroupByIvs() {
+    const next = !this.groupByIvs();
+    this.groupByIvs.set(next);
+    localStorage.setItem('pvp_groupByIvs', String(next));
+  }
+
+  toggleLevel(mode: 'base' | 'mid' | 'max') {
+    const s = new Set(this.levelModes());
+    s.has(mode) ? s.delete(mode) : s.add(mode);
+    if (s.size === 0) s.add('base'); // al menos uno activo
+    this.levelModes.set(s);
+  }
+
   groupBy = signal<Set<GroupCriterion>>(new Set());
   collapsedGroups = signal<Set<string>>(new Set());
   sortBy = signal<SortField>('name');
@@ -1108,6 +1319,11 @@ export class ManualSearchComponent {
       if (field === 'name') cmp = a.feed.pokemonName.localeCompare(b.feed.pokemonName);
       else if (field === 'rank') cmp = a.feed.rank - b.feed.rank;
       else if (field === 'km') cmp = a.dist - b.dist;
+      else if (field === 'ivs') {
+        cmp = a.feed.feedData.minAtk - b.feed.feedData.minAtk;
+        if (cmp === 0) cmp = a.feed.feedData.minDef - b.feed.feedData.minDef;
+        if (cmp === 0) cmp = a.feed.feedData.minSta - b.feed.feedData.minSta;
+      }
       else cmp = a.feed.dex - b.feed.dex;
       return cmp * dir;
     });
@@ -1119,16 +1335,37 @@ export class ManualSearchComponent {
     const criteria = this.groupBy();
     const field = this.sortBy();
     const dir: 1 | -1 = this.sortDir() === 'asc' ? 1 : -1;
+    const doIvGroup = this.groupByIvs();
 
-    const rows: GroupBlock['rows'] = [];
+    let rows: FeedRow[] = [];
     for (const f of feeds) {
       for (const dist of distances) {
-        rows.push({
-          feed: f,
-          dist,
-          label: formatFeedName(f.pokemonName, f.league, f.rank, dist),
-        });
+        rows.push({ feed: f, dist, label: formatFeedName(f.pokemonName, f.league, f.rank, dist) });
       }
+    }
+
+    if (doIvGroup) {
+      const ivMap = new Map<string, FeedRow[]>();
+      for (const row of rows) {
+        const k = `${row.feed.league}|${row.dist}|${row.feed.feedData.minAtk}|${row.feed.feedData.minDef}|${row.feed.feedData.minSta}`;
+        const g = ivMap.get(k) ?? [];
+        g.push(row);
+        ivMap.set(k, g);
+      }
+      rows = Array.from(ivMap.values()).map(g => {
+        const rep = g[0];
+        const topRank = Math.min(...g.map(r => r.feed.rank));
+        const isGroup = g.length > 1;
+        return {
+          feed: rep.feed,
+          dist: rep.dist,
+          label: isGroup
+            ? formatFeedNameGrouped(g.length, rep.feed.league, topRank, rep.dist)
+            : formatFeedName(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.dist),
+          groupCount: isGroup ? g.length : undefined,
+          groupedFeeds: isGroup ? g.map(r => r.feed) : undefined,
+        };
+      });
     }
 
     if (criteria.size === 0) {
@@ -1169,6 +1406,32 @@ export class ManualSearchComponent {
 
   isCollapsed(key: string): boolean {
     return this.collapsedGroups().has(key);
+  }
+
+  groupPipClass(block: GroupBlock): string {
+    const criteria = this.groupBy();
+    if (criteria.has('liga')) {
+      const league = block.rows[0]?.feed?.league;
+      if (league === 'GL') return 'pip-gl';
+      if (league === 'UL') return 'pip-ul';
+      if (league === 'ML') return 'pip-ml';
+    }
+    if (criteria.has('dist')) return 'pip-dist';
+    if (criteria.has('pkmn')) return 'pip-pkmn';
+    return '';
+  }
+
+  groupBgClass(block: GroupBlock): string {
+    const criteria = this.groupBy();
+    if (criteria.has('liga')) {
+      const league = block.rows[0]?.feed?.league;
+      if (league === 'GL') return 'bg-gl';
+      if (league === 'UL') return 'bg-ul';
+      if (league === 'ML') return 'bg-ml';
+    }
+    if (criteria.has('dist')) return 'bg-dist';
+    if (criteria.has('pkmn')) return 'bg-pkmn';
+    return '';
   }
 
   onDropItem(event: CdkDragDrop<{ feed: ManualFeed; dist: number; label: string }[]>, groupKey: string): void {
@@ -1285,6 +1548,11 @@ export class ManualSearchComponent {
     this.pendingFeeds.update(prev => prev.filter(f => f !== feed));
   }
 
+  removeFeedGroup(feeds: ManualFeed[]) {
+    const set = new Set(feeds);
+    this.pendingFeeds.update(prev => prev.filter(f => !set.has(f)));
+  }
+
   clearList() {
     this.pendingFeeds.set([]);
   }
@@ -1293,39 +1561,89 @@ export class ManualSearchComponent {
     const feeds = this.pendingFeeds();
     if (feeds.length === 0) return;
     const distances = [...this.selectedDistances()].sort((a, b) => a - b);
-    const toAdd = distances.length === 0 ? [0] : distances; // 0 = Unlimited
+    const toAdd = distances.length === 0 ? [0] : distances;
+    const modes = this.levelModes();
+    const doGroup = this.groupByIvs();
     let count = 0;
-    feeds.forEach(f => {
-      toAdd.forEach(dist => {
-        this.state.addFeed({
-          name: formatFeedName(f.pokemonName, f.league, f.rank, dist),
-          pokemons: f.feedData.pokemons as number[],
-          checkAll: false,
-          level: f.feedData.level,
-          lvmax: f.feedData.lvmax,
-          minIV: 0,
-          maxIV: 100,
-          onlyShiny: false,
-          attrMode: 1,
-          minatk: f.feedData.minAtk,
-          maxatk: f.feedData.maxAtk,
-          mindef: f.feedData.minDef,
-          maxdef: f.feedData.maxDef,
-          minsta: f.feedData.minSta,
-          maxsta: f.feedData.maxSta,
-          gender: 0,
-          form: 0,
-          size: 0,
-          notif: true,
-          distance: dist,
-          priority: 0,
-          shiny: false,
-          sortValue: 0,
-          sortDirection: 0,
-        });
-        count++;
+
+    // Genera las entradas de feed segun nivel mode
+    const buildLevelEntries = (f: ManualFeed): { level: number; lvmax: number; modeSuffix: string }[] => {
+      const opt = f.feedData.lvmax;
+      const entries: { level: number; lvmax: number; modeSuffix: string }[] = [];
+      if (modes.has('base')) entries.push({ level: 1, lvmax: opt, modeSuffix: '' });
+      if (modes.has('mid'))  entries.push({ level: Math.ceil(opt / 2), lvmax: Math.ceil(opt / 2), modeSuffix: ' M' });
+      if (modes.has('max'))  entries.push({ level: opt, lvmax: opt, modeSuffix: ' X' });
+      return entries;
+    };
+
+    const addFeedEntry = (
+      name: string, pokemons: number[],
+      atk: number, def: number, sta: number,
+      level: number, lvmax: number, dist: number
+    ) => {
+      this.state.addFeed({
+        name, pokemons, checkAll: false,
+        level, lvmax,
+        minIV: 0, maxIV: 100, onlyShiny: false, attrMode: 1,
+        minatk: atk, maxatk: atk,
+        mindef: def, maxdef: def,
+        minsta: sta, maxsta: sta,
+        gender: 0, form: 0, size: 0,
+        notif: true, distance: dist,
+        priority: 0, shiny: false, sortValue: 0, sortDirection: 0,
       });
-    });
+      count++;
+    };
+
+    if (doGroup) {
+      // Agrupar por liga + IVs: key = liga|atk|def|sta
+      const groups = new Map<string, ManualFeed[]>();
+      for (const f of feeds) {
+        const key = `${f.league}|${f.feedData.minAtk}|${f.feedData.minDef}|${f.feedData.minSta}`;
+        const g = groups.get(key) ?? [];
+        g.push(f);
+        groups.set(key, g);
+      }
+
+      for (const group of groups.values()) {
+        const sample = group[0];
+        const topRank = Math.min(...group.map(f => f.rank || 9999));
+        const minLvmax = Math.min(...group.map(f => f.feedData.lvmax));
+        const pokemons = [...new Set(group.flatMap(f => f.feedData.pokemons as number[]))];
+        const atk = sample.feedData.minAtk;
+        const def = sample.feedData.minDef;
+        const sta = sample.feedData.minSta;
+
+        for (const dist of toAdd) {
+          if (modes.has('base')) {
+            addFeedEntry(formatFeedNameGrouped(group.length, sample.league, topRank, dist), pokemons, atk, def, sta, 1, minLvmax, dist);
+          }
+          if (modes.has('mid')) {
+            const mid = Math.ceil(minLvmax / 2);
+            addFeedEntry(formatFeedNameGrouped(group.length, sample.league, topRank, dist), pokemons, atk, def, sta, mid, mid, dist);
+          }
+          if (modes.has('max')) {
+            addFeedEntry(formatFeedNameGrouped(group.length, sample.league, topRank, dist), pokemons, atk, def, sta, minLvmax, minLvmax, dist);
+          }
+        }
+      }
+    } else {
+      // Individual: un feed por pokemon
+      for (const f of feeds) {
+        const entries = buildLevelEntries(f);
+        for (const dist of toAdd) {
+          for (const e of entries) {
+            addFeedEntry(
+              formatFeedName(f.pokemonName, f.league, f.rank, dist),
+              f.feedData.pokemons as number[],
+              f.feedData.minAtk, f.feedData.minDef, f.feedData.minSta,
+              e.level, e.lvmax, dist
+            );
+          }
+        }
+      }
+    }
+
     this.notif.show(`${count} feeds agregados`);
     this.pendingFeeds.set([]);
   }

@@ -47,10 +47,13 @@ Bienvenido a la documentación de **PGSharp Manager**. Este índice te guía hac
   - **sprint-1/** — Sprint 1 (features activas: pgsharp-core, pvp-generator)
   - **sprint-2/** — Sprint 2 (planificado)
 
+### 📱 Mobile Android
+- **[mobile/01-mobile-overview.md](mobile/01-mobile-overview.md)** — Guia completa: como funciona Capacitor, estructura de carpetas, permisos Android, impacto en la web
+
 ### 🎨 Prototipos
 - **[prototypes/](prototypes/)** — Wireframes, mockups, HTMLs
 
 ---
 
-**Ultima actualizacion:** 2026-06-13
-**Rama activa:** feature/pvp-generator-sprint-1
+**Ultima actualizacion:** 2026-07-28
+**Rama activa:** feature/mobile-android-sprint-4

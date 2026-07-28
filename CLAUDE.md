@@ -1,23 +1,18 @@
-﻿## Estado Sprint 3 (branch: `feature/pvp-generator-sprint-1`)
+﻿## Estado Sprint 4 (branch: `feature/mobile-android-sprint-4`)
 
 **Completado:**
-- ENH-003 ✅ — Tabla feeds: header columnas, col IVs, sort, evo chain, groupByIvs, DnD
-- BUG-EVO ✅ — evo chain mostraba solo pokemon base; fix BFS por evolutions
-- BUG-EVO-CSS ✅ — col evo chain: ancho fijo 220px con word-wrap
-- BUG-UI ✅ — groupByIvs ON inicial + persiste localStorage
-- ENH-COL ✅ — columna Level en tabla feeds pendientes
-- BUG-EVO-COLOR ✅ — color verde se perdía al expandir evo chain agrupada
-- ENH-TAB-DEFAULT ✅ — tab default en búsqueda manual = Importar Lista
-- ENH-NIVEL-GROUP ✅ — chip "Nivel" en agrupar; filas expand por BAS/MED/MAX; sufijo en nombre feed
-- BUG-NIVEL-SUFFIX ✅ — nombre feed mostraba LV20 en lugar de BAS/MED/MAX; fix compilación TS
-- BUG-PVP-014 ✅ — calculo nivel min incorrecto en MED/MAX; fix getLevel + cap 35 tope salvaje
-- ENH-PVP-015 ✅ — boton detalle feed (modal overlay) + tooltips chips Nivel + columna LV min-max
+- Sprint 3 cerrado ✅ — rama `feature/pvp-generator-sprint-1` completa
+- EPIC-MOB ✅ — epica Mobile Android definida y documentada (US-022 al US-031 + DEC-002)
+- US-022 ✅ — Directory.Documents apunta a /storage/emulated/0/Documents/, PGSharp importa sin cambios (commit 191f2d1)
+- Setup compilacion Android ✅ — local.properties + gradle.properties + budget angular.json (DEC-003)
+- US-023 ✅ — checkAndRequestPermissions() en saveBinary/saveText; error claro si deniega (commit a2ec851)
+- US-024 ✅ — sidebar oculta en mobile, hamburger toggle, tbl-wrap overflow en tablas, botones 44px min
 
 **Siguiente:**
-- (ninguno definido)
+- US-025 — ver `docs/sprints/sprint-4/us/US-025.md` (si existe) o siguiente en backlog
 
 **Backlog critico pendiente:**
-- (ninguno)
+- US-025 en adelante — revisar `docs/sprints/sprint-4/`
 
 ---
 

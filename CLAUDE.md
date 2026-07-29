@@ -7,12 +7,14 @@
 - Setup compilacion Android ✅ — local.properties + gradle.properties + budget angular.json (DEC-003)
 - US-023 ✅ — checkAndRequestPermissions() en saveBinary/saveText; error claro si deniega (commit a2ec851)
 - US-024 ✅ — sidebar oculta en mobile, hamburger toggle, tbl-wrap overflow en tablas, botones 44px min
+- US-025 ✅ — drawer se cierra al tocar un link (click en sidebar llama sidebarOpen.set(false))
+- US-028 ✅ — `npm run android` (APK debug) + `npm run android:dev` (live reload WiFi); ver `docs/mobile/01-dev-workflow.md`
 
 **Siguiente:**
-- US-025 — ver `docs/sprints/sprint-4/us/US-025.md` (si existe) o siguiente en backlog
+- US-026 — try/catch en NativeFileService.saveBinary/saveText con toast de error; ver `docs/sprints/sprint-4/us/US-026.md`
 
 **Backlog critico pendiente:**
-- US-025 en adelante — revisar `docs/sprints/sprint-4/`
+- US-027, US-029 al US-031 — revisar `docs/sprints/sprint-4/`
 
 ---
 

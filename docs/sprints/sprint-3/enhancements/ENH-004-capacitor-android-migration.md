@@ -43,13 +43,17 @@ Nuevo servicio en `src/app/services/native-file.service.ts`:
 - `npx cap open android` -> Build APK desde Android Studio
 - Instalar APK en celular y validar flujo completo
 
-## Actualizacion de APK en el futuro
+## Scripts de desarrollo (desde Sprint 4)
 
+```bash
+# Generar APK debug completo (no requiere Android Studio)
+npm run android
+
+# Desarrollo en vivo — ver cambios en el telefono al instante por WiFi
+npm run android:dev
 ```
-ng build --configuration production
-npx cap sync android
-# Compilar desde Android Studio
-```
+
+Ver flujo completo y requisitos en `docs/mobile/01-dev-workflow.md`.
 
 ## Decision relacionada
 

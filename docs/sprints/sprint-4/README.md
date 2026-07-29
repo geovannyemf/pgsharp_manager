@@ -20,13 +20,13 @@ El path `Directory.Documents` en Android 10+ apunta al storage privado de la app
 
 | ID | Descripcion | Prioridad | Estado |
 |----|-------------|-----------|--------|
-| [US-022](us/US-022.md) | Permisos storage Android 10+ (scoped storage) | Critica | Pendiente |
-| [US-023](us/US-023.md) | requestPermissions() en runtime | Critica | Pendiente |
-| [US-024](us/US-024.md) | Layout responsive mobile | Alta | Pendiente |
-| [US-025](us/US-025.md) | Navegacion mobile (bottom tabs / hamburger) | Alta | Pendiente |
+| [US-022](us/US-022.md) | Permisos storage Android 10+ (scoped storage) | Critica | Completado |
+| [US-023](us/US-023.md) | requestPermissions() en runtime | Critica | Completado |
+| [US-024](us/US-024.md) | Layout responsive mobile | Alta | Completado |
+| [US-025](us/US-025.md) | Navegacion mobile (bottom tabs / hamburger) | Alta | Completado |
 | [US-026](us/US-026.md) | Error handling en NativeFileService | Alta | Pendiente |
 | [US-027](us/US-027.md) | Firmar APK (keystore + signingConfig) | Media | Pendiente |
-| [US-028](us/US-028.md) | Script build one-command | Media | Pendiente |
+| [US-028](us/US-028.md) | Script build one-command + live reload WiFi | Media | Completado |
 | [US-029](us/US-029.md) | Icono y splash screen custom | Baja | Pendiente |
 | [US-030](us/US-030.md) | Intent filter para abrir .dat desde file manager | Baja | Pendiente |
 | [US-031](us/US-031.md) | Fuentes locales (sin Google Fonts) | Baja | Pendiente |

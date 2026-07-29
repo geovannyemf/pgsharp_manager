@@ -51,3 +51,34 @@ Primera compilacion del APK requirio configuracion manual del entorno.
 
 - El JDK viene incluido en Android Studio en `C:\Program Files\Android\Android Studio\jbr`
 - `local.properties` no debe commitearse (ya en `.gitignore`)
+
+---
+
+## DEC-004 — Estrategia de desarrollo mobile: live reload WiFi (2026-07-28)
+
+**Fecha:** Sprint 4 — Sesion 2026-07-28
+**Estado:** Aplicado
+**Afecta:** `package.json`, `docs/mobile/01-dev-workflow.md`
+
+### Contexto
+
+El ciclo build APK + instalar + probar tomaba varios minutos por cada cambio de UI. Se necesitaba un flujo mas rapido para desarrollo diario.
+
+### Decision
+
+Dos scripts separados segun el tipo de cambio:
+
+| Script | Comando | Cuando usarlo |
+|--------|---------|---------------|
+| `npm run android` | `ng build && cap sync && gradlew assembleDebug` | Cambios nativos (plugins, permisos, config) |
+| `npm run android:dev` | `ng serve --host 0.0.0.0 --port 4200` | Cambios web (Angular) — live reload por WiFi |
+
+El USB solo se requiere la primera vez para autorizar depuracion ADB. Despues el telefono se conecta por WiFi.
+
+### Descartado
+
+`@capgo/capacitor-updater` (OTA auto-update): descartado mientras haya US pendientes con cambios nativos (US-026 al US-031). Reevaluar al cerrar el sprint.
+
+### Referencia
+
+Ver flujo completo en `docs/mobile/01-dev-workflow.md`.

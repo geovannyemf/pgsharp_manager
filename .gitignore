@@ -40,3 +40,8 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Android keystore -- nunca commitear
+*.jks
+*.keystore
+keystore.properties

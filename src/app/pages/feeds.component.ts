@@ -27,6 +27,9 @@ import { Feed } from '../models/state.model';
           <span class="search-icon">&#128269;</span>
           <input type="text" [(ngModel)]="searchQ" placeholder="Buscar filtro...">
         </div>
+        @if (selected().size > 0) {
+          <button class="btn btn-danger" (click)="deleteSelected()">&#128465; Eliminar ({{ selected().size }})</button>
+        }
         <button class="btn btn-accent" (click)="openModal()">+ Nuevo filtro</button>
         <button class="btn" (click)="openPaste()">&#128196; Pegar JSON</button>
       </div>
@@ -34,16 +37,22 @@ import { Feed } from '../models/state.model';
       @if (filtered().length === 0) {
         <div class="empty"><div class="empty-icon">&#128064;</div><div>Sin filtros configurados</div></div>
       } @else {
-        <table class="tbl">
+        <div class="tbl-wrap"><table class="tbl">
           <thead>
             <tr>
+              <th style="width:36px">
+                <span class="sel-icon" [class.sel-active]="allSelected()" (click)="toggleAll()" title="Seleccionar todos">&#10006;</span>
+              </th>
               <th>Nombre</th><th>Nivel</th><th>IV%</th><th>ATK/DEF/STA</th>
               <th>Pokemon</th><th>Distancia</th><th>Notif</th><th></th>
             </tr>
           </thead>
           <tbody>
             @for (f of filtered(); track f._i) {
-              <tr>
+              <tr [class.row-selected]="selected().has(f._i)">
+                <td>
+                  <span class="sel-icon" [class.sel-active]="selected().has(f._i)" (click)="toggleSelect(f._i)" title="Seleccionar">&#10006;</span>
+                </td>
                 <td><strong>{{ f.name }}</strong></td>
                 <td><span class="tag tag-blue">{{ f.level }}&rarr;{{ f.lvmax >= 36 ? '35+' : f.lvmax }}</span></td>
                 <td><span class="tag" [class.tag-green]="f.minIV >= 100" [class.tag-gray]="f.minIV < 100">{{ f.minIV }}-{{ f.maxIV }}%</span></td>
@@ -66,7 +75,7 @@ import { Feed } from '../models/state.model';
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       }
     </div>
 
@@ -204,6 +213,7 @@ export class FeedsComponent {
   pasteOpen = signal(false);
   editIdx = signal(-1);
   pasteText = '';
+  selected = signal<Set<number>>(new Set());
 
   form = this.defaultForm();
 
@@ -213,6 +223,35 @@ export class FeedsComponent {
       .map((f, i) => ({ ...f, _i: i }))
       .filter(f => (f.name || '').toLowerCase().includes(q));
   });
+
+  readonly allSelected = computed(() => {
+    const f = this.filtered();
+    return f.length > 0 && f.every(f => this.selected().has(f._i));
+  });
+
+  toggleSelect(i: number) {
+    const s = new Set(this.selected());
+    s.has(i) ? s.delete(i) : s.add(i);
+    this.selected.set(s);
+  }
+
+  toggleAll() {
+    if (this.allSelected()) {
+      this.selected.set(new Set());
+    } else {
+      this.selected.set(new Set(this.filtered().map(f => f._i)));
+    }
+  }
+
+  deleteSelected() {
+    const ids = [...this.selected()];
+    if (!ids.length) return;
+    if (!confirm(`Eliminar ${ids.length} filtro(s)?`)) return;
+    const sorted = ids.sort((a, b) => b - a);
+    sorted.forEach(i => this.state.deleteFeed(i));
+    this.selected.set(new Set());
+    this.notif.show(`${ids.length} filtro(s) eliminados`);
+  }
 
   private defaultForm() {
     return {
@@ -281,6 +320,7 @@ export class FeedsComponent {
   deleteFeed(i: number) {
     if (!confirm('Eliminar filtro?')) return;
     this.state.deleteFeed(i);
+    this.selected.set(new Set());
     this.notif.show('Filtro eliminado');
   }
 

@@ -23,6 +23,7 @@ export class PvpTransformerService {
         baseDef: item.baseDef,
         baseHp: item.baseHp,
         ivsLoading: !!(item.baseAtk && item.baseDef && item.baseHp),
+        evolutionChainDexes: item.evolutionChainDexes,
       };
     });
   }

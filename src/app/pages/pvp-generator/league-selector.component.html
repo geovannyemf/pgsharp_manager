@@ -1,22 +1,29 @@
 <section class="league-selector-section">
   <div class="league-container">
     <h2>Selecciona las Ligas de PVP</h2>
-    <div class="leagues-grid">
-      <div
-        *ngFor="let league of leagues"
-        class="league-card"
-        [class.active]="isSelected(league.id)"
-        (click)="selectLeague(league.id)"
-      >
-        <div class="card-content">
-          <div class="league-dot" [style.backgroundColor]="league.color"></div>
-          <div class="league-info">
-            <span class="league-icon">{{ league.icon }}</span>
-            <span class="league-label">{{ league.label }}</span>
+
+    <ng-container *ngFor="let group of groups">
+      <div class="group" *ngIf="cupsInGroup(group.key).length > 0">
+        <div class="group-header">
+          <span class="group-dot" [ngClass]="group.key"></span>
+          <span class="group-label" [ngClass]="group.key">{{ group.label }}</span>
+          <span class="group-cp">{{ group.cpLabel }}</span>
+          <div class="group-divider"></div>
+        </div>
+        <div class="chips-row">
+          <div
+            *ngFor="let cup of cupsInGroup(group.key)"
+            class="chip"
+            [ngClass]="[group.key, cup.base ? 'base' : '', cup.unavailable ? 'unavailable' : '', isSelected(cup.name) ? 'selected' : '']"
+            [title]="cup.unavailable ? 'No disponible' : cup.title"
+            (click)="selectLeague(cup)"
+          >
+            <span class="chip-emoji">{{ cup.emoji }}</span>
+            <span class="chip-name">{{ cup.title }}</span>
+            <span class="chip-check" *ngIf="isSelected(cup.name)">✓</span>
           </div>
         </div>
-        <span *ngIf="isSelected(league.id)" class="checkmark">✓</span>
       </div>
-    </div>
+    </ng-container>
   </div>
 </section>

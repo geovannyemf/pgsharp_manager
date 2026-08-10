@@ -1,5 +1,6 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, inject } from '@angular/core';
 import { FeedData } from '../../models/pvp-generator/pvp-ranking.model';
+import { NativeFileService } from '../../services/native-file.service';
 
 @Component({
   selector: 'app-json-output',
@@ -8,6 +9,7 @@ import { FeedData } from '../../models/pvp-generator/pvp-ranking.model';
   standalone: true,
 })
 export class JsonOutputComponent {
+  private readonly nativeFile = inject(NativeFileService);
   @Output() addToFeeds = new EventEmitter<void>();
   @Input() set jsonData(data: FeedData[]) {
     this.mockJsonData = data;
@@ -36,14 +38,9 @@ export class JsonOutputComponent {
     navigator.clipboard.writeText(this.jsonString);
   }
 
-  downloadJson() {
-    const blob = new Blob([this.jsonString], { type: 'application/json' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'pvp-rankings.json';
-    a.click();
-    window.URL.revokeObjectURL(url);
+  async downloadJson() {
+    const uri = await this.nativeFile.saveText('pvp-rankings.json', this.jsonString);
+    if (uri) alert('Guardado en:\n' + uri);
   }
 
   onAddToFeeds() {

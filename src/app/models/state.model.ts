@@ -53,10 +53,13 @@ export interface Quest {
   priority: number;
 }
 
+import { FarmSpot } from './farm-spot.model';
+
 export interface AppState {
   favs: Fav[];
   feeds: Feed[];
   raids: Raid[];
   quests: Quest[];
+  farmSpots: FarmSpot[];
   rawDat: Uint8Array | null;
 }

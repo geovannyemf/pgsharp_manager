@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 
-/**
- * PVP Rankings Service
- * Fetches real ranking data from PVPoke GitHub CDN
- * No auth required - all files are publicly available
- */
+export class CupNotAvailableError extends Error {
+  constructor(cup: string) {
+    super(`Cup not available: ${cup}`);
+    this.name = 'CupNotAvailableError';
+  }
+}
 
 interface PVPokeRawRanking {
   speciesId: string | number; // PVPoke uses string IDs like "quagsire"
@@ -47,64 +48,48 @@ interface NormalizedRanking {
   topCounters: Array<{ opponent: string }>;
 }
 
-const LEAGUES = {
-  great: {
-    key: 'great',
-    label: 'Great League (1500)',
-    cpLimit: 1500,
-    url: 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings/all/overall/rankings-1500.json',
-  },
-  ultra: {
-    key: 'ultra',
-    label: 'Ultra League (2500)',
-    cpLimit: 2500,
-    url: 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings/all/overall/rankings-2500.json',
-  },
-  master: {
-    key: 'master',
-    label: 'Master League (Unlimited)',
-    cpLimit: Infinity,
-    url: 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings/all/overall/rankings-10000.json',
-  },
-};
+const BASE_URL = 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings';
+
+// great/ultra/master usan 'all' como path en PVPoke
+const CUP_PATH: Record<string, string> = { great: 'all', ultra: 'all', master: 'all' };
+
+function rankingsUrl(cup: string, cpLimit: number): string {
+  const path = CUP_PATH[cup] ?? cup;
+  const cp = isFinite(cpLimit) ? cpLimit : 10000;
+  return `${BASE_URL}/${path}/overall/rankings-${cp}.json`;
+}
 
 @Injectable({ providedIn: 'root' })
 export class PvpRankingsService {
   private cache = new Map<string, NormalizedRanking[]>();
   private abortControllers = new Map<string, AbortController>();
 
-  /**
-   * Fetch and normalize league rankings
-   * @param leagueKey - 'great' | 'ultra' | 'master'
-   * @param cancelPrevious - Cancel previous fetch if still pending
-   */
   async fetchLeagueRankings(
-    leagueKey: string,
+    cup: string,
+    cpLimit: number = 1500,
     cancelPrevious = true
   ): Promise<NormalizedRanking[]> {
-    const league = LEAGUES[leagueKey as keyof typeof LEAGUES];
-    if (!league) {
-      throw new Error(`Unknown league: ${leagueKey}`);
+    const cacheKey = `${cup}-${cpLimit}`;
+
+    if (this.cache.has(cacheKey)) {
+      return this.cache.get(cacheKey)!;
     }
 
-    // Return from cache if available
-    if (this.cache.has(leagueKey)) {
-      return this.cache.get(leagueKey)!;
+    if (cancelPrevious && this.abortControllers.has(cup)) {
+      this.abortControllers.get(cup)?.abort();
     }
 
-    // Cancel previous request for this league if requested
-    if (cancelPrevious && this.abortControllers.has(leagueKey)) {
-      this.abortControllers.get(leagueKey)?.abort();
-    }
-
-    // Create new abort controller
     const controller = new AbortController();
-    this.abortControllers.set(leagueKey, controller);
+    this.abortControllers.set(cup, controller);
+
+    const url = rankingsUrl(cup, cpLimit);
 
     try {
-      const response = await fetch(league.url, {
-        signal: controller.signal,
-      });
+      const response = await fetch(url, { signal: controller.signal });
+
+      if (response.status === 404) {
+        throw new CupNotAvailableError(cup);
+      }
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -121,16 +106,12 @@ export class PvpRankingsService {
         this.normalizePokemon(raw, index + 1)
       );
 
-      // Cache result
-      this.cache.set(leagueKey, normalized);
-
+      this.cache.set(cacheKey, normalized);
       return normalized;
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
-        console.log(`Fetch cancelled for ${leagueKey}`);
         return [];
       }
-      console.error(`Error fetching ${leagueKey} rankings:`, error);
       throw error;
     }
   }
@@ -181,10 +162,4 @@ export class PvpRankingsService {
     }
   }
 
-  /**
-   * Get available leagues
-   */
-  getLeagues() {
-    return LEAGUES;
-  }
 }

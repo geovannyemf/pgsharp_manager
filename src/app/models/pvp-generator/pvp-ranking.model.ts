@@ -20,6 +20,20 @@ export interface PvpRanking {
   hpIV?: number;
   statProduct?: number;
   ivsLoading?: boolean;
+  // Cadena evolutiva completa (dex numbers) para el feed de PGSharp, excluye babies
+  evolutionChainDexes?: number[];
+}
+
+export type CupGroup = 'little' | 'great' | 'ultra' | 'master';
+
+export interface CupDefinition {
+  name: string;
+  title: string;
+  league: number;
+  group: CupGroup;
+  emoji: string;
+  base?: boolean;
+  unavailable?: boolean;
 }
 
 export interface PvpLeague {
@@ -50,6 +64,7 @@ export interface PvpResponse {
   baseAtk?: number;
   baseDef?: number;
   baseHp?: number;
+  evolutionChainDexes?: number[];
 }
 
 export interface FeedData {

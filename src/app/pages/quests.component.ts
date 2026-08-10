@@ -23,7 +23,7 @@ import { Quest } from '../models/state.model';
       @if (state.quests().length === 0) {
         <div class="empty"><div class="empty-icon">&#128203;</div><div>Sin misiones configuradas</div></div>
       } @else {
-        <table class="tbl">
+        <div class="tbl-wrap"><table class="tbl">
           <thead><tr><th>Nombre</th><th>Pokemon ID</th><th>Distancia (km)</th><th>Prioridad</th><th></th></tr></thead>
           <tbody>
             @for (q of state.quests(); track $index) {
@@ -41,7 +41,7 @@ import { Quest } from '../models/state.model';
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       }
     </div>
 

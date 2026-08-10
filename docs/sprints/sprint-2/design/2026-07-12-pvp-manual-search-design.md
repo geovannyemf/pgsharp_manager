@@ -2,6 +2,7 @@
 **Date:** 2026-07-12
 **Branch:** feature/pvp-generator-sprint-1
 **Status:** Approved
+**Extendido por:** [US-018](../../sprint-3/us/US-018.md) (distance chips), [US-019](../../sprint-3/us/US-019.md) + [spec](../../sprint-3/design/2026-07-23-pvp-import-list-design.md) (import batch)
 
 ---
 

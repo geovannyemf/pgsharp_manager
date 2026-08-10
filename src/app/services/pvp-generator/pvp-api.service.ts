@@ -14,49 +14,41 @@ export class PvpApiService {
   private levels = inject(PvpLevelService);
   private ivs = inject(PvpIvService);
 
-  // Map league keys to CP limits
-  private readonly leagueCpLimits: Record<string, number> = {
-    great: 1500,
-    ultra: 2500,
-    master: Infinity,
-    electric: 1500, // Cup defaults to Great League CP limit
-    fantasy: 2500,
-    spring: Infinity,
-  };
-
   async getLeagueRankings(
     cup: string,
+    cpLimit: number = 1500,
     topN: number = 10,
-    minLevel: number = 1,
     maxLevel: number = 51
   ): Promise<PvpResponse[]> {
     try {
-      // Determine which league to fetch based on cup
-      const leagueKey = this.mapCupToLeague(cup);
-      const cpLimit = this.leagueCpLimits[cup] || 1500;
-
-      // Fetch real rankings from PVPoke
-      const normalized = await this.rankings.fetchLeagueRankings(leagueKey);
+      const normalized = await this.rankings.fetchLeagueRankings(cup, cpLimit);
 
       if (!normalized || !Array.isArray(normalized)) {
         throw new Error('Invalid response format from PVPoke');
       }
 
-      // Enrich each ranking with optimal level
+      // Pre-fetch gamemaster antes del Promise.all para evitar N descargas paralelas (US-011)
+      await this.levels.fetchGameMaster();
+
+      // Enrich each ranking with base stats and rank-1 IVs/level from gamemaster
       const enriched = await Promise.all(
         normalized.slice(0, topN).map(async ranking => {
-          const levelInfo = await this.levels.getOptimalLevel(
-            ranking.speciesId,
-            cpLimit,
-            ranking.stats.atk,
-            ranking.stats.def,
-            ranking.stats.hp
-          );
-
-          // Convert to PvpResponse format
-          // Nota: baseAtk/baseDef/baseHp son los stats en combate de PVPoke (con IVs aplicados),
-          // NO los base stats del gamemaster. Los base stats reales se obtienen via PvpLevelService.
           const speciesData = await this.levels['findSpecies'](ranking.speciesId);
+          const evolutionChainDexes = await this.levels.getEvolutionChainDexes(ranking.speciesId);
+
+          const baseAtk = speciesData?.baseStats?.atk;
+          const baseDef = speciesData?.baseStats?.def;
+          const baseHp  = speciesData?.baseStats?.hp;
+
+          // Calcula nivel y CP correctos usando base stats reales + IVs rank 1
+          let level = 1;
+          let cp = 0;
+          if (baseAtk && baseDef && baseHp) {
+            const rank1 = this.ivs.getRank1IVs(baseAtk, baseDef, baseHp, cpLimit);
+            level = rank1.level;
+            cp    = rank1.cp;
+          }
+
           return {
             speciesId: ranking.speciesId,
             speciesName: ranking.name,
@@ -69,15 +61,16 @@ export class PvpApiService {
               {
                 rank: ranking.rank,
                 rating: ranking.score,
-                capped: levelInfo.level < maxLevel,
+                capped: level < maxLevel,
               },
             ],
-            level: levelInfo.level,
-            cp: levelInfo.cp,
+            level,
+            cp,
             dex: speciesData?.['dex'],
-            baseAtk: speciesData?.baseStats?.atk,
-            baseDef: speciesData?.baseStats?.def,
-            baseHp: speciesData?.baseStats?.hp,
+            baseAtk,
+            baseDef,
+            baseHp,
+            evolutionChainDexes,
           } as PvpResponse;
         })
       );
@@ -89,19 +82,4 @@ export class PvpApiService {
     }
   }
 
-  /**
-   * Map cup name to league key
-   * Some cups use the same league (e.g., electric cup = great league)
-   */
-  private mapCupToLeague(cup: string): string {
-    const cupToLeague: Record<string, string> = {
-      great: 'great',
-      ultra: 'ultra',
-      master: 'master',
-      electric: 'great', // Electric cup uses Great League rankings
-      fantasy: 'ultra', // Fantasy cup uses Ultra League rankings
-      spring: 'master', // Spring cup uses Master League rankings
-    };
-    return cupToLeague[cup.toLowerCase()] || 'great';
-  }
 }

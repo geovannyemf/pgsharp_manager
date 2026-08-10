@@ -1,11 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { PvpApiService } from './pvp-api.service';
 import { PvpIvService } from './pvp-iv.service';
 import { PvpLevelService } from './pvp-level.service';
+import { PvpRankingsService } from './pvp-rankings.service';
 import { formatFeedName } from './pvp-exporter.service';
 
 export interface ManualFeed {
   pokemonName: string;
+  dex: number;
   league: 'GL' | 'UL' | 'ML';
   rank: number;
   evolutionChain: number[];
@@ -28,46 +29,60 @@ const LEAGUES: { key: 'GL' | 'UL'; cup: string; cp: number }[] = [
 
 @Injectable({ providedIn: 'root' })
 export class PvpManualSearchService {
-  private api = inject(PvpApiService);
+  private rankings = inject(PvpRankingsService);
   private ivs = inject(PvpIvService);
   private levels = inject(PvpLevelService);
+
+  async warmupCache(activeLeagues: Set<'GL' | 'UL' | 'ML'>): Promise<void> {
+    const toWarm = LEAGUES.filter(l => activeLeagues.has(l.key));
+    await Promise.all(toWarm.map(l => this.rankings.fetchLeagueRankings(l.cup, l.cp, false).catch(() => {})));
+    await this.levels.fetchGameMaster().catch(() => {});
+  }
 
   async searchPokemonForFeeds(speciesName: string, dexNumber: number, activeLeagues: Set<'GL' | 'UL' | 'ML'> = new Set(['GL', 'UL', 'ML'])): Promise<ManualFeed[]> {
     const nameNorm = speciesName.toLowerCase();
 
     const activeLl = LEAGUES.filter(l => activeLeagues.has(l.key));
-    const apiResults = await Promise.all(
-      activeLl.map(l => this.api.getLeagueRankings(l.cup, l.cp, 500).catch(() => []))
-    );
-    const leagueResults = activeLl.map((league, i) => ({ league, results: apiResults[i] }));
 
-    const fallbackChain = await this.levels.getEvolutionChainDexes(nameNorm);
+    // Obtener ranking completo (cacheado) + base stats del gamemaster (cacheado)
+    // Sin slice — necesitamos buscar en todo el ranking para encontrar cualquier pokemon
+    const [rankingResults, speciesData, fallbackChain] = await Promise.all([
+      Promise.all(activeLl.map(l => this.rankings.fetchLeagueRankings(l.cup, l.cp).catch(() => []))),
+      this.levels.findSpecies(nameNorm),
+      this.levels.getEvolutionChainDexes(nameNorm),
+    ]);
+
+    const leagueResults = activeLl.map((league, i) => ({ league, results: rankingResults[i] }));
     const baseChain = fallbackChain.length ? fallbackChain : (dexNumber ? [dexNumber] : []);
+
+    // Base stats del gamemaster — fuente correcta para calcular IVs
+    const baseAtk = speciesData?.baseStats?.atk;
+    const baseDef = speciesData?.baseStats?.def;
+    const baseHp  = speciesData?.baseStats?.hp;
 
     const feeds: ManualFeed[] = [];
 
     for (const { league, results } of leagueResults) {
       const match = results.find(r =>
         String(r.speciesId).toLowerCase() === nameNorm ||
-        r.speciesName?.toLowerCase() === nameNorm
+        r.name?.toLowerCase() === nameNorm
       );
 
-      const rank = match?.scores?.[0]?.rank ?? 0;
-      const evolutionChain: number[] = match?.evolutionChainDexes?.length
-        ? match.evolutionChainDexes
-        : baseChain;
+      const rank = match?.rank ?? 0;
+      const evolutionChain: number[] = baseChain;
 
-      // Calcular IVs Rank 1 igual que PvpExporterService: min=max=IV exacto
-      let atkIV = 0, defIV = 15, hpIV = 15;
-      if (match?.baseAtk && match?.baseDef && match?.baseHp) {
-        const ivResult = this.ivs.getRank1IVs(match.baseAtk, match.baseDef, match.baseHp, league.cp);
-        atkIV = ivResult.atkIV;
-        defIV = ivResult.defIV;
-        hpIV = ivResult.hpIV;
+      let atkIV = 0, defIV = 15, hpIV = 15, lvmax = 40;
+      if (baseAtk && baseDef && baseHp) {
+        const ivResult = this.ivs.getRank1IVs(baseAtk, baseDef, baseHp, league.cp);
+        atkIV  = ivResult.atkIV;
+        defIV  = ivResult.defIV;
+        hpIV   = ivResult.hpIV;
+        lvmax  = Math.floor(ivResult.level);
       }
 
       feeds.push({
         pokemonName: speciesName,
+        dex: dexNumber,
         league: league.key,
         rank,
         evolutionChain,
@@ -81,7 +96,7 @@ export class PvpManualSearchService {
           minSta: hpIV,
           maxSta: hpIV,
           level: 1,
-          lvmax: Math.floor(match?.level ?? 40),
+          lvmax,
           notif: true,
         },
       });
@@ -94,6 +109,7 @@ export class PvpManualSearchService {
 
       feeds.push({
         pokemonName: speciesName,
+        dex: dexNumber,
         league: 'ML',
         rank: 1,
         evolutionChain: evolutionChainMl,

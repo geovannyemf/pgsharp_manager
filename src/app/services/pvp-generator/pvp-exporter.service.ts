@@ -3,14 +3,24 @@ import { PvpRanking, FeedData } from '../../models/pvp-generator/pvp-ranking.mod
 
 const LEAGUE_ABBR: Record<string, string> = { great: 'GL', ultra: 'UL', master: 'ML' };
 
-// Formato fijo 28 chars: [Pokemon8] [Liga2] Rank [###] - [DIST5]
-// Ejemplo: "Torterra ML Rank __1 - _10km"
+// Formato: [4letras] [2letras liga] [3digitos rank] - [5chars dist]
+// Ejemplo: "Tort ML  21 -  10km"
 export function formatFeedName(pokemon: string, league: string, rank: number, dist: number): string {
-  const pkmn = pokemon.substring(0, 8).padEnd(8, '_');
+  const pkmn = pokemon.substring(0, 4).padStart(4, ' ');
   const lg = league.substring(0, 2).toUpperCase();
-  const rankStr = String(rank).padStart(3, '_');
-  const distStr = dist === 0 ? 'UNLIM' : (dist + 'km').padStart(5, '_');
-  return `${pkmn} ${lg} Rank ${rankStr} - ${distStr}`;
+  const rankStr = rank === 0 ? ' NR' : String(rank).padStart(3, ' ');
+  const distStr = dist === 0 ? 'UNLIM' : (dist + 'km').padStart(5, ' ');
+  return `${pkmn} ${lg} ${rankStr} - ${distStr}`;
+}
+
+// Formato agrupado: x# como primer bloque de 4 chars
+// Ejemplo: "x3   ML   1 - UNLIM"
+export function formatFeedNameGrouped(count: number, league: string, topRank: number, dist: number): string {
+  const pkmn = ('x' + count).padEnd(4, ' ');
+  const lg = league.substring(0, 2).toUpperCase();
+  const rankStr = topRank === 0 ? ' NR' : String(topRank).padStart(3, ' ');
+  const distStr = dist === 0 ? 'UNLIM' : (dist + 'km').padStart(5, ' ');
+  return `${pkmn} ${lg} ${rankStr} - ${distStr}`;
 }
 
 @Injectable({ providedIn: 'root' })

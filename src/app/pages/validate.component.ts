@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { StateService } from '../services/state.service';
 import { ValidatorService, ValidationResult } from '../services/validator.service';
 import { NotifService } from '../services/notif.service';
+import { NativeFileService } from '../services/native-file.service';
 
 @Component({
   selector: 'app-validate',
@@ -101,6 +102,7 @@ export class ValidateComponent {
   readonly state = inject(StateService);
   private readonly validator = inject(ValidatorService);
   private readonly notif = inject(NotifService);
+  private readonly nativeFile = inject(NativeFileService);
 
   validation = signal<ValidationResult | null>(null);
 
@@ -147,7 +149,7 @@ export class ValidateComponent {
     return (v.expectedCounts as any)[sec] || 0;
   }
 
-  exportAndValidate() {
+  async exportAndValidate() {
     const rawDat = this.state.rawDat();
     if (!rawDat) {
       this.notif.show('No hay archivo cargado', false);
@@ -175,15 +177,8 @@ export class ValidateComponent {
       return;
     }
 
-    // Descargar
-    const blob = new Blob([buf], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'PGSharp_export.dat';
-    a.click();
-    URL.revokeObjectURL(url);
-
+    const uri = await this.nativeFile.saveBinary('PGSharp_export.dat', buf);
+    if (uri) alert('Guardado en:\n' + uri);
     this.notif.show('Archivo exportado y validado - listo para PGSharp');
   }
 

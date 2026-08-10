@@ -1,8 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { StateService } from './services/state.service';
 import { NotifService } from './services/notif.service';
 import { NotifComponent } from './shared/notif.component';
+import { FarmSpotsService } from './services/farm-spots.service';
+import { NativeFileService } from './services/native-file.service';
+import { App } from '@capacitor/app';
+import { Filesystem } from '@capacitor/filesystem';
 
 @Component({
   selector: 'app-root',
@@ -11,6 +15,7 @@ import { NotifComponent } from './shared/notif.component';
     <div class="app">
       <!-- TOPBAR -->
       <div class="topbar">
+        <button class="hamburger" (click)="sidebarOpen.set(!sidebarOpen())">&#9776;</button>
         <div class="logo">&#9633; PGSharp Manager</div>
         <div style="color:var(--muted);font-size:12px;font-family:var(--mono)">{{ fileLoaded }}</div>
         <div class="topbar-actions">
@@ -21,7 +26,7 @@ import { NotifComponent } from './shared/notif.component';
       </div>
 
       <!-- SIDEBAR -->
-      <div class="sidebar">
+      <div class="sidebar" [class.open]="sidebarOpen()" (click)="sidebarOpen.set(false)">
         <div class="nav-section">Configuracion</div>
         <a class="nav-item" routerLink="/favs" routerLinkActive="active">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
@@ -43,6 +48,10 @@ import { NotifComponent } from './shared/notif.component';
         <a class="nav-item" routerLink="/pvp-generator" routerLinkActive="active">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.5 6.5a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm3 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm-8 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm1.5-9a.5.5 0 0 0-.5.5v.5H2.5a.5.5 0 0 0 0 1h11a.5.5 0 0 0 0-1H12V2a.5.5 0 0 0-.5-.5h-1V.5a.5.5 0 0 0-1 0v1h-5v-1a.5.5 0 0 0-1 0v1H4.5z"/></svg>
           📊 PVP Generator
+        </a>
+        <a class="nav-item" routerLink="/farm-spots" routerLinkActive="active">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm0 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm0 3a4 4 0 1 0 0 8A4 4 0 0 0 8 4zm0 1a3 3 0 1 1 0 6A3 3 0 0 1 8 5zm0 2a1 1 0 1 0 0 2A1 1 0 0 0 8 7z"/></svg>
+          🌿 Farm Spots
         </a>
         <a class="nav-item" routerLink="/import" routerLinkActive="active">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/></svg>
@@ -67,10 +76,34 @@ import { NotifComponent } from './shared/notif.component';
     <app-notif />
   `,
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   readonly state = inject(StateService);
   private readonly notif = inject(NotifService);
+  private readonly farmSpotsSvc = inject(FarmSpotsService);
+  private readonly nativeFile = inject(NativeFileService);
+  sidebarOpen = signal(false);
   fileLoaded = 'Sin archivo cargado';
+
+  ngOnInit() {
+    App.addListener('appUrlOpen', ({ url }) => this.handleIntentUrl(url));
+    App.getLaunchUrl().then(r => { if (r?.url) this.handleIntentUrl(r.url); });
+  }
+
+  private async handleIntentUrl(url: string) {
+    try {
+      const { data } = await Filesystem.readFile({ path: url });
+      const raw = typeof data === 'string'
+        ? Uint8Array.from(atob(data), c => c.charCodeAt(0))
+        : new Uint8Array(await (data as Blob).arrayBuffer());
+      this.state.parseDat(raw);
+      this.farmSpotsSvc.importFavsAsSpots();
+      const name = url.split('/').pop() ?? 'archivo.dat';
+      this.fileLoaded = '📄 ' + name;
+      this.notif.show('Archivo cargado: ' + name);
+    } catch {
+      this.notif.show('Error al leer el archivo .dat', false);
+    }
+  }
 
   loadDat(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -80,19 +113,17 @@ export class AppComponent {
     reader.onload = (e) => {
       const buf = new Uint8Array(e.target!.result as ArrayBuffer);
       this.state.parseDat(buf);
+      this.farmSpotsSvc.importFavsAsSpots();
       this.notif.show('Archivo cargado: ' + file.name);
     };
     reader.readAsArrayBuffer(file);
   }
 
-  exportDat() {
+  async exportDat() {
     const buf = this.state.exportDat();
     if (!buf) { this.notif.show('Carga primero un .dat original', false); return; }
-    const blob = new Blob([buf], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'PGSharp_export.dat'; a.click();
-    URL.revokeObjectURL(url);
+    const uri = await this.nativeFile.saveBinary('PGSharp_export.dat', buf);
+    if (uri) alert('Guardado en:\n' + uri);
     this.notif.show('Archivo .dat exportado');
   }
 }

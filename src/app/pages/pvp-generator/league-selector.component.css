@@ -10,85 +10,126 @@
   color: var(--text);
 }
 
-.leagues-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 16px;
+/* ── Group ── */
+.group {
+  margin-bottom: 20px;
 }
+.group:last-child { margin-bottom: 0; }
 
-.league-card {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+.group-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  position: relative;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
-.league-card:hover {
-  border-color: var(--muted);
-  background-color: var(--surface2);
+.group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.group-dot.little { background: #f5c518; box-shadow: 0 0 6px rgba(245,197,24,.4); }
+.group-dot.great  { background: #ff3d6b; box-shadow: 0 0 6px rgba(255,61,107,.4); }
+.group-dot.ultra  { background: #00e5ff; box-shadow: 0 0 6px rgba(0,229,255,.4);  }
+.group-dot.master { background: #c6a500; box-shadow: 0 0 6px rgba(198,165,0,.4);  }
+
+.group-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.group-label.little { color: #f5c518; }
+.group-label.great  { color: #ff3d6b; }
+.group-label.ultra  { color: #00e5ff; }
+.group-label.master { color: #c6a500; }
+
+.group-cp {
+  font-size: 0.62rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.league-card.active {
-  border-color: var(--accent);
-  background-color: rgba(255, 61, 107, 0.08);
-}
-
-.card-content {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.group-divider {
+  height: 1px;
+  background: var(--border);
   flex: 1;
 }
 
-.league-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 0 8px currentColor;
+/* ── Chips row ── */
+.chips-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 160px);
+  gap: 8px;
 }
 
-.league-info {
+/* ── Chip ── */
+.chip {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  width: 160px;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.league-icon {
-  font-size: 1.2rem;
+.chip:hover:not(.unavailable) {
+  border-color: var(--muted);
 }
 
-.league-label {
-  font-size: 0.8rem;
+.chip-emoji {
+  font-size: 0.95rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.chip-name {
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--text);
-  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
 }
 
-.checkmark {
-  color: var(--success);
-  font-size: 1.2rem;
-  font-weight: bold;
+.chip-check {
+  font-size: 0.65rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Selected per group */
+.chip.selected.little { border-color: #f5c518; background: rgba(245,197,24,.08); box-shadow: 0 0 0 1px #f5c518; }
+.chip.selected.little .chip-check { color: #f5c518; }
+
+.chip.selected.great  { border-color: #ff3d6b; background: rgba(255,61,107,.08); box-shadow: 0 0 0 1px #ff3d6b; }
+.chip.selected.great  .chip-check { color: #ff3d6b; }
+
+.chip.selected.ultra  { border-color: #00e5ff; background: rgba(0,229,255,.08);  box-shadow: 0 0 0 1px #00e5ff; }
+.chip.selected.ultra  .chip-check { color: #00e5ff; }
+
+.chip.selected.master { border-color: #c6a500; background: rgba(198,165,0,.08);  box-shadow: 0 0 0 1px #c6a500; }
+.chip.selected.master .chip-check { color: #c6a500; }
+
+/* Unavailable */
+.chip.unavailable {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 @media (max-width: 600px) {
   .league-selector-section {
     padding: 20px;
-  }
-
-  .leagues-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 12px;
-  }
-
-  .league-card {
-    padding: 12px;
   }
 }

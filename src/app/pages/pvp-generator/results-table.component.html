@@ -1,21 +1,6 @@
 <section class="results-section">
-  <div class="group-selector">
-    <span class="group-label">Agrupar por:</span>
-    <span class="group-chip" [class.active]="groupBy().has('liga')" (click)="toggleGroupBy('liga')">
-      {{ groupBy().has('liga') ? '&#10003; ' : '' }}Liga
-    </span>
-    <span class="group-chip" [class.active]="groupBy().has('pkmn')" (click)="toggleGroupBy('pkmn')">
-      {{ groupBy().has('pkmn') ? '&#10003; ' : '' }}Pokemon
-    </span>
-  </div>
 
   <div class="selection-toolbar">
-    <button class="btn btn-small" (click)="selectAll()" [disabled]="getSelectedCount() === mockData.length">
-      &#9745; Seleccionar todos
-    </button>
-    <button class="btn btn-small" (click)="deselectAll()" [disabled]="getSelectedCount() === 0">
-      &#9744; Deseleccionar todos
-    </button>
     <span class="selection-counter">{{ getSelectedCount() }} seleccionado(s)</span>
   </div>
 
@@ -34,7 +19,15 @@
         <table class="results-table">
           <thead>
             <tr>
-              <th class="checkbox-col">&#10003;</th>
+              <th class="checkbox-col">
+                <input
+                  type="checkbox"
+                  class="row-checkbox"
+                  [checked]="getSelectedCount() === block.rows.length && block.rows.length > 0"
+                  [indeterminate]="getSelectedCount() > 0 && getSelectedCount() < block.rows.length"
+                  (change)="toggleBlock(block.rows, $any($event.target).checked)"
+                />
+              </th>
               <th>Rank</th>
               <th>Pokemon</th>
               <th>LV</th>
@@ -103,6 +96,6 @@
   }
 
   <div class="table-footer">
-    Mostrando {{ mockData.length }} de {{ mockData.length }} resultados
+    Mostrando {{ mockData().length }} de {{ mockData().length }} resultados
   </div>
 </section>

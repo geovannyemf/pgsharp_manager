@@ -44,42 +44,47 @@
   transition: width 0.3s ease;
 }
 
-.progress-log {
-  background-color: var(--surface);
+.league-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.league-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
-  max-height: 70px;
-  overflow-y: auto;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.75rem;
-  line-height: 1.6;
+  transition: border-color 0.2s, color 0.2s;
 }
 
-.log-line {
-  color: var(--muted);
-  margin-bottom: 4px;
+.status-icon {
+  font-family: monospace;
+  font-size: 1rem;
+  width: 1.2em;
+  text-align: center;
 }
 
-.log-line:last-child {
-  margin-bottom: 0;
+.status-name {
+  color: var(--text);
 }
 
-.log-line.ok {
-  color: var(--success);
-}
+.league-status-row.status-pending { opacity: 0.45; }
+.league-status-row.status-loading { border-color: var(--accent); }
+.league-status-row.status-loading .status-icon { color: var(--accent); animation: spin 1s linear infinite; }
+.league-status-row.status-ok .status-icon { color: var(--success); }
+.league-status-row.status-error { border-color: var(--error); }
+.league-status-row.status-error .status-icon { color: var(--error); }
 
-.log-line.error {
-  color: var(--error);
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 @media (max-width: 600px) {
-  .progress-section {
-    padding: 20px;
-  }
-
-  .progress-log {
-    max-height: 100px;
-    font-size: 0.7rem;
-  }
+  .progress-section { padding: 20px; }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, ViewChildren, QueryList, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from './header.component';
@@ -14,12 +14,7 @@ import { PvpRankingService } from '../../services/pvp-generator/pvp-ranking.serv
 import { PvpExporterService } from '../../services/pvp-generator/pvp-exporter.service';
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { PvpRanking, FeedData, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
-import { CupNotAvailableError } from '../../services/pvp-generator/pvp-rankings.service';
-
-interface LogEntry {
-  message: string;
-  type: 'ok' | 'error';
-}
+import { LeagueStatus } from './progress-indicator.component';
 
 @Component({
   selector: 'app-pvp-generator',
@@ -39,7 +34,7 @@ interface LogEntry {
   ],
 })
 export class PvpGeneratorComponent implements OnInit {
-  @ViewChild(ResultsTableComponent) resultsTable!: ResultsTableComponent;
+  @ViewChildren(ResultsTableComponent) resultsTables!: QueryList<ResultsTableComponent>;
   @ViewChild(ProgressIndicatorComponent) progress!: ProgressIndicatorComponent;
   @ViewChild(JsonOutputComponent) jsonOutput!: JsonOutputComponent;
 
@@ -56,9 +51,19 @@ export class PvpGeneratorComponent implements OnInit {
   currentTableRankings = signal<PvpRanking[]>([]);
   currentJsonData = signal<FeedData[]>([]);
   isLoading = signal(false);
-  progressLog = signal<LogEntry[]>([]);
-  progressPercent = signal(0);
+  leagueStatuses = signal<Map<string, LeagueStatus>>(new Map());
+  processingCups = signal<CupDefinition[]>([]);
   cups = signal<CupDefinition[]>([]);
+
+  readonly leagueEntries = computed(() => {
+    const cupsMap = new Map(this.cups().map(c => [c.name, c]));
+    return Array.from(this.resultsByLeague().entries()).map(([key, rows]) => ({
+      key,
+      rows,
+      title: cupsMap.get(key)?.title ?? key,
+      emoji: cupsMap.get(key)?.emoji ?? '',
+    }));
+  });
 
   async ngOnInit() {
     try {
@@ -92,18 +97,17 @@ export class PvpGeneratorComponent implements OnInit {
     }
 
     this.isLoading.set(true);
-    this.progressLog.set([]);
-    this.progressPercent.set(0);
+    this.processingCups.set(selectedCups);
+    this.leagueStatuses.set(new Map(selectedCups.map(c => [c.name, 'pending'])));
 
     try {
       const results = await this.rankingService.fetchMultipleLeagues(
         selectedCups,
         topN,
-        (message: string, type: 'ok' | 'error') => {
-          const logs = [...this.progressLog()];
-          logs.push({ message, type });
-          this.progressLog.set(logs);
-          this.progressPercent.set((logs.length / selectedCups.length) * 100);
+        (cupName: string, status: LeagueStatus) => {
+          const m = new Map(this.leagueStatuses());
+          m.set(cupName, status);
+          this.leagueStatuses.set(m);
         }
       );
 
@@ -119,9 +123,7 @@ export class PvpGeneratorComponent implements OnInit {
           this.currentTableRankings.set(tableData);
 
           // Clear selections
-          if (this.resultsTable) {
-            this.resultsTable.selectedPokemon.clear();
-          }
+          this.resultsTables?.forEach(t => t.selectedPokemon.clear());
         }
 
         // Generate JSON output (reactive via signal)
@@ -133,27 +135,28 @@ export class PvpGeneratorComponent implements OnInit {
     } catch (error) {
       this.notif.show('Error al obtener rankings', false);
     } finally {
-      this.isLoading.set(false);
+      setTimeout(() => this.isLoading.set(false), 1500);
     }
   }
 
-  onRankingsEnriched(enriched: PvpRanking[]) {
-    const league = this.currentLeague();
+  onRankingsEnriched(leagueKey: string, enriched: PvpRanking[]) {
     const updated = new Map(this.resultsByLeague());
-    updated.set(league, enriched);
+    updated.set(leagueKey, enriched);
     this.resultsByLeague.set(updated);
     const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(updated);
     this.currentJsonData.set(feedsJson);
   }
 
   onAddToFeeds() {
-    const selectedCount = this.resultsTable.getSelectedCount();
+    const allSelected = new Set<string>();
+    this.resultsTables?.forEach(t => t.selectedPokemon.forEach(id => allSelected.add(id)));
+    const selectedCount = allSelected.size;
     if (selectedCount === 0) {
       this.notif.show('Selecciona al menos un pokémon', false);
       return;
     }
 
-    const selectedIds = this.resultsTable.selectedPokemon;
+    const selectedIds = allSelected;
     const results = this.resultsByLeague();
     const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results, selectedIds);
 

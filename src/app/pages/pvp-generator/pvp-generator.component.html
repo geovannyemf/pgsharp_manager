@@ -31,15 +31,18 @@
       (fetch)="fetchRankings($event.topN)"
     ></app-options-form>
     <app-progress-indicator
-      [progressPercent]="progressPercent()"
-      [logEntries]="progressLog()"
+      [cups]="processingCups()"
+      [leagueStatuses]="leagueStatuses()"
       [visible]="isLoading()"
     ></app-progress-indicator>
-    <app-results-table
-      [rankings]="currentTableRankings()"
-      [league]="currentLeague()"
-      (rankingsEnriched)="onRankingsEnriched($event)"
-    ></app-results-table>
+    @for (entry of leagueEntries(); track entry.key) {
+      <h3 class="league-section-title">{{ entry.emoji }} {{ entry.title }}</h3>
+      <app-results-table
+        [rankings]="entry.rows"
+        [league]="entry.key"
+        (rankingsEnriched)="onRankingsEnriched(entry.key, $event)"
+      ></app-results-table>
+    }
     <app-json-output
       #jsonOutput
       [jsonData]="currentJsonData()"

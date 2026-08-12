@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, signal, computed } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal, computed, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
@@ -23,15 +23,15 @@ export class ResultsTableComponent {
 
   @Input() set league(value: string) {
     this.currentLeague = value;
-    if (this.mockData.length > 0) {
-      this.calculateIVsForAll(this.mockData);
+    if (this.mockData().length > 0) {
+      this.calculateIVsForAll(this.mockData());
     }
   }
 
   @Input() set rankings(data: PvpRanking[] | null) {
     if (data) {
-      this.mockData = data;
-      this.calculateIVsForAll(data);
+      this.mockData.set(data.map(p => ({ ...p, ivsLoading: true })));
+      setTimeout(() => this.calculateIVsForAll(data), 0);
     }
   }
 
@@ -41,21 +41,17 @@ export class ResultsTableComponent {
     const cpLimits: Record<string, number> = { great: 1500, ultra: 2500, master: Infinity };
     const cpLimit = cpLimits[this.currentLeague] ?? 1500;
 
-    data.forEach((pokemon, index) => {
+    const enriched = data.map(pokemon => {
       if (!pokemon.baseAtk || !pokemon.baseDef || !pokemon.baseHp) {
-        this.mockData[index] = { ...pokemon, ivsLoading: false };
-        return;
+        return { ...pokemon, ivsLoading: false };
       }
-
-      // Calculo sincrono — 4096 combinaciones son rapidas en JS
       const result = this.pvpIv.getRank1IVs(
         pokemon.baseAtk,
         pokemon.baseDef,
         pokemon.baseHp,
         cpLimit
       );
-
-      this.mockData[index] = {
+      return {
         ...pokemon,
         level: result.level,
         cp: result.cp,
@@ -66,12 +62,13 @@ export class ResultsTableComponent {
         ivsLoading: false,
       };
     });
-    this.rankingsEnriched.emit([...this.mockData]);
+    this.mockData.set(enriched);
+    this.rankingsEnriched.emit(enriched);
   }
 
   currentLeague: string = 'great';
   selectedPokemon = new Set<string>();
-  mockData: PvpRanking[] = [];
+  mockData = signal<PvpRanking[]>([]);
 
   leagues = [
     { id: 'great', label: 'Great League', icon: '🏆' },
@@ -117,13 +114,20 @@ export class ResultsTableComponent {
   }
 
   selectAll() {
-    this.mockData.forEach(p => {
+    this.mockData().forEach(p => {
       if (p.id) this.selectedPokemon.add(p.id);
     });
   }
 
   deselectAll() {
     this.selectedPokemon.clear();
+  }
+
+  toggleBlock(rows: PvpRanking[], selectAll: boolean) {
+    rows.forEach(p => {
+      if (!p.id) return;
+      selectAll ? this.selectedPokemon.add(p.id) : this.selectedPokemon.delete(p.id);
+    });
   }
 
   getSelectedCount(): number {
@@ -134,7 +138,7 @@ export class ResultsTableComponent {
   collapsedGroups = signal<Set<string>>(new Set());
 
   readonly groupedBlocks = computed((): RankingBlock[] => {
-    const data = this.mockData;
+    const data = this.mockData();
     const criteria = this.groupBy();
     if (criteria.size === 0) {
       return [{ key: '__all__', label: '', rows: data }];

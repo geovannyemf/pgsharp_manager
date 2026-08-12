@@ -1,16 +1,25 @@
 <section class="progress-section" [class.visible]="visible">
   <div class="progress-header">
     <span class="progress-label">PROCESANDO LIGAS...</span>
-    <span class="progress-counter">{{ currentCount }}/{{ totalCount }}</span>
+    <span class="progress-counter">{{ doneCount }}/{{ cups.length }}</span>
   </div>
 
   <div class="progress-bar-bg">
-    <div class="progress-bar-fill" [style.width.%]="progressPercent"></div>
+    <div class="progress-bar-fill" [style.width.%]="cups.length ? (doneCount / cups.length) * 100 : 0"></div>
   </div>
 
-  <div class="progress-log">
-    <div *ngFor="let entry of logEntries" class="log-line" [class.ok]="entry.type === 'ok'" [class.error]="entry.type === 'error'">
-      {{ entry.message }}
+  <div class="league-status-list">
+    <div
+      *ngFor="let cup of cups"
+      class="league-status-row"
+      [class.status-pending]="getStatus(cup.name) === 'pending'"
+      [class.status-loading]="getStatus(cup.name) === 'loading'"
+      [class.status-ok]="getStatus(cup.name) === 'ok'"
+      [class.status-error]="getStatus(cup.name) === 'error'"
+    >
+      <span class="status-icon">{{ statusIcon(getStatus(cup.name)) }}</span>
+      <span class="status-emoji">{{ cup.emoji }}</span>
+      <span class="status-name">{{ cup.title }}</span>
     </div>
   </div>
 </section>

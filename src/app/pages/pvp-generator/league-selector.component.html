@@ -2,8 +2,8 @@
   <div class="league-container">
     <h2>Selecciona las Ligas de PVP</h2>
 
-    <ng-container *ngFor="let group of groups">
-      <div class="group" *ngIf="cupsInGroup(group.key).length > 0">
+    <ng-container *ngFor="let group of groupEntries">
+      <div class="group">
         <div class="group-header">
           <span class="group-dot" [ngClass]="group.key"></span>
           <span class="group-label" [ngClass]="group.key">{{ group.label }}</span>
@@ -12,7 +12,7 @@
         </div>
         <div class="chips-row">
           <div
-            *ngFor="let cup of cupsInGroup(group.key)"
+            *ngFor="let cup of group.cups"
             class="chip"
             [ngClass]="[group.key, cup.base ? 'base' : '', cup.unavailable ? 'unavailable' : '', isSelected(cup.name) ? 'selected' : '']"
             [title]="cup.unavailable ? 'No disponible' : cup.title"

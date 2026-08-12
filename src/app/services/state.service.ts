@@ -276,9 +276,9 @@ export class StateService {
       const newJsonBytes = enc.encode(JSON.stringify(data));
       const oldEnd = jsonByteStart + jsonEnd + 1;
 
-      // FIX-7: Los 2 bytes de longitud están en posición: idx + keyBytes.length + 1, +2
-      // Estructura: [0x74] [len_hi] [len_lo] [JSON]
-      const lengthBytePos = idx + keyBytes.length + 1;
+      // El patron Java serialization es siempre: [t][len_hi][len_lo][JSON]
+      // El '[' esta en jsonByteStart, entonces len_hi/len_lo estan en jsonByteStart-2 y jsonByteStart-1
+      const lengthBytePos = jsonByteStart - 2;
 
       replacements.push({
         idx: jsonByteStart,
@@ -330,8 +330,6 @@ export class StateService {
   }
 
   // FIX-1: Colisión de prefijos prevenida por búsqueda longest-first + ocupiedRanges
-  // FIX-9: El char después de la key debe ser 't' (marcador de tipo Java serialization)
-  // Evita que 'hlfavor' matchee dentro de 'hlfavorRoute'
   /** Find key in text, skipping positions that overlap with already-found ranges */
   private findKeyIndex(text: string, key: string, occupiedRanges: [number, number][]): number {
     let start = 0;
@@ -339,7 +337,7 @@ export class StateService {
       const idx = text.indexOf(key, start);
       if (idx === -1) return -1;
       const occupied = occupiedRanges.some(([s, e]) => idx >= s && idx < e);
-      if (!occupied && text[idx + key.length] === 't') return idx;
+      if (!occupied) return idx;
       start = idx + 1;
     }
   }
@@ -354,7 +352,7 @@ export class StateService {
       const idx = this.findKeyIndexInBytesFrom(buf, keyBytes, start);
       if (idx === -1) return -1;
       const occupied = occupiedRanges.some(([s, e]) => idx >= s && idx < e);
-      if (!occupied && buf[idx + keyBytes.length] === 0x74) return idx;
+      if (!occupied) return idx;
       start = idx + 1;
     }
   }

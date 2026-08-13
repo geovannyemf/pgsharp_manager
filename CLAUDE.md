@@ -5,6 +5,7 @@
 - US-022 al US-028, US-030 ✅ — ver commits anteriores
 - US-029 ✅ — icono custom validado en dispositivo
 - ENH-003 ✅ — PVP Generator: multi-liga, select-all header, progress indicator rediseño, perf chips (a757765)
+- ENH-004 ✅ — PVP Generator: chips dist/nivel/IVs en Generador de ligas, homologado a diseno Busqueda Manual
 
 **Siguiente:**
 - US-031 — fuentes locales sin Google Fonts; ver `docs/sprints/sprint-4/us/US-031.md`

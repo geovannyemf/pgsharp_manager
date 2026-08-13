@@ -28,7 +28,7 @@
     ></app-league-selector>
     <app-options-form
       [isLoading]="isLoading()"
-      (fetch)="fetchRankings($event.topN)"
+      (fetch)="onFetchOptions($event)"
     ></app-options-form>
     <app-progress-indicator
       [cups]="processingCups()"

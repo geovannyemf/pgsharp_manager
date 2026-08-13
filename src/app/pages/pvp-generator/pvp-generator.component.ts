@@ -14,6 +14,7 @@ import { PvpRankingService } from '../../services/pvp-generator/pvp-ranking.serv
 import { PvpExporterService } from '../../services/pvp-generator/pvp-exporter.service';
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { PvpRanking, FeedData, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
+import { NivelMode } from './options-form.component';
 import { LeagueStatus } from './progress-indicator.component';
 
 @Component({
@@ -54,6 +55,9 @@ export class PvpGeneratorComponent implements OnInit {
   leagueStatuses = signal<Map<string, LeagueStatus>>(new Map());
   processingCups = signal<CupDefinition[]>([]);
   cups = signal<CupDefinition[]>([]);
+  nivelMode = signal<NivelMode>('base');
+  feedDistance = signal<number>(0);
+  groupByIvs = signal<boolean>(false);
 
   readonly leagueEntries = computed(() => {
     const cupsMap = new Map(this.cups().map(c => [c.name, c]));
@@ -86,6 +90,13 @@ export class PvpGeneratorComponent implements OnInit {
 
   isLeagueSelected(leagueId: string): boolean {
     return this.selectedLeagues().has(leagueId);
+  }
+
+  onFetchOptions(opts: { topN: number; nivel: NivelMode; distance: number; groupByIvs: boolean }) {
+    this.nivelMode.set(opts.nivel);
+    this.feedDistance.set(opts.distance);
+    this.groupByIvs.set(opts.groupByIvs);
+    this.fetchRankings(opts.topN);
   }
 
   async fetchRankings(topN: number = 10) {
@@ -158,31 +169,47 @@ export class PvpGeneratorComponent implements OnInit {
 
     const selectedIds = allSelected;
     const results = this.resultsByLeague();
+    const nivel = this.nivelMode();
+    const distance = this.feedDistance();
     const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results, selectedIds);
 
-    // Add to StateService feeds with defaults
     feedsJson.forEach((feedData: any) => {
+      const lvmax = feedData.lvmax as number;
+      let level: number;
+      let resolvedLvmax: number;
+      if (nivel === 'mid') {
+        level = Math.ceil(lvmax / 2);
+        resolvedLvmax = lvmax;
+      } else if (nivel === 'max') {
+        level = Math.min(lvmax, 35);
+        resolvedLvmax = level;
+      } else {
+        level = 1;
+        resolvedLvmax = lvmax;
+      }
+
+      const useIvRange = !this.groupByIvs();
       const feed = {
         name: feedData.name,
         pokemons: feedData.pokemons || [],
         checkAll: false,
-        level: feedData.level,
-        lvmax: feedData.lvmax,
+        level,
+        lvmax: resolvedLvmax,
         minIV: 0,
         maxIV: 100,
         onlyShiny: false,
         attrMode: 1,
-        minatk: feedData.minAtk ?? 0,
-        maxatk: feedData.maxAtk ?? 15,
-        mindef: feedData.minDef ?? 0,
-        maxdef: feedData.maxDef ?? 15,
-        minsta: feedData.minSta ?? 0,
-        maxsta: feedData.maxSta ?? 15,
+        minatk: useIvRange ? (feedData.minAtk ?? 0) : 0,
+        maxatk: useIvRange ? (feedData.maxAtk ?? 15) : 15,
+        mindef: useIvRange ? (feedData.minDef ?? 0) : 0,
+        maxdef: useIvRange ? (feedData.maxDef ?? 15) : 15,
+        minsta: useIvRange ? (feedData.minSta ?? 0) : 0,
+        maxsta: useIvRange ? (feedData.maxSta ?? 15) : 15,
         gender: 0,
         form: 0,
         size: 0,
         notif: feedData.notif || true,
-        distance: 0,
+        distance,
         priority: 0,
         shiny: false,
         sortValue: 0,

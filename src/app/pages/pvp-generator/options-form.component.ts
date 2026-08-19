@@ -13,15 +13,29 @@ export type NivelMode = 'base' | 'mid' | 'max';
 })
 export class OptionsFormComponent {
   @Input() isLoading = false;
-  @Output() fetch = new EventEmitter<{ topN: number; nivel: NivelMode; distance: number; groupByIvs: boolean }>();
+  @Output() fetch = new EventEmitter<{ topN: number; niveles: Set<NivelMode>; distances: Set<number>; groupByIvs: boolean }>();
 
   topN: number = 10;
-  nivel: NivelMode = 'base';
-  distance: number = 0;
+  niveles = new Set<NivelMode>(['base']);
+  distances = new Set<number>([0]);
   groupByIvs: boolean = false;
   readonly distanceOptions = [0, 5, 10, 50, 100];
 
+  toggleNivel(n: NivelMode) {
+    const s = new Set(this.niveles);
+    s.has(n) ? s.delete(n) : s.add(n);
+    if (s.size === 0) s.add('base');
+    this.niveles = s;
+  }
+
+  toggleDistance(km: number) {
+    const s = new Set(this.distances);
+    s.has(km) ? s.delete(km) : s.add(km);
+    if (s.size === 0) s.add(0);
+    this.distances = s;
+  }
+
   onFetch() {
-    this.fetch.emit({ topN: this.topN, nivel: this.nivel, distance: this.distance, groupByIvs: this.groupByIvs });
+    this.fetch.emit({ topN: this.topN, niveles: this.niveles, distances: this.distances, groupByIvs: this.groupByIvs });
   }
 }

@@ -40,6 +40,8 @@
       <app-results-table
         [rankings]="entry.rows"
         [league]="entry.key"
+        [niveles]="nivelesModes()"
+        [distances]="feedDistances()"
         (rankingsEnriched)="onRankingsEnriched(entry.key, $event)"
       ></app-results-table>
     }

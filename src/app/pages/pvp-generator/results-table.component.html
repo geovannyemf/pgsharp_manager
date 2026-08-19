@@ -30,6 +30,7 @@
               </th>
               <th>Rank</th>
               <th>Pokemon</th>
+              <th>Feeds</th>
               <th>LV</th>
               <th class="iv-header" title="IV de Ataque rank 1 PvP">Atk IV</th>
               <th class="iv-header" title="IV de Defensa rank 1 PvP">Def IV</th>
@@ -52,6 +53,11 @@
                   <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
                 </td>
                 <td class="pokemon-cell">{{ pokemon.pokemon }}</td>
+                <td class="feed-names-cell">
+                  @for (name of getFeedNames(pokemon); track name) {
+                    <span class="feed-name-tag">{{ name }}</span>
+                  }
+                </td>
                 <td class="level-cell">{{ pokemon.level }}</td>
                 <td class="iv-rank-cell">
                   @if (pokemon.ivsLoading) {

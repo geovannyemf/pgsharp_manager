@@ -2,6 +2,8 @@ import { Component, Input, Output, EventEmitter, inject, signal, computed, Writa
 import { CommonModule } from '@angular/common';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
+import { formatFeedName } from '../../services/pvp-generator/pvp-exporter.service';
+import { NivelMode } from './options-form.component';
 
 type GroupCriterion = 'liga' | 'pkmn';
 
@@ -30,8 +32,9 @@ export class ResultsTableComponent {
 
   @Input() set rankings(data: PvpRanking[] | null) {
     if (data) {
-      this.mockData.set(data.map(p => ({ ...p, ivsLoading: true })));
-      setTimeout(() => this.calculateIVsForAll(data), 0);
+      const alreadyEnriched = data.some(p => p.atkIV !== undefined);
+      this.mockData.set(data.map(p => ({ ...p, ivsLoading: alreadyEnriched ? false : !!(p.baseAtk && p.baseDef && p.baseHp) })));
+      if (!alreadyEnriched) setTimeout(() => this.calculateIVsForAll(data), 0);
     }
   }
 
@@ -66,9 +69,27 @@ export class ResultsTableComponent {
     this.rankingsEnriched.emit(enriched);
   }
 
+  @Input() niveles: Set<NivelMode> = new Set(['base']);
+  @Input() distances: Set<number> = new Set([0]);
+
   currentLeague: string = 'great';
   selectedPokemon = new Set<string>();
   mockData = signal<PvpRanking[]>([]);
+
+  private readonly SUFFIX: Record<string, string> = { base: 'BAS', mid: 'MED', max: 'MAX' };
+  private readonly LEVEL_ORDER: NivelMode[] = ['base', 'mid', 'max'];
+
+  getFeedNames(pokemon: PvpRanking): string[] {
+    const league = this.currentLeague.substring(0, 2).toUpperCase();
+    const lvmax = Math.floor(pokemon.level ?? 0);
+    const names: string[] = [];
+    for (const dist of Array.from(this.distances)) {
+      for (const nivel of this.LEVEL_ORDER.filter(n => this.niveles.has(n))) {
+        names.push(formatFeedName(pokemon.pokemon, league, pokemon.rank, dist) + ` - ${this.SUFFIX[nivel]}`);
+      }
+    }
+    return names;
+  }
 
   leagues = [
     { id: 'great', label: 'Great League', icon: '🏆' },

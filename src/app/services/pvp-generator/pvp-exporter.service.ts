@@ -45,6 +45,9 @@ export class PvpExporterService {
         level: 1,
         lvmax: Math.floor(r.level),
         notif: true,
+        pokemonName: r.pokemon,
+        league: abbr,
+        rank: r.rank,
       }));
   }
 

@@ -79,4 +79,7 @@ export interface FeedData {
   level: number;
   lvmax: number;
   notif: boolean;
+  pokemonName?: string;
+  league?: string;
+  rank?: number;
 }

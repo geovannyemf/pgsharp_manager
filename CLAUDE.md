@@ -2,17 +2,13 @@
 
 **Completado:**
 - Sprint 3 cerrado ✅ — rama `feature/pvp-generator-sprint-1` completa
-- US-022 al US-028, US-030 ✅ — ver commits anteriores
-- US-029 ✅ — icono custom validado en dispositivo
-- ENH-003 ✅ — PVP Generator: multi-liga, select-all header, progress indicator rediseño, perf chips (a757765)
-- ENH-004 ✅ — PVP Generator: chips dist/nivel/IVs en Generador de ligas, homologado a diseno Busqueda Manual
-- ENH-005 ✅ — multi-select nivel/dist en Generador, expansion cartesiana, nombre feed con sufijo dist+nivel, columna Feeds en tabla, fix IVs en ResultsTable
+- US-022 al US-031 ✅ — sprint-4 completo
+- ENH-003/004/005 ✅ — PVP Generator: multi-liga, chips dist/nivel/IVs, multi-select cartesiano, columna Feeds
 
 **Siguiente:**
-- US-031 — fuentes locales sin Google Fonts; ver `docs/sprints/sprint-4/us/US-031.md`
+- Release APK — sprint-4 cerrado, todos los US completados
 
-**Backlog critico pendiente:**
-- US-026 — error handling NativeFileService; pendiente antes de release
+**Scripts build:** `npm run android` (APK debug) | `android:release` (APK firma) | `android:dev` (live reload WiFi)
 
 ---
 

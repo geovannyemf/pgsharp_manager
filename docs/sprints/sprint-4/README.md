@@ -24,12 +24,12 @@ El path `Directory.Documents` en Android 10+ apunta al storage privado de la app
 | [US-023](us/US-023.md) | requestPermissions() en runtime | Critica | Completado |
 | [US-024](us/US-024.md) | Layout responsive mobile | Alta | Completado |
 | [US-025](us/US-025.md) | Navegacion mobile (bottom tabs / hamburger) | Alta | Completado |
-| [US-026](us/US-026.md) | Error handling en NativeFileService | Alta | Pendiente |
+| [US-026](us/US-026.md) | Error handling en NativeFileService | Alta | Completado |
 | [US-027](us/US-027.md) | Firmar APK (keystore + signingConfig) | Media | Completado |
 | [US-028](us/US-028.md) | Script build one-command + live reload WiFi | Media | Completado |
 | [US-029](us/US-029.md) | Icono y splash screen custom | Baja | Completado |
 | [US-030](us/US-030.md) | Intent filter para abrir .dat desde file manager | Baja | Completado |
-| [US-031](us/US-031.md) | Fuentes locales (sin Google Fonts) | Baja | Pendiente |
+| [US-031](us/US-031.md) | Fuentes locales (sin Google Fonts) | Baja | Completado |
 
 ## Orden de ejecucion recomendado
 

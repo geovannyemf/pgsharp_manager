@@ -1,8 +1,9 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
 
-export type NivelMode = 'base' | 'mid' | 'max';
+export type { NivelMode };
 
 @Component({
   selector: 'app-options-form',
@@ -18,7 +19,7 @@ export class OptionsFormComponent {
   topN: number = 10;
   niveles = new Set<NivelMode>(['base']);
   distances = new Set<number>([0]);
-  groupByIvs: boolean = false;
+  groupByIvs: boolean = true;
   readonly distanceOptions = [0, 5, 10, 50, 100];
 
   toggleNivel(n: NivelMode) {

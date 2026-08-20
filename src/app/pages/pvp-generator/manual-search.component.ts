@@ -5,7 +5,7 @@ import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
 import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator/pvp-manual-search.service';
 import { StateService } from '../../services/state.service';
 import { NotifService } from '../../services/notif.service';
-import { formatFeedName, formatFeedNameGrouped } from '../../services/pvp-generator/pvp-exporter.service';
+import { buildFeedRows, NivelMode as NivelModeService, NIVEL_SUFFIX, formatFeedName, formatFeedNameGrouped } from '../../services/pvp-generator/pvp-exporter.service';
 
 interface ParsedItem {
   raw: string;
@@ -1457,14 +1457,13 @@ export class ManualSearchComponent implements AfterViewInit {
     const dir: 1 | -1 = this.sortDir() === 'asc' ? 1 : -1;
     const doIvGroup = this.groupByIvs();
     const modes = this.levelModes();
+    const levelList = (['base', 'mid', 'max'] as NivelModeService[]).filter(m => modes.has(m));
 
-    const SUFFIX: Record<string, string> = { base: 'BAS', mid: 'MED', max: 'MAX' };
-    const levelList = (['base', 'mid', 'max'] as const).filter(m => modes.has(m));
-    const getLevel = (opt: number, mode: 'base' | 'mid' | 'max', league: string) => {
+    const getLevel = (opt: number, mode: NivelModeService, league: string) => {
       const cap = league === 'ML' ? Math.min(opt, 35) : opt;
       if (mode === 'base') return { level: 1, lvmax: cap };
       if (mode === 'mid')  return { level: Math.min(Math.ceil(cap / 2), 35), lvmax: cap };
-      return { level: Math.min(cap, 35), lvmax: cap }; // max
+      return { level: Math.min(cap, 35), lvmax: cap };
     };
 
     let rows: FeedRow[] = [];
@@ -1474,7 +1473,7 @@ export class ManualSearchComponent implements AfterViewInit {
           const { level: lvMin, lvmax: lvMax } = getLevel(f.feedData.lvmax, mode, f.league);
           rows.push({
             feed: f, dist,
-            label: formatFeedName(f.pokemonName, f.league, f.rank, dist) + ` - ${SUFFIX[mode]}`,
+            label: formatFeedName(f.pokemonName, f.league, f.rank, dist) + ` - ${NIVEL_SUFFIX[mode]}`,
             levelMode: mode, lvmax: lvMax, levelMin: lvMin,
           });
         }
@@ -1500,8 +1499,8 @@ export class ManualSearchComponent implements AfterViewInit {
           lvmax: rep.lvmax,
           levelMin: rep.levelMin,
           label: isGroup
-            ? formatFeedNameGrouped(g.length, rep.feed.league, topRank, rep.dist) + ` - ${SUFFIX[rep.levelMode!]}`
-            : formatFeedName(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.dist) + ` - ${SUFFIX[rep.levelMode!]}`,
+            ? formatFeedNameGrouped(g.length, rep.feed.league, topRank, rep.dist) + ` - ${NIVEL_SUFFIX[rep.levelMode!]}`
+            : formatFeedName(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.dist) + ` - ${NIVEL_SUFFIX[rep.levelMode!]}`,
           groupCount: isGroup ? g.length : undefined,
           groupedFeeds: isGroup ? g.map(r => r.feed) : undefined,
         };
@@ -1518,7 +1517,7 @@ export class ManualSearchComponent implements AfterViewInit {
       if (criteria.has('liga')) parts.push(row.feed.league);
       if (criteria.has('dist')) parts.push(row.dist === 0 ? 'Unlimited' : `${row.dist}km`);
       if (criteria.has('pkmn')) parts.push(row.feed.pokemonName);
-      if (criteria.has('nivel')) parts.push(SUFFIX[row.levelMode!] ?? '');
+      if (criteria.has('nivel')) parts.push(NIVEL_SUFFIX[row.levelMode!] ?? '');
       const key = parts.join('|');
       const label = parts.join(' / ');
       const existing = map.get(key);
@@ -1690,31 +1689,37 @@ export class ManualSearchComponent implements AfterViewInit {
 
   addToFeeds() {
     if (this.pendingFeeds().length === 0) return;
-    let count = 0;
 
-    const allRows = this.groupedBlocks().flatMap(b => b.rows);
-    for (const row of allRows) {
-      const f = row.feed;
-      const lvmax = row.lvmax ?? f.feedData.lvmax;
-      const level = row.levelMin ?? 1;
-      const pokemons = row.groupedFeeds
-        ? [...new Set(row.groupedFeeds.flatMap(gf => gf.feedData.pokemons as number[]))]
-        : f.feedData.pokemons as number[];
+    const distances = this.selectedDistances().length ? this.selectedDistances() : [0];
+    const levelList = (['base', 'mid', 'max'] as NivelModeService[]).filter(m => this.levelModes().has(m));
+    const sources = this.pendingFeeds().map(f => ({
+      pokemonName: f.pokemonName,
+      league: f.league,
+      rank: f.rank,
+      pokemons: f.feedData.pokemons as number[],
+      minAtk: f.feedData.minAtk,
+      minDef: f.feedData.minDef,
+      minSta: f.feedData.minSta,
+      lvmax: f.feedData.lvmax,
+      notif: f.feedData.notif,
+    }));
+
+    const rows = buildFeedRows(sources, levelList, distances, this.groupByIvs());
+    for (const row of rows) {
       this.state.addFeed({
-        name: row.label, pokemons, checkAll: false,
-        level, lvmax,
+        name: row.label, pokemons: row.pokemons, checkAll: false,
+        level: row.level, lvmax: row.lvmax,
         minIV: 0, maxIV: 100, onlyShiny: false, attrMode: 1,
-        minatk: f.feedData.minAtk, maxatk: f.feedData.minAtk,
-        mindef: f.feedData.minDef, maxdef: f.feedData.minDef,
-        minsta: f.feedData.minSta, maxsta: f.feedData.minSta,
+        minatk: row.minatk, maxatk: row.maxatk,
+        mindef: row.mindef, maxdef: row.maxdef,
+        minsta: row.minsta, maxsta: row.maxsta,
         gender: 0, form: 0, size: 0,
-        notif: true, distance: row.dist,
+        notif: row.notif, distance: row.distance,
         priority: 0, shiny: false, sortValue: 0, sortDirection: 0,
       });
-      count++;
     }
 
-    this.notif.show(`${count} feeds agregados`);
+    this.notif.show(`${rows.length} feeds agregados`);
     this.pendingFeeds.set([]);
   }
 }

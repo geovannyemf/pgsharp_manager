@@ -1,11 +1,8 @@
-import { Component, Input, Output, EventEmitter, inject, signal, computed, WritableSignal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
-import { formatFeedName } from '../../services/pvp-generator/pvp-exporter.service';
-import { NivelMode } from './options-form.component';
-
-type GroupCriterion = 'liga' | 'pkmn';
+import { buildFeedRows, FeedSource, NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
 
 interface RankingBlock {
   key: string;
@@ -71,24 +68,34 @@ export class ResultsTableComponent {
 
   @Input() niveles: Set<NivelMode> = new Set(['base']);
   @Input() distances: Set<number> = new Set([0]);
+  @Input() groupByIvs: boolean = true;
 
   currentLeague: string = 'great';
   selectedPokemon = new Set<string>();
   mockData = signal<PvpRanking[]>([]);
 
-  private readonly SUFFIX: Record<string, string> = { base: 'BAS', mid: 'MED', max: 'MAX' };
   private readonly LEVEL_ORDER: NivelMode[] = ['base', 'mid', 'max'];
 
   getFeedNames(pokemon: PvpRanking): string[] {
     const league = this.currentLeague.substring(0, 2).toUpperCase();
-    const lvmax = Math.floor(pokemon.level ?? 0);
-    const names: string[] = [];
-    for (const dist of Array.from(this.distances)) {
-      for (const nivel of this.LEVEL_ORDER.filter(n => this.niveles.has(n))) {
-        names.push(formatFeedName(pokemon.pokemon, league, pokemon.rank, dist) + ` - ${this.SUFFIX[nivel]}`);
-      }
-    }
-    return names;
+    const allData = this.mockData();
+    const sources: FeedSource[] = allData.map(p => ({
+      pokemonName: p.pokemon,
+      league,
+      rank: p.rank,
+      pokemons: p.evolutionChainDexes?.length ? p.evolutionChainDexes : [p.dex ?? p.speciesId as number],
+      minAtk: p.atkIV ?? 0,
+      minDef: p.defIV ?? 0,
+      minSta: p.hpIV ?? 0,
+      lvmax: Math.floor(p.level),
+      notif: true,
+    }));
+    const niveles = this.LEVEL_ORDER.filter(n => this.niveles.has(n));
+    const rows = buildFeedRows(sources, niveles, Array.from(this.distances), true);
+    const pokemonKey = `${pokemon.atkIV ?? 0}|${pokemon.defIV ?? 0}|${pokemon.hpIV ?? 0}`;
+    return rows
+      .filter(r => r.isGroup ? r.ivKey === pokemonKey : r.pokemonName === pokemon.pokemon)
+      .map(r => r.label);
   }
 
   leagues = [
@@ -155,35 +162,47 @@ export class ResultsTableComponent {
     return this.selectedPokemon.size;
   }
 
-  groupBy = signal<Set<GroupCriterion>>(new Set());
   collapsedGroups = signal<Set<string>>(new Set());
 
   readonly groupedBlocks = computed((): RankingBlock[] => {
     const data = this.mockData();
-    const criteria = this.groupBy();
-    if (criteria.size === 0) {
-      return [{ key: '__all__', label: '', rows: data }];
+    if (data.length === 0) return [];
+    const league = this.currentLeague.substring(0, 2).toUpperCase();
+    const sources: FeedSource[] = data.map(p => ({
+      pokemonName: p.pokemon,
+      league,
+      rank: p.rank,
+      pokemons: p.evolutionChainDexes?.length ? p.evolutionChainDexes : [p.dex ?? p.speciesId as number],
+      minAtk: p.atkIV ?? 0,
+      minDef: p.defIV ?? 0,
+      minSta: p.hpIV ?? 0,
+      lvmax: Math.floor(p.level ?? 40),
+      notif: true,
+    }));
+    const nivelOrder: NivelMode[] = ['base', 'mid', 'max'];
+    const niveles = nivelOrder.filter(n => this.niveles.has(n));
+    const distances = Array.from(this.distances);
+    const feedRows = buildFeedRows(sources, niveles, distances, this.groupByIvs);
+    const ivKeyToRows = new Map<string, PvpRanking[]>();
+    for (const p of data) {
+      const k = `${p.atkIV ?? 0}|${p.defIV ?? 0}|${p.hpIV ?? 0}`;
+      const arr = ivKeyToRows.get(k) ?? [];
+      arr.push(p);
+      ivKeyToRows.set(k, arr);
     }
-    const map = new Map<string, { label: string; rows: PvpRanking[] }>();
-    for (const row of data) {
-      const parts: string[] = [];
-      if (criteria.has('liga')) parts.push(this.currentLeague.toUpperCase());
-      if (criteria.has('pkmn')) parts.push(row.pokemon);
-      const key = parts.join('|');
-      const label = parts.join(' / ');
-      const existing = map.get(key);
-      if (existing) existing.rows.push(row);
-      else map.set(key, { label, rows: [row] });
+    const seen = new Set<string>();
+    const blocks: RankingBlock[] = [];
+    for (const feed of feedRows) {
+      const blockKey = `${feed.label}|${feed.nivel}|${feed.distance}`;
+      if (seen.has(blockKey)) continue;
+      seen.add(blockKey);
+      const rows = feed.isGroup
+        ? (ivKeyToRows.get(feed.ivKey) ?? [])
+        : data.filter(p => p.pokemon === feed.pokemonName);
+      blocks.push({ key: blockKey, label: feed.label, rows });
     }
-    return Array.from(map.entries()).map(([key, v]) => ({ key, label: v.label, rows: v.rows }));
+    return blocks;
   });
-
-  toggleGroupBy(c: GroupCriterion) {
-    const s = new Set(this.groupBy());
-    s.has(c) ? s.delete(c) : s.add(c);
-    this.groupBy.set(s);
-    this.collapsedGroups.set(new Set());
-  }
 
   toggleCollapse(key: string) {
     const s = new Set(this.collapsedGroups());

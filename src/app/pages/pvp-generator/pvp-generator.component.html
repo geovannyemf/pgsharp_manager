@@ -42,6 +42,7 @@
         [league]="entry.key"
         [niveles]="nivelesModes()"
         [distances]="feedDistances()"
+        [groupByIvs]="groupByIvs()"
         (rankingsEnriched)="onRankingsEnriched(entry.key, $event)"
       ></app-results-table>
     }

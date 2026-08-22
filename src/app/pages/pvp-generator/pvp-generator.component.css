@@ -40,3 +40,21 @@
   font-weight: 600;
   color: var(--accent);
 }
+
+@media (max-width: 768px) {
+  .pvp-tabs {
+    padding: 0 4px;
+  }
+
+  .pvp-tab {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .league-section-title {
+    margin: 1rem 16px 0.3rem;
+    font-size: 0.9rem;
+  }
+}

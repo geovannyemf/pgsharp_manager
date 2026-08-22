@@ -1,5 +1,8 @@
 import { Component, Input, Output, EventEmitter, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
 import { buildFeedRows, FeedSource, NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
@@ -19,6 +22,23 @@ interface RankingBlock {
 })
 export class ResultsTableComponent {
   private pvpIv = inject(PvpIvService);
+  private bp = inject(BreakpointObserver);
+  readonly isMobile = toSignal(
+    this.bp.observe('(max-width: 768px)').pipe(map(r => r.matches)),
+    { initialValue: false }
+  );
+  expandedCards = signal<Set<string>>(new Set());
+
+  toggleCard(id: string | undefined) {
+    if (!id) return;
+    const s = new Set(this.expandedCards());
+    s.has(id) ? s.delete(id) : s.add(id);
+    this.expandedCards.set(s);
+  }
+
+  isExpanded(id: string | undefined): boolean {
+    return id ? this.expandedCards().has(id) : false;
+  }
 
   @Input() set league(value: string) {
     this.currentLeague = value;

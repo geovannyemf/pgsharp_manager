@@ -43,8 +43,8 @@ import { Feed } from '../models/state.model';
               <th style="width:36px">
                 <span class="sel-icon" [class.sel-active]="allSelected()" (click)="toggleAll()" title="Seleccionar todos">&#10006;</span>
               </th>
-              <th>Nombre</th><th>Nivel</th><th>IV%</th><th>ATK/DEF/STA</th>
-              <th>Pokemon</th><th>Distancia</th><th>Notif</th><th></th>
+              <th>Nombre</th><th class="feeds-col-hide">Nivel</th><th class="feeds-col-hide">IV%</th><th class="feeds-col-hide">ATK/DEF/STA</th>
+              <th class="feeds-col-hide">Pokemon</th><th>Distancia</th><th class="feeds-col-hide">Notif</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -54,10 +54,10 @@ import { Feed } from '../models/state.model';
                   <span class="sel-icon" [class.sel-active]="selected().has(f._i)" (click)="toggleSelect(f._i)" title="Seleccionar">&#10006;</span>
                 </td>
                 <td><strong>{{ f.name }}</strong></td>
-                <td><span class="tag tag-blue">{{ f.level }}&rarr;{{ f.lvmax >= 36 ? '35+' : f.lvmax }}</span></td>
-                <td><span class="tag" [class.tag-green]="f.minIV >= 100" [class.tag-gray]="f.minIV < 100">{{ f.minIV }}-{{ f.maxIV }}%</span></td>
-                <td style="font-family:var(--mono);font-size:11px;color:var(--muted)">{{ f.minatk }}-{{ f.maxatk }} / {{ f.mindef }}-{{ f.maxdef }} / {{ f.minsta }}-{{ f.maxsta }}</td>
-                <td>
+                <td class="feeds-col-hide"><span class="tag tag-blue">{{ f.level }}&rarr;{{ f.lvmax >= 36 ? '35+' : f.lvmax }}</span></td>
+                <td class="feeds-col-hide"><span class="tag" [class.tag-green]="f.minIV >= 100" [class.tag-gray]="f.minIV < 100">{{ f.minIV }}-{{ f.maxIV }}%</span></td>
+                <td class="feeds-col-hide" style="font-family:var(--mono);font-size:11px;color:var(--muted)">{{ f.minatk }}-{{ f.maxatk }} / {{ f.mindef }}-{{ f.maxdef }} / {{ f.minsta }}-{{ f.maxsta }}</td>
+                <td class="feeds-col-hide">
                   @if (f.pokemons?.length) {
                     <span class="tag tag-orange">{{ f.pokemons!.length }} pkm</span>
                   } @else {
@@ -65,7 +65,7 @@ import { Feed } from '../models/state.model';
                   }
                 </td>
                 <td>{{ f.distance ? f.distance + ' km' : '' }}@if (!f.distance) {<span class="tag tag-green">Libre</span>}</td>
-                <td>@if (f.notif) {<span class="tag tag-green">&#10003;</span>} @else {<span class="tag tag-gray">&#10007;</span>}</td>
+                <td class="feeds-col-hide">@if (f.notif) {<span class="tag tag-green">&#10003;</span>} @else {<span class="tag tag-gray">&#10007;</span>}</td>
                 <td>
                   <div style="display:flex;gap:6px">
                     <button class="btn btn-sm" (click)="openModal(f._i)">&#9998;</button>

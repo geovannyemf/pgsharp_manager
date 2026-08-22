@@ -212,6 +212,26 @@ interface GroupBlock {
       padding-top: 4px;
       border-top: 1px solid var(--border);
     }
+    @media (max-width: 768px) {
+      .manual-actions {
+        position: sticky;
+        bottom: var(--bottom-nav-h, 56px);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 10px 0 10px;
+        margin: 0 -16px;
+        padding-left: 16px;
+        padding-right: 16px;
+        z-index: 50;
+      }
+      .manual-actions .btn { min-height: 44px; flex: 1; justify-content: center; }
+      .manual-feeds-count { display: none; }
+      /* config-panel apilado vertical */
+      .config-panel { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .config-divider { width: 100%; height: 1px; }
+      .config-row { flex-wrap: wrap; gap: 6px; }
+      .pill { min-height: 36px; }
+    }
     .manual-feeds-count { margin-left: auto; font-size: 12px; color: var(--muted); }
     /* Config panel inline */
     .config-panel {

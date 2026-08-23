@@ -23,12 +23,12 @@ La tabla de resultados (`results-table`) tiene 7+ columnas (checkbox, rank, poke
 ## Acceptance Criteria
 
 - [x] En mobile la tabla desaparece; en su lugar aparece `.card-list-mobile` con una card por fila
-- [ ] Cada card muestra en la fila principal: rank badge + nombre + IVs coloreados (ATK/DEF/HP) + chevron
+- [x] Cada card muestra en la fila principal: rank badge + nombre + IVs coloreados (ATK/DEF/HP) + chevron
 - [ ] La subtitulo de la card muestra: `CP XXXX · LV XX`
-- [ ] Una franja lateral de 3px indica la liga via CSS custom property `--card-lc`
+- [x] Una franja lateral de 3px indica la liga via CSS custom property `--card-lc`
 - [ ] Rank badges: `rank-1` (dorado), `rank-2` (plata), `rank-3` (bronce), `rank-other` (gris) -- clases existentes
-- [ ] Al tocar la card se expande y muestra: grid 3 celdas (CP / Nivel / Rank) + feeds como tags + botones "Detalle" y "Agregar a Feeds"
-- [ ] Al tocar de nuevo la card se colapsa
+- [x] Al tocar la card se expande y muestra: grid 3 celdas (CP / Nivel / Rank) + feeds como tags + botones "Detalle" y "Agregar a Feeds"
+- [x] Al tocar de nuevo la card se colapsa
 - [x] Los group block headers (agrupados por liga/cup) se conservan identicos al desktop
 - [ ] La selection toolbar (checkbox "Feeds a agregar") aparece encima de la lista
 - [ ] `.card-list-mobile` tiene `padding-bottom: 60px` para no quedar tapado por bottom-nav

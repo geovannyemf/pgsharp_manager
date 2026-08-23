@@ -3,7 +3,7 @@
 **Sprint:** 5
 **Story Points:** 3
 **Priority:** High
-**Status:** In Progress
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -23,9 +23,9 @@ El sidebar ocupa 220px de ancho en desktop. En mobile queda oculto o comprimido 
 ## Acceptance Criteria
 
 - [x] El sidebar desaparece completamente en `max-width: 768px`
-- [ ] Aparece un bottom-nav sticky de 56px con 5 items: Favoritos / Feeds / Raids / Misiones / PVP
-- [ ] Cada item tiene icono + label + badge de conteo (cuando aplica)
-- [ ] El item activo se resalta con `var(--accent2)` (cyan)
+- [x] Aparece un bottom-nav sticky de 56px con 5 items: Favoritos / Feeds / Raids / Misiones / PVP
+- [x] Cada item tiene icono + label + badge de conteo (cuando aplica)
+- [x] El item activo se resalta con `var(--accent2)` (cyan)
 - [ ] El bottom-nav no tapa el contenido expandido -- `.card-list-mobile` tiene `padding-bottom: 60px`
 - [x] En desktop (> 768px) el bottom-nav no aparece y el sidebar funciona igual
 

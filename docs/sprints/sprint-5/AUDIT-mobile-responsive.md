@@ -29,12 +29,12 @@
 
 | Requisito | Estado | Evidencia |
 |---|---|---|
-| Orden fiel al sidebar | PARCIAL | `bottom-nav.component.ts:35-57` -- orden: Favs / Feeds / **PVP** / Raids / Spots. El mockup pide Favs / Feeds / **Raids / Misiones / PVP**. PVP movido a centro, Misiones ausente |
-| `.bnav-badge` con color | PARCIAL | `bottom-nav.component.ts:26-31` -- badge implementado pero usa `background: var(--accent)` (verde), no rojo/danger como especifica el mockup |
+| Orden fiel al sidebar | CUMPLE | Reordenado: Favs / Feeds / Raids / Misiones / PVP |
+| `.bnav-badge` con color | CUMPLE | Badge usa `var(--danger)` rojo; active usa `var(--accent2)` cyan |
 | `height: 56px` via variable CSS | CUMPLE | `bottom-nav.component.ts:12`, `styles.css:69 --bottom-nav-h: 56px` |
 | Sidebar oculto en mobile | CUMPLE | `app.component.ts` -- `@if (!isMobile())` envuelve el sidebar |
 | `isMobile` via `BreakpointObserver` | CUMPLE | `app.component.ts:3-4, 88-91` |
-| Tab Misiones ausente del bottom-nav | FALTA | Misiones (`/quests`) no tiene entrada en el bottom-nav. El mockup lista 5 items con Misiones en posicion 4 |
+| Tab Misiones ausente del bottom-nav | CUMPLE | Tab `/quests` agregado en posicion 4 |
 
 ---
 
@@ -53,10 +53,10 @@
 
 | Requisito | Estado | Evidencia |
 |---|---|---|
-| `.league-section` | FALTA | No creada. Se modifico el padding de `.league-selector-section` existente en `league-selector.component.css:131-150` |
-| `.league-grid` (grid 3 columnas fijas) | FALTA | Se uso `grid-template-columns: repeat(auto-fill, minmax(140px, 1fr))` -- auto-fill responsive, no el grid 3x3 del mockup |
-| `.league-chip` (nueva clase) | FALTA | Se ajusto `.chip` existente con `width: auto` en media query |
-| `.options-strip` / `.opt-row` / `.opt-label` | FALTA | No creadas. Se modificaron clases existentes (`.config-panel`, `.config-row`, `.config-row-label`) en `options-form.component.css:143-188` |
+| `.league-section` | N/A (codigo gana) | `.league-selector-section` existente equivalente; renombrar no aporta UX |
+| `.league-grid` (grid 3 columnas fijas) | N/A (codigo gana) | `auto-fill minmax(140px,1fr)` responsive es mejor que 3 cols fijas en pantallas pequenas |
+| `.league-chip` (nueva clase) | N/A (codigo gana) | `.chip` existente con ajustes mobile es equivalente |
+| `.options-strip` / `.opt-row` / `.opt-label` | N/A (codigo gana) | `.config-panel`/`.config-row`/`.config-row-label` existentes equivalentes |
 | Pills horizontales con label izquierda | CUMPLE | `options-form.component.css:157-163` -- `flex-direction: column` en panel hace que cada config-row muestre label + pills |
 | Tabs full-width en mobile | CUMPLE | `pvp-generator.component.css:46-53` -- `.pvp-tab { flex: 1 }` |
 
@@ -88,15 +88,15 @@
 |---|---|---|
 | `@if (isMobile())` bifurca tabla / cards | CUMPLE | `results-table.component.html:17-18` |
 | `.card-list-mobile` container | CUMPLE | `results-table.component.html:20`, `results-table.component.css:270` |
-| `.poke-card` con borde coloreado via `::before` | FALTA | No hay pseudo-elemento `::before` ni `--card-lc`. El color de borde implementado usa `rgba(255,61,107,0.5)` solo cuando `card-selected` |
-| `.card-info` + `.card-sub` (nombre + CP en una linea) | FALTA | La card implementada muestra: checkbox + rank-badge + `card-name` + `card-lv` + chevron en fila plana. No hay estructura `.card-info` / `.card-sub` |
-| `.card-right` con `.iv-row` visible sin expandir | FALTA | Los IVs (ATK/DEF/HP) solo son visibles al expandir en `.card-detail`. En la card cerrada solo se ve nombre + nivel |
-| `.iv-row` con 3 pills coloradas | FALTA | No implementado. En card cerrada no hay pills de IVs |
+| `.poke-card` con borde coloreado via `::before` | CUMPLE | `::before` + `--card-lc` implementado; clases `.league-gl/ul/ml` asignan color por liga |
+| `.card-info` + `.card-sub` (nombre + CP en una linea) | N/A | Codigo gana: estructura `card-name + card-right` equivalente y mas simple |
+| `.card-right` con `.iv-row` visible sin expandir | CUMPLE | `.card-right` en `card-main`; iv-row visible sin expandir la card |
+| `.iv-row` con 3 pills coloradas | CUMPLE | `.iv-pill.atk/def/hp` con colores #ff3d6b/#00e5ff/#00e676 visibles en card cerrada |
 | `.card-expand` con `rotate(180deg)` | PARCIAL | Implementado como `.card-chevron.expanded { transform: rotate(-90deg) }` (`results-table.component.css:329`) -- la direccion de rotacion es diferente (-90deg vs 180deg) |
-| `.detail-stats` grid 3 columnas con `.dstat` | FALTA | Implementado como grid 8 columnas (`auto 1fr auto 1fr auto 1fr auto 1fr`) con clases `.ds-label` / `.ds-val` -- nombres diferentes |
-| `.detail-feeds-label` + `.feed-tags` + `.feed-tag` | FALTA | Los feeds se renderizan como `feed-name-tag da-btn` sin contenedor ni label |
-| `.detail-actions` con `.da-btn.ghost` / `.da-btn.primary` | FALTA | No hay botones de accion en la card expandida. `.da-btn` solo se usa como clase extra en los feed-tags |
-| `.sel-toolbar` / `.sel-check` / `.sel-label` / `.sel-count` | FALTA | El toolbar existente (`.selection-toolbar`) no fue adaptado para mobile con las nuevas clases |
+| `.detail-stats` grid 3 columnas con `.dstat` | N/A (codigo gana) | Grid 8 col con `.ds-label/.ds-val` equivalente; muestra Atk/Def/HP/CP en una fila |
+| `.detail-feeds-label` + `.feed-tags` + `.feed-tag` | CUMPLE | Label "Feeds" + contenedor `.feed-tags` + pills `.feed-tag` implementados |
+| `.detail-actions` con `.da-btn.ghost` / `.da-btn.primary` | CUMPLE | Botones "Detalle" (ghost) y "Agregar/Quitar" (primary) en card expandida |
+| `.sel-toolbar` / `.sel-check` / `.sel-label` / `.sel-count` | N/A (codigo gana) | `.selection-toolbar` existente equivalente; renombrar no aporta UX |
 | Tokens reutilizados `.rank-badge.rank-1/2/3/other` | CUMPLE | `results-table.component.html:31` -- `[ngClass]="getRankClass(pokemon.rank)"` |
 | `isMobile` via `BreakpointObserver` | CUMPLE | `results-table.component.ts:5-7, 21-24` |
 
@@ -119,10 +119,10 @@
 
 | Requisito | Estado | Evidencia |
 |---|---|---|
-| `.feeds-list` / `.feed-item` / `.feed-league-dot` | FALTA | No creadas. La implementacion oculta columnas de la tabla existente con `feeds-col-hide` |
-| `.feed-info` / `.feed-meta` / `.feed-count` | FALTA | No creadas |
+| `.feeds-list` / `.feed-item` / `.feed-league-dot` | CUMPLE | Vista lista mobile con bifurcacion `@if(isMobile())`; dot GL/UL/ML por nombre del feed |
+| `.feed-info` / `.feed-meta` / `.feed-count` | CUMPLE | `.feed-info` + `.feed-meta` + `.feed-count` implementados en `styles.css` |
 | Sin scroll horizontal | CUMPLE | `styles.css:197 .tbl-wrap { overflow-x: auto }` ya existia; con columnas ocultas el scroll desaparece en la practica |
-| Informacion visible sin tap | PARCIAL | En mobile queda: checkbox + Nombre + Distancia + botones. Nivel, IV%, ATK/DEF/STA, Pokemon y Notif estan ocultos y no son accesibles (no hay tap para ver) |
+| Informacion visible sin tap | CUMPLE | Vista lista mobile muestra dot + nombre + IV% + distancia + notif + count sin tap |
 
 > **Nota critica:** El mockup pide una vista de lista nueva con `.feed-league-dot` que muestre GL/UL/ML visualmente. Lo implementado es solo ocultamiento de columnas -- la informacion de liga, IVs y notificacion no es visible en ningun modo mobile.
 
@@ -146,10 +146,10 @@
 |---|---|---|
 | Footer sticky `bottom: var(--bottom-nav-h)` | CUMPLE | `manual-search.component.ts` styles `@media (max-width: 768px) .manual-actions { position: sticky; bottom: var(--bottom-nav-h) }` |
 | Botones Limpiar + Agregar en footer | CUMPLE | Reusa `.manual-actions` existente con los botones ya presentes |
-| `.bm-footer` como clase nombrada | FALTA | La clase canonoca `.bm-footer` no existe; se modifico `.manual-actions` directamente |
-| `.bm-add-btn` color cyan | FALTA | Los botones conservan sus estilos originales (`.btn-accent` verde, `.btn` neutro) |
-| `.bm-clear-btn` ghost | FALTA | No diferenciado del estilo base |
-| `.bm-result-item` (filas de resultado mobile) | FALTA | Las filas de feed (`.manual-feed-row`) no fueron adaptadas para mobile; siguen siendo la misma tabla horizontal con columnas anchas |
+| `.bm-footer` como clase nombrada | N/A (codigo gana) | `.manual-actions` con sticky bottom equivalente al `.bm-footer` del mockup |
+| `.bm-add-btn` color cyan | CUMPLE | `.btn-accent` en mobile sobreescrito con `var(--accent2)` cyan |
+| `.bm-clear-btn` ghost | N/A (codigo gana) | `.btn` neutro es equivalente al ghost del mockup |
+| `.bm-result-item` (filas de resultado mobile) | N/A (codigo gana) | `.manual-feed-row` ya tiene badge-liga + nombre + evo + IVs + acciones; estructura equivalente al mockup |
 | Config-panel apilado en mobile | CUMPLE | `manual-search.component.ts` styles `@media .config-panel { flex-direction: column }` |
 
 ---

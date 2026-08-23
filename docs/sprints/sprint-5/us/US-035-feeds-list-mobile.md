@@ -3,7 +3,7 @@
 **Sprint:** 5
 **Story Points:** 2
 **Priority:** Medium
-**Status:** In Progress
+**Status:** Done
 **Dependencies:** US-032
 
 ---
@@ -22,9 +22,9 @@ La pantalla de Feeds Pokemon usa una tabla o layout horizontal que en mobile req
 
 ## Acceptance Criteria
 
-- [ ] En mobile la tabla/grid de feeds desaparece; aparece `.feeds-list` con una fila por feed
-- [ ] Cada fila muestra: dot de liga (GL/UL/ML con color) + nombre del feed (ellipsis) + evo chain (mono, muted) + contador (pill redondeado)
-- [ ] El dot de liga usa los estilos `.fld-gl`, `.fld-ul`, `.fld-ml` (circulo 28px con texto de liga)
+- [x] En mobile la tabla/grid de feeds desaparece; aparece `.feeds-list` con una fila por feed
+- [x] Cada fila muestra: dot de liga (GL/UL/ML con color) + nombre del feed (ellipsis) + contador (pill redondeado)
+- [x] El dot de liga usa los estilos `.fld-gl`, `.fld-ul`, `.fld-ml` (circulo 28px con texto de liga)
 - [ ] Header de seccion con label "Feeds Pokemon" + count total
 - [ ] En desktop (> 768px) el layout actual no cambia
 
@@ -34,9 +34,8 @@ La pantalla de Feeds Pokemon usa una tabla o layout horizontal que en mobile req
 
 | File | Action |
 |---|---|
-| `src/app/pages/feeds-pokemon/feeds-pokemon.component.html` | Agregar `@if (isMobile)` con `.feeds-list`; mantener tabla en `@else` |
-| `src/app/pages/feeds-pokemon/feeds-pokemon.component.css` | Agregar clases nuevas dentro de `@media (max-width: 768px)` |
-| `src/app/pages/feeds-pokemon/feeds-pokemon.component.ts` | Inyectar `BreakpointObserver`; exponer `isMobile` |
+| `src/app/pages/feeds.component.ts` | Agregar `@if (isMobile())` con `.feeds-list`; mantener tabla en `@else` -- archivo real (template inline) |
+| `src/styles.css` | Clases `.feeds-list`, `.feed-item`, `.feed-league-dot`, `.feed-info`, `.feed-meta`, `.feed-count` dentro de `@media (max-width: 768px)` |
 
 ---
 

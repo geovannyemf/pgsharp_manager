@@ -284,7 +284,42 @@
   border-radius: 10px;
   overflow: hidden;
   transition: border-color .15s;
+  position: relative;
 }
+
+.poke-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--card-lc, var(--muted));
+  border-radius: 10px 0 0 10px;
+}
+
+.poke-card.league-gl { --card-lc: #4caf50; }
+.poke-card.league-ul { --card-lc: #9c27b0; }
+.poke-card.league-ml { --card-lc: #f44336; }
+
+.iv-row {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.iv-pill {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  line-height: 1.4;
+}
+
+.iv-pill.atk { background: rgba(255,61,107,0.15); color: #ff3d6b; }
+.iv-pill.def { background: rgba(0,229,255,0.15); color: #00e5ff; }
+.iv-pill.hp  { background: rgba(0,230,118,0.15); color: #00e676; }
 
 .poke-card.card-selected {
   border-color: rgba(255, 61, 107, 0.5);
@@ -309,6 +344,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .card-lv {
@@ -365,8 +408,54 @@
 .iv-def { color: #00e5ff; }
 .iv-hp  { color: #00e676; }
 
+.detail-feeds-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.feed-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.feed-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface2, var(--border));
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 .da-btn {
-  display: inline-block;
-  margin-right: 4px;
-  margin-bottom: 2px;
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-align: center;
+}
+
+.da-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.da-btn.primary {
+  background: var(--accent);
+  color: #000;
 }

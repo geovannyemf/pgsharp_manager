@@ -19,7 +19,11 @@
         <!-- MOBILE: cards expandibles -->
         <div class="card-list-mobile">
           @for (pokemon of block.rows; track pokemon.id) {
-            <div class="poke-card" [class.card-selected]="isPokemonSelected(pokemon.id)">
+            <div class="poke-card"
+              [class.card-selected]="isPokemonSelected(pokemon.id)"
+              [class.league-gl]="currentLeague === 'great'"
+              [class.league-ul]="currentLeague === 'ultra'"
+              [class.league-ml]="currentLeague === 'master'">
               <div class="card-main" (click)="toggleCard(pokemon.id)">
                 <input
                   type="checkbox"
@@ -30,8 +34,17 @@
                 />
                 <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
                 <span class="card-name">{{ pokemon.pokemon }}</span>
-                <span class="card-lv">LV {{ pokemon.level }}</span>
-                <span class="card-chevron" [class.expanded]="isExpanded(pokemon.id)">&#9660;</span>
+                <div class="card-right">
+                  <div class="iv-row">
+                    <span class="iv-pill atk">{{ pokemon.atkIV ?? '?' }}</span>
+                    <span class="iv-pill def">{{ pokemon.defIV ?? '?' }}</span>
+                    <span class="iv-pill hp">{{ pokemon.hpIV ?? '?' }}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span class="card-lv">LV {{ pokemon.level }}</span>
+                    <span class="card-chevron" [class.expanded]="isExpanded(pokemon.id)">&#9660;</span>
+                  </div>
+                </div>
               </div>
               @if (isExpanded(pokemon.id)) {
                 <div class="card-detail">
@@ -53,9 +66,20 @@
                       @if (pokemon.ivsLoading) { ... } @else { {{ pokemon.cp }} }
                     </span>
                   </div>
-                  @for (name of getFeedNames(pokemon); track name) {
-                    <span class="feed-name-tag da-btn">{{ name }}</span>
+                  @if (getFeedNames(pokemon).length > 0) {
+                    <span class="detail-feeds-label">Feeds</span>
+                    <div class="feed-tags">
+                      @for (name of getFeedNames(pokemon); track name) {
+                        <span class="feed-tag">{{ name }}</span>
+                      }
+                    </div>
                   }
+                  <div class="detail-actions">
+                    <button class="da-btn ghost" (click)="$event.stopPropagation()">Detalle</button>
+                    <button class="da-btn primary" (click)="$event.stopPropagation(); togglePokemon(pokemon.id)">
+                      {{ isPokemonSelected(pokemon.id) ? 'Quitar' : 'Agregar' }}
+                    </button>
+                  </div>
                 </div>
               }
             </div>

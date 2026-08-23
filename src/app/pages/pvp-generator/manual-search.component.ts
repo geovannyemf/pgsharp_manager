@@ -225,6 +225,7 @@ interface GroupBlock {
         z-index: 50;
       }
       .manual-actions .btn { min-height: 44px; flex: 1; justify-content: center; }
+      .manual-actions .btn-accent { background: var(--accent2); border-color: var(--accent2); color: #000; }
       .manual-feeds-count { display: none; }
       /* config-panel apilado vertical */
       .config-panel { flex-direction: column; align-items: flex-start; gap: 10px; }

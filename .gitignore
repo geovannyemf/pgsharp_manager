@@ -50,9 +50,8 @@ keystore.properties
 hs_err_pid*.log
 replay_pid*.log
 
-# Codebase memory index (binario generado localmente)
-.codebase-memory/graph.db.zst
-.codebase-memory/artifact.json
+# Codebase memory index (generado localmente)
+.codebase-memory/
 
 # Claude voices config (privado por usuario)
 .claude/.advisor

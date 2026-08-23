@@ -199,6 +199,73 @@ select option { background: var(--surface); }
   /* US-035: feeds tabla -- ocultar columnas no esenciales en mobile */
   .feeds-col-hide { display: none; }
 
+  /* US-035: feeds lista mobile */
+  .feeds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .feed-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+  }
+  .feed-item.row-selected { background: rgba(var(--accent-rgb, 0,230,118), 0.06); }
+  .feed-league-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: #fff;
+  }
+  .feed-league-dot.fld-gl { background: #4caf50; }
+  .feed-league-dot.fld-gl::after { content: 'GL'; }
+  .feed-league-dot.fld-ul { background: #9c27b0; }
+  .feed-league-dot.fld-ul::after { content: 'UL'; }
+  .feed-league-dot.fld-ml { background: #f44336; }
+  .feed-league-dot.fld-ml::after { content: 'ML'; }
+  .feed-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .feed-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .feed-meta {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .feed-count {
+    background: var(--surface2, var(--border));
+    color: var(--text);
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
   /* US-036: busqueda manual -- actions footer sticky */
   .bm-footer {
     position: sticky;

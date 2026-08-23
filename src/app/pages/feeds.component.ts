@@ -1,5 +1,9 @@
 import { Component, inject, signal, computed, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgClass } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 import { StateService } from '../services/state.service';
 import { NotifService } from '../services/notif.service';
 import { ModalComponent } from '../shared/modal.component';
@@ -8,7 +12,7 @@ import { Feed } from '../models/state.model';
 
 @Component({
   selector: 'app-feeds',
-  imports: [FormsModule, ModalComponent, PokemonPickerComponent],
+  imports: [FormsModule, NgClass, ModalComponent, PokemonPickerComponent],
   template: `
     <div class="page-header">
       <div class="page-title">Feeds de Pokemon</div>
@@ -36,6 +40,29 @@ import { Feed } from '../models/state.model';
 
       @if (filtered().length === 0) {
         <div class="empty"><div class="empty-icon">&#128064;</div><div>Sin filtros configurados</div></div>
+      } @else if (isMobile()) {
+        <div class="feeds-list">
+          @for (f of filtered(); track f._i) {
+            <div class="feed-item" [class.row-selected]="selected().has(f._i)">
+              <div class="feed-league-dot" [ngClass]="leagueDotClass(f.name)"></div>
+              <div class="feed-info">
+                <span class="feed-name">{{ f.name }}</span>
+                <span class="feed-meta">
+                  IV {{ f.minIV }}-{{ f.maxIV }}% &middot;
+                  {{ f.distance ? f.distance + ' km' : 'Libre' }}
+                  @if (f.notif) { &middot; &#128276; }
+                </span>
+              </div>
+              @if (f.pokemons?.length) {
+                <span class="feed-count">{{ f.pokemons!.length }}</span>
+              }
+              <div style="display:flex;gap:4px;flex-shrink:0">
+                <button class="btn btn-sm" (click)="openModal(f._i)">&#9998;</button>
+                <button class="btn btn-sm btn-danger" (click)="deleteFeed(f._i)">&#128465;</button>
+              </div>
+            </div>
+          }
+        </div>
       } @else {
         <div class="tbl-wrap"><table class="tbl">
           <thead>
@@ -205,6 +232,18 @@ import { Feed } from '../models/state.model';
 export class FeedsComponent {
   readonly state = inject(StateService);
   private readonly notif = inject(NotifService);
+  private readonly bp = inject(BreakpointObserver);
+  readonly isMobile = toSignal(
+    this.bp.observe('(max-width: 768px)').pipe(map(r => r.matches)),
+    { initialValue: false }
+  );
+
+  leagueDotClass(name: string): string {
+    const u = name.toUpperCase();
+    if (u.includes('UL') || u.includes('ULTRA')) return 'fld-ul';
+    if (u.includes('ML') || u.includes('MASTER')) return 'fld-ml';
+    return 'fld-gl';
+  }
 
   @ViewChild('pokemonPicker') pokemonPicker!: PokemonPickerComponent;
 

@@ -45,3 +45,16 @@ Thumbs.db
 *.jks
 *.keystore
 keystore.properties
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
+
+# Codebase memory index (binario generado localmente)
+.codebase-memory/graph.db.zst
+.codebase-memory/artifact.json
+
+# Claude voices config (privado por usuario)
+.claude/.advisor
+.claude/.eli5-kid
+.claude/.terse

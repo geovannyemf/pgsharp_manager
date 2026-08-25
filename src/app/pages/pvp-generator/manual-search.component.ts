@@ -1711,36 +1711,32 @@ export class ManualSearchComponent implements AfterViewInit {
   addToFeeds() {
     if (this.pendingFeeds().length === 0) return;
 
-    const distances = this.selectedDistances().length ? this.selectedDistances() : [0];
-    const levelList = (['base', 'mid', 'max'] as NivelModeService[]).filter(m => this.levelModes().has(m));
-    const sources = this.pendingFeeds().map(f => ({
-      pokemonName: f.pokemonName,
-      league: f.league,
-      rank: f.rank,
-      pokemons: f.feedData.pokemons as number[],
-      minAtk: f.feedData.minAtk,
-      minDef: f.feedData.minDef,
-      minSta: f.feedData.minSta,
-      lvmax: f.feedData.lvmax,
-      notif: f.feedData.notif,
-    }));
-
-    const rows = buildFeedRows(sources, levelList, distances, this.groupByIvs());
-    for (const row of rows) {
-      this.state.addFeed({
-        name: row.label, pokemons: row.pokemons, checkAll: false,
-        level: row.level, lvmax: row.lvmax,
-        minIV: 0, maxIV: 100, onlyShiny: false, attrMode: 1,
-        minatk: row.minatk, maxatk: row.maxatk,
-        mindef: row.mindef, maxdef: row.maxdef,
-        minsta: row.minsta, maxsta: row.maxsta,
-        gender: 0, form: 0, size: 0,
-        notif: row.notif, distance: row.distance,
-        priority: 0, shiny: false, sortValue: 0, sortDirection: 0,
-      });
+    const doIvGroup = this.groupByIvs();
+    let count = 0;
+    for (const block of this.groupedBlocks()) {
+      for (const row of block.rows) {
+        const feeds = row.groupedFeeds ?? [row.feed];
+        const pokemons = [...new Set(feeds.flatMap(f => f.feedData.pokemons as number[]))];
+        this.state.addFeed({
+          name: row.label, pokemons, checkAll: false,
+          level: row.levelMin ?? 1, lvmax: row.lvmax ?? row.feed.feedData.lvmax,
+          minIV: 0, maxIV: 100, onlyShiny: false, attrMode: 1,
+          minatk: doIvGroup ? 0 : row.feed.feedData.minAtk,
+          maxatk: doIvGroup ? 15 : row.feed.feedData.minAtk,
+          mindef: doIvGroup ? 0 : row.feed.feedData.minDef,
+          maxdef: doIvGroup ? 15 : row.feed.feedData.minDef,
+          minsta: doIvGroup ? 0 : row.feed.feedData.minSta,
+          maxsta: doIvGroup ? 15 : row.feed.feedData.minSta,
+          gender: 0, form: 0, size: 0,
+          notif: row.feed.feedData.notif ?? true,
+          distance: row.dist,
+          priority: 0, shiny: false, sortValue: 0, sortDirection: 0,
+        });
+        count++;
+      }
     }
 
-    this.notif.show(`${rows.length} feeds agregados`);
+    this.notif.show(`${count} feeds agregados`);
     this.pendingFeeds.set([]);
   }
 }

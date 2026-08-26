@@ -1,6 +1,9 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
 
 export type { NivelMode };
@@ -13,6 +16,12 @@ export type { NivelMode };
   imports: [FormsModule, CommonModule],
 })
 export class OptionsFormComponent {
+  private bp = inject(BreakpointObserver);
+  readonly isMobile = toSignal(
+    this.bp.observe('(max-width: 768px)').pipe(map(s => s.matches)),
+    { initialValue: false }
+  );
+
   @Input() isLoading = false;
   @Output() fetch = new EventEmitter<{ topN: number; niveles: Set<NivelMode>; distances: Set<number>; groupByIvs: boolean }>();
 

@@ -212,6 +212,7 @@ interface GroupBlock {
       padding-top: 4px;
       border-top: 1px solid var(--border);
     }
+    .bm-add-btn { background: var(--accent2); border-color: var(--accent2); color: #000; }
     @media (max-width: 768px) {
       .manual-actions {
         position: sticky;
@@ -1138,7 +1139,7 @@ interface GroupBlock {
       <!-- Actions -->
       @if (pendingFeeds().length > 0) {
         <div class="manual-actions">
-          <button class="btn btn-accent" (click)="addToFeeds()">Agregar a Feeds</button>
+          <button class="btn btn-accent bm-add-btn" (click)="addToFeeds()">Agregar a Feeds</button>
           <button class="btn" (click)="clearList()">Limpiar lista</button>
           <span class="manual-feeds-count">{{ totalExpanded }} feeds listos</span>
         </div>

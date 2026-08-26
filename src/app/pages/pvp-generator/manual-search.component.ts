@@ -995,11 +995,11 @@ interface GroupBlock {
           @if (groupBy().size === 0) {
             <div
               cdkDropList
-              [cdkDropListData]="groupedBlocks()[0]?.rows ?? []"
+              [cdkDropListData]="groupedBlocks()[0].rows"
               (cdkDropListDropped)="onDropItem($event, '__all__')"
               class="feed-list-flat"
             >
-              @for (row of groupedBlocks()[0]?.rows ?? []; track row.label) {
+              @for (row of groupedBlocks()[0].rows; track row.label) {
                 <div
                   class="manual-feed-row"
                   cdkDrag
@@ -1711,7 +1711,6 @@ export class ManualSearchComponent implements AfterViewInit {
   addToFeeds() {
     if (this.pendingFeeds().length === 0) return;
 
-    const doIvGroup = this.groupByIvs();
     let count = 0;
     for (const block of this.groupedBlocks()) {
       for (const row of block.rows) {
@@ -1721,12 +1720,12 @@ export class ManualSearchComponent implements AfterViewInit {
           name: row.label, pokemons, checkAll: false,
           level: row.levelMin ?? 1, lvmax: row.lvmax ?? row.feed.feedData.lvmax,
           minIV: 0, maxIV: 100, onlyShiny: false, attrMode: 1,
-          minatk: doIvGroup ? 0 : row.feed.feedData.minAtk,
-          maxatk: doIvGroup ? 15 : row.feed.feedData.minAtk,
-          mindef: doIvGroup ? 0 : row.feed.feedData.minDef,
-          maxdef: doIvGroup ? 15 : row.feed.feedData.minDef,
-          minsta: doIvGroup ? 0 : row.feed.feedData.minSta,
-          maxsta: doIvGroup ? 15 : row.feed.feedData.minSta,
+          minatk: row.feed.feedData.minAtk,
+          maxatk: row.feed.feedData.maxAtk,
+          mindef: row.feed.feedData.minDef,
+          maxdef: row.feed.feedData.maxDef,
+          minsta: row.feed.feedData.minSta,
+          maxsta: row.feed.feedData.maxSta,
           gender: 0, form: 0, size: 0,
           notif: row.feed.feedData.notif ?? true,
           distance: row.dist,

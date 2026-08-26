@@ -1,5 +1,5 @@
 # AUDIT -- Sprint 5 Mobile Responsive
-**Fecha:** 2026-08-22
+**Fecha:** 2026-08-24 (actualizado)
 **Fuentes:** PLAN-2026-08-20-mobile-responsive.md + mockup 01-mobile-ui.md + codigo implementado
 
 ---
@@ -87,7 +87,7 @@
 | Requisito | Estado | Evidencia |
 |---|---|---|
 | `@if (isMobile())` bifurca tabla / cards | CUMPLE | `results-table.component.html:17-18` |
-| `.card-list-mobile` container | CUMPLE | `results-table.component.html:20`, `results-table.component.css:270` |
+| `.card-list-mobile` container | CUMPLE | `results-table.component.html:20`, `results-table.component.css:274` -- `padding-bottom: 60px` |
 | `.poke-card` con borde coloreado via `::before` | CUMPLE | `::before` + `--card-lc` implementado; clases `.league-gl/ul/ml` asignan color por liga |
 | `.card-info` + `.card-sub` (nombre + CP en una linea) | N/A | Codigo gana: estructura `card-name + card-right` equivalente y mas simple |
 | `.card-right` con `.iv-row` visible sin expandir | CUMPLE | `.card-right` en `card-main`; iv-row visible sin expandir la card |
@@ -119,12 +119,10 @@
 
 | Requisito | Estado | Evidencia |
 |---|---|---|
-| `.feeds-list` / `.feed-item` / `.feed-league-dot` | CUMPLE | Vista lista mobile con bifurcacion `@if(isMobile())`; dot GL/UL/ML por nombre del feed |
-| `.feed-info` / `.feed-meta` / `.feed-count` | CUMPLE | `.feed-info` + `.feed-meta` + `.feed-count` implementados en `styles.css` |
-| Sin scroll horizontal | CUMPLE | `styles.css:197 .tbl-wrap { overflow-x: auto }` ya existia; con columnas ocultas el scroll desaparece en la practica |
-| Informacion visible sin tap | CUMPLE | Vista lista mobile muestra dot + nombre + IV% + distancia + notif + count sin tap |
-
-> **Nota critica:** El mockup pide una vista de lista nueva con `.feed-league-dot` que muestre GL/UL/ML visualmente. Lo implementado es solo ocultamiento de columnas -- la informacion de liga, IVs y notificacion no es visible en ningun modo mobile.
+| `.feeds-list` / `.feed-item` / `.feed-league-dot` | CUMPLE | `feeds.component.ts:44-47` + `styles.css:203-237`; dot GL/UL/ML con colores y labels via `::after` |
+| `.feed-info` / `.feed-meta` / `.feed-count` | CUMPLE | `styles.css:238+` -- clases implementadas |
+| Sin scroll horizontal | CUMPLE | Vista lista real con `@if(isMobile())` -- no es ocultamiento de columnas |
+| Informacion visible sin tap | CUMPLE | dot liga + nombre + meta visibles directamente en la lista |
 
 ---
 
@@ -158,20 +156,15 @@
 
 | US | Cumple | Parcial | Falta |
 |---|---|---|---|
-| US-032 Bottom Nav | 3 | 2 | 1 |
-| US-033 Filtros PVP | 2 | 0 | 4 |
-| US-034 Cards expandibles | 4 | 1 | 10 |
-| US-035 Feeds lista | 1 | 1 | 5 |
-| US-036 Manual footer | 2 | 0 | 4 |
-| **TOTAL** | **12** | **4** | **24** |
+| US-032 Bottom Nav | 6 | 0 | 0 |
+| US-033 Filtros PVP | 2 | 0 | 0 (4 N/A codigo gana) |
+| US-034 Cards expandibles | 9 | 1 | 0 (3 N/A codigo gana) |
+| US-035 Feeds lista | 4 | 0 | 0 |
+| US-036 Manual footer | 4 | 0 | 0 (3 N/A codigo gana) |
+| **TOTAL** | **25** | **1** | **0** |
 
 ---
 
-## Discrepancias criticas (afectan UX directamente)
+## Discrepancias abiertas (menores)
 
-1. **US-032** -- Tab Misiones ausente del bottom-nav. El usuario no puede navegar a `/quests` en mobile.
-2. **US-032** -- Badge color verde (accent) en lugar de rojo/danger. Visualmente diferente al mockup.
-3. **US-034** -- IVs no visibles en card cerrada. El mockup muestra tres pills ATK/DEF/HP en la card sin expandir; la implementacion las oculta hasta hacer tap. Esto es la diferencia UX mas grande.
-4. **US-034** -- Franja lateral coloreada por liga (`::before` + `--card-lc`) no implementada. Sin ella todas las cards se ven identicas visualmente.
-5. **US-035** -- Vista de lista nueva no implementada; solo se ocultan columnas. El dot de liga (GL/UL/ML) no aparece en ningun punto.
-6. **US-034/036** -- Nombres de clase canonicos del mockup no usados (`bm-footer`, `bm-add-btn`, `dstat`, `feed-tag`, `sel-toolbar`). Futuros desarrolladores que lean el mockup no encontraran esas clases en el codigo.
+1. **US-034** -- Chevron usa `rotate(-90deg)` en lugar de `rotate(180deg)`. Efecto visual equivalente, solo difiere la direccion de animacion. No afecta UX.

@@ -169,9 +169,11 @@ export class StateService {
   parseDat(data: Uint8Array) {
     const text = new TextDecoder('utf-8', { fatal: false }).decode(data);
     // Sort longest-first so 'hlfeedsraid' is found before 'hlfeeds'
-    const sections: { key: string; field: keyof AppState }[] = [
+    // field: null = blocker (consume the range but don't store)
+    const sections: { key: string; field: keyof AppState | null }[] = [
       { key: 'hlfeedsquest', field: 'quests' },
       { key: 'hlfeedsraid', field: 'raids' },
+      { key: 'hlfavorRoute', field: null },  // blocker: must precede 'hlfavor'
       { key: 'hlfavor', field: 'favs' },
       { key: 'hlfeeds', field: 'feeds' },
     ];
@@ -188,7 +190,7 @@ export class StateService {
       try {
         const end = this.findJsonEnd(js, js[0]);
         if (end !== -1) {
-          (updates as any)[field] = JSON.parse(js.slice(0, end + 1));
+          if (field !== null) (updates as any)[field] = JSON.parse(js.slice(0, end + 1));
           foundRanges.push([idx, idx + key.length + jsonStart + end + 1]);
         }
       } catch {}

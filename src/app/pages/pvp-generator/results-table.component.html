@@ -49,22 +49,25 @@
               @if (isExpanded(pokemon.id)) {
                 <div class="card-detail">
                   <div class="detail-stats">
-                    <span class="ds-label">Atk</span>
-                    <span class="ds-val iv-atk">
-                      @if (pokemon.ivsLoading) { ... } @else { {{ pokemon.atkIV ?? 'N/A' }} }
-                    </span>
-                    <span class="ds-label">Def</span>
-                    <span class="ds-val iv-def">
-                      @if (pokemon.ivsLoading) { ... } @else { {{ pokemon.defIV ?? 'N/A' }} }
-                    </span>
-                    <span class="ds-label">HP</span>
-                    <span class="ds-val iv-hp">
-                      @if (pokemon.ivsLoading) { ... } @else { {{ pokemon.hpIV ?? 'N/A' }} }
-                    </span>
-                    <span class="ds-label">CP</span>
-                    <span class="ds-val">
-                      @if (pokemon.ivsLoading) { ... } @else { {{ pokemon.cp }} }
-                    </span>
+                    <div class="dstat">
+                      <div class="dstat-label">CP</div>
+                      <div class="dstat-val">{{ pokemon.ivsLoading ? '...' : pokemon.cp }}</div>
+                    </div>
+                    <div class="dstat">
+                      <div class="dstat-label">Nivel</div>
+                      <div class="dstat-val">{{ pokemon.level }}</div>
+                    </div>
+                    <div class="dstat">
+                      <div class="dstat-label">Rank</div>
+                      <div class="dstat-val">
+                        <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="iv-row" style="margin-bottom:8px">
+                    <span class="iv-pill atk">ATK {{ pokemon.ivsLoading ? '...' : (pokemon.atkIV ?? 'N/A') }}</span>
+                    <span class="iv-pill def">DEF {{ pokemon.ivsLoading ? '...' : (pokemon.defIV ?? 'N/A') }}</span>
+                    <span class="iv-pill hp">HP {{ pokemon.ivsLoading ? '...' : (pokemon.hpIV ?? 'N/A') }}</span>
                   </div>
                   @if (getFeedNames(pokemon).length > 0) {
                     <span class="detail-feeds-label">Feeds</span>

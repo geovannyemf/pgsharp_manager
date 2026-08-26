@@ -1,5 +1,8 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { CupDefinition, CupGroup } from '../../models/pvp-generator/pvp-ranking.model';
 
 interface GroupEntry {
@@ -18,6 +21,12 @@ interface GroupEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LeagueSelectorComponent {
+  private bp = inject(BreakpointObserver);
+  readonly isMobile = toSignal(
+    this.bp.observe('(max-width: 768px)').pipe(map(s => s.matches)),
+    { initialValue: false }
+  );
+
   @Input() set cups(value: CupDefinition[]) {
     this.groupEntries = this.buildGroups(value);
   }

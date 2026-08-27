@@ -3,7 +3,7 @@
 **Sprint:** 5
 **Story Points:** 3
 **Priority:** Medium
-**Status:** In Progress
+**Status:** Done
 **Dependencies:** US-019 (import lista batch)
 
 ---
@@ -22,14 +22,14 @@ Al importar un pokemon como "Primeape", el sistema actualmente usa `getEvolution
 
 ## Acceptance Criteria
 
-- [ ] El panel de preview (estado 3 del flujo de import lista) muestra un checkbox global "Incluir cadena evolutiva" — OFF por default
-- [ ] Con checkbox OFF: se importa solo el dex exacto del pokemon ingresado. La cadena evolutiva se muestra visualmente de forma atenuada e informativa (no interactiva)
-- [ ] Con checkbox ON: se muestran chips interactivos por cada forma de la cadena. Base desmarcado por default, evoluciones marcadas por default. El usuario puede ajustar individualmente
-- [ ] Los pokemon baby nunca aparecen en la cadena (ya filtrados por `getEvolutionChainDexes` — validar que la logica es consistente)
-- [ ] El chip del pokemon que el usuario escribio tiene un badge visual distintivo ("tu") independientemente del modo
-- [ ] `runBatchImport` respeta la seleccion: si checkbox OFF pasa `[dexNumber]`; si ON pasa el array de dex de los chips seleccionados
-- [ ] El campo `evolutionChain` del objeto `ManualFeed` se mantiene consistente con `feedData.pokemons` (fix del bug ML)
-- [ ] Fix del singleton-promise en `fetchGameMaster` antes de activar la feature (bug critico independiente)
+- [x] El panel de preview (estado 3 del flujo de import lista) muestra un checkbox global "Incluir cadena evolutiva" — OFF por default
+- [x] Con checkbox OFF: se importa solo el dex exacto del pokemon ingresado. La cadena evolutiva se muestra visualmente de forma atenuada e informativa (no interactiva)
+- [x] Con checkbox ON: se muestran chips interactivos por cada forma de la cadena. Base desmarcado por default, evoluciones marcadas por default. El usuario puede ajustar individualmente
+- [x] Los pokemon baby nunca aparecen en la cadena (ya filtrados por `getEvolutionChainDexes` — validar que la logica es consistente)
+- [x] El chip del pokemon que el usuario escribio tiene un badge visual distintivo ("tu") independientemente del modo
+- [x] `runBatchImport` respeta la seleccion: si checkbox OFF pasa `[dexNumber]`; si ON pasa el array de dex de los chips seleccionados
+- [x] El campo `evolutionChain` del objeto `ManualFeed` se mantiene consistente con `feedData.pokemons` (fix del bug ML)
+- [x] Fix del singleton-promise en `fetchGameMaster` antes de activar la feature (bug critico independiente)
 
 ---
 

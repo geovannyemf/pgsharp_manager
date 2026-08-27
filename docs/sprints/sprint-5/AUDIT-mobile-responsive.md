@@ -178,7 +178,7 @@ Ver detalle en `bugs/BUG-SP5-004-league-grid-overflow.md`.
 
 | # | Severidad | Descripcion | Causa raiz | Fix |
 |---|-----------|-------------|------------|-----|
-| BUG-SP5-004 | CRITICA | `.league-grid` muestra 1 col en lugar de 3; scroll horizontal en toda la app (+203px) | `.league-chip` sin `min-width:0` -- `auto` fuerza `min-content` como piso del track, rompiendo `repeat(3,1fr)` | Agregar `min-width:0` a `.league-chip` en `@media (max-width:768px)` |
-| BUG-SP5-005 | CRITICA | Header banner del PVP (`PGSHARP PVP RANK IMPORTER`) desborda a la derecha en mobile | El overflow de BUG-SP5-004 propaga al contenedor; adicionalmente el header no tiene `overflow:hidden` | Fix BUG-SP5-004 primero; si persiste: `overflow:hidden` en `.pvp-header` |
-| BUG-SP5-006 | MODERADA | Tab "Busqueda manual" cortado -- no visible sin scroll horizontal | Mismo origen que BUG-SP5-004 (overflow del contenedor padre) | Se resuelve al corregir BUG-SP5-004 |
+| BUG-SP5-004 | ~~CRITICA~~ CERRADO | `.league-grid` mostraba 1 col en lugar de 3; scroll horizontal en toda la app (+203px) | `.league-chip` sin `min-width:0` | `min-width:0` agregado a `.league-chip` en `@media (max-width:768px)` -- 2026-08-27 |
+| BUG-SP5-005 | PENDIENTE VALIDACION | Header banner PVP desborda a la derecha | Overflow de BUG-SP5-004 (resuelto); verificar si persiste | Validar en DevTools tras fix BUG-SP5-004; si persiste: `overflow:hidden` en `.pvp-header` |
+| BUG-SP5-006 | PENDIENTE VALIDACION | Tab "Busqueda manual" cortada | Mismo origen BUG-SP5-004 (resuelto) | Validar en DevTools; se espera resuelto automaticamente |
 | BUG-SP5-007 | MENOR | Iconos del bottom-nav son SVG en lugar de emoji como el mockup | Implementacion usa SVGs custom; funcionalidad OK | No critico; mockup usa emoji como referencia visual, no como contrato |

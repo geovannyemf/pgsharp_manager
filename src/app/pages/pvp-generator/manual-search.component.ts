@@ -138,7 +138,7 @@ interface GroupBlock {
     .evo-toggle { font-family: var(--mono); font-size: 10px; margin-left: 4px; opacity: 0.6; }
     .evo-names { white-space: nowrap; }
     .evo-multigroup { display: flex; flex-direction: column; gap: 2px; }
-    .evo-line { white-space: nowrap; font-size: 11px; color: var(--accent); font-weight: 600; }
+    .evo-line { white-space: nowrap; font-size: 11px; color: var(--accent2); font-weight: 600; }
     .feed-table-header {
       display: flex;
       align-items: center;

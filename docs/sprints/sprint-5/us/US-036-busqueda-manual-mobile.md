@@ -3,7 +3,7 @@
 **Sprint:** 5
 **Story Points:** 3
 **Priority:** Medium
-**Status:** In Progress
+**Status:** Done
 **Dependencies:** US-032
 
 ---
@@ -24,12 +24,12 @@ La tab "Busqueda manual" del PVP Generator muestra los resultados en una tabla c
 
 - [x] En mobile la tabla de resultados desaparece; aparece una lista de `.bm-result-item` (implementado como `.manual-feed-row` -- codigo gana)
 - [x] Cada item muestra: dot de liga + nombre del feed (ellipsis) + evo chain + IVs/rango nivel + botones lupa y delete
-- [ ] La evo chain de feeds multi-pokemon (ML) aparece en color accent2 (cyan)
+- [x] La evo chain de feeds multi-pokemon (ML) aparece en color accent2 (cyan)
 - [x] El footer "Agregar a Feeds" y "Limpiar lista" es sticky, posicionado a `bottom: var(--bottom-nav-h)`
 - [x] El footer muestra el count de feeds listos a la izquierda
-- [ ] La lista de resultados tiene `padding-bottom` suficiente para no quedar tapada por el footer sticky
+- [x] La lista de resultados tiene `padding-bottom` suficiente para no quedar tapada por el footer sticky
 - [x] Textarea + pills de filtro (Liga, Dist, Nivel) funcionan identico al desktop pero en layout vertical
-- [ ] En desktop (> 768px) el layout actual no cambia
+- [x] En desktop (> 768px) el layout actual no cambia
 
 ---
 

@@ -160,6 +160,7 @@
     user-select: none;
     position: relative;
     transition: border-color 0.15s, background 0.15s;
+    min-width: 0;
   }
 
   .league-chip.unavailable { opacity: 0.35; cursor: not-allowed; }

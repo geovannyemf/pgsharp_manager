@@ -878,8 +878,7 @@ interface GroupBlock {
 
       <!-- Panel: Importar lista batch -->
       @if (activeMode() === 'import') {
-        @if (!isAnalyzing() && parsedItems().length === 0 && !isBatchLoading()) {
-          <div class="import-panel">
+        <div class="import-panel">
             <div class="import-label">Lista de Pokemon</div>
             <textarea
               #importTextarea
@@ -893,7 +892,6 @@ interface GroupBlock {
               Analizar lista
             </button>
           </div>
-        }
         @if (isAnalyzing()) {
           <div class="import-panel">
             <div class="progress-panel">
@@ -1306,7 +1304,7 @@ export class ManualSearchComponent implements AfterViewInit {
   readonly distanceOptions = [0, 5, 10, 50, 100];
   activeMode = signal<'search' | 'import'>('import');
 
-  importPanelOpen = signal(false);
+
   importText = signal('');
   parsedItems = signal<ParsedItem[]>([]);
   batchProgress = signal<BatchItemState[]>([]);
@@ -1447,7 +1445,6 @@ export class ManualSearchComponent implements AfterViewInit {
     }));
     this.batchProgress.set(progress);
     this.isBatchLoading.set(true);
-    this.importPanelOpen.set(false);
 
     await this.manualSearch.warmupCache(this.activeLeagues());
 

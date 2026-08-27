@@ -29,6 +29,7 @@ En mobile los filtros del PVP Generator (`options-form`) quedan en una fila hori
 - [ ] El toggle "Agrupar IVs" conserva su card verde con descripcion y toggle identico al desktop
 - [ ] El boton "Buscar Pokemon Disponibles" ocupa 100% del ancho disponible
 - [ ] En desktop (> 768px) el layout actual no cambia
+- [ ] Cero scroll horizontal en la pagina -- `.league-grid` no desborda su contenedor (BUG-SP5-004)
 
 ---
 
@@ -77,3 +78,6 @@ La clase `.group-ivs-card` es existente -- NO modificar, solo asegurar que se re
 
 - Referencia visual: `docs/mockups/prototypes/01-mobile-ui.html` -- seccion `.league-section` y `.options-strip`
 - El estado de seleccion de ligas/dist/nivel lo maneja el componente TS existente; solo cambia el template HTML mobile
+- **BUG-SP5-004 abierto:** `.league-chip` sin `min-width: 0` causa que `repeat(3,1fr)` no se respete -- el grid desborda 203px. Fix: `min-width: 0` en `.league-chip` dentro del `@media (max-width: 768px)` de `league-selector.component.css`
+- **BUG-SP5-005 derivado:** header PVP desborda derecha (mismo origen)
+- **BUG-SP5-006 derivado:** tab "Busqueda manual" cortada (mismo origen)

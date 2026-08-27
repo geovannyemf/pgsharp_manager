@@ -39,7 +39,7 @@ export class PvpManualSearchService {
     await this.levels.fetchGameMaster().catch(() => {});
   }
 
-  async searchPokemonForFeeds(speciesName: string, dexNumber: number, activeLeagues: Set<'GL' | 'UL' | 'ML'> = new Set(['GL', 'UL', 'ML'])): Promise<ManualFeed[]> {
+  async searchPokemonForFeeds(speciesName: string, dexNumber: number, activeLeagues: Set<'GL' | 'UL' | 'ML'> = new Set(['GL', 'UL', 'ML']), selectedDexes?: number[]): Promise<ManualFeed[]> {
     const nameNorm = speciesName.toLowerCase();
 
     const activeLl = LEAGUES.filter(l => activeLeagues.has(l.key));
@@ -53,7 +53,8 @@ export class PvpManualSearchService {
     ]);
 
     const leagueResults = activeLl.map((league, i) => ({ league, results: rankingResults[i] }));
-    const baseChain = fallbackChain.length ? fallbackChain : (dexNumber ? [dexNumber] : []);
+    const fullChain = fallbackChain.length ? fallbackChain : (dexNumber ? [dexNumber] : []);
+    const baseChain = selectedDexes?.length ? selectedDexes : fullChain;
 
     // Base stats del gamemaster — fuente correcta para calcular IVs
     const baseAtk = speciesData?.baseStats?.atk;

@@ -95,6 +95,7 @@ function resolveGroup(league: number): CupGroup {
 @Injectable({ providedIn: 'root' })
 export class PvpLevelService {
   private gameMaster: GameMaster | null = null;
+  private gameMasterPromise: Promise<GameMaster> | null = null;
   private cupsCache: CupDefinition[] | null = null;
   private gameMasterUrl =
     'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster/pokemon.json';
@@ -102,22 +103,24 @@ export class PvpLevelService {
     'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json';
 
   async fetchGameMaster(): Promise<GameMaster> {
-    if (this.gameMaster) {
-      return this.gameMaster;
+    if (this.gameMaster) return this.gameMaster;
+    if (!this.gameMasterPromise) {
+      this.gameMasterPromise = fetch(this.gameMasterUrl)
+        .then(r => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+          return r.json();
+        })
+        .then(data => {
+          this.gameMaster = data as GameMaster;
+          return this.gameMaster;
+        })
+        .catch(err => {
+          this.gameMasterPromise = null;
+          console.error('Error fetching GameMaster:', err);
+          throw err;
+        });
     }
-
-    try {
-      const response = await fetch(this.gameMasterUrl);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      this.gameMaster = (await response.json()) as GameMaster;
-      return this.gameMaster;
-    } catch (error) {
-      console.error('Error fetching GameMaster:', error);
-      throw error;
-    }
+    return this.gameMasterPromise;
   }
 
   /**

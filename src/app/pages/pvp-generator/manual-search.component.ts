@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
 import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator/pvp-manual-search.service';
+import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { StateService } from '../../services/state.service';
 import { NotifService } from '../../services/notif.service';
 import { buildFeedRows, NivelMode as NivelModeService, NIVEL_SUFFIX, formatFeedName, formatFeedNameGrouped } from '../../services/pvp-generator/pvp-exporter.service';
@@ -13,6 +14,8 @@ interface ParsedItem {
   dex: number | null;
   suggestions: number[];
   selectedDex: number | null;
+  evolutionChain: number[];
+  selectedDexes: number[];
 }
 
 interface BatchItemState {
@@ -486,12 +489,12 @@ interface GroupBlock {
     }
     .preview-list { display: flex; flex-direction: column; gap: 5px; }
     .preview-item {
-      display: flex; align-items: center; gap: 10px;
+      display: flex; flex-direction: column; gap: 7px;
       padding: 8px 12px; border-radius: 6px;
       border: 1px solid var(--border); font-size: 13px;
     }
-    .preview-item.ok    { border-color: rgba(62,207,142,0.35); background: rgba(62,207,142,0.06); }
-    .preview-item.warn  { border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.06); }
+    .preview-item.ok    { border-color: rgba(0,229,160,0.35);  background: rgba(0,229,160,0.05); }
+    .preview-item.warn  { border-color: rgba(255,107,53,0.35); background: rgba(255,107,53,0.05); }
     .preview-item.err   { border-color: rgba(239,68,68,0.3);   background: rgba(239,68,68,0.06); }
     .preview-icon { font-size: 13px; width: 16px; text-align: center; flex-shrink: 0; }
     .preview-name { flex: 1; font-weight: 600; }
@@ -504,6 +507,57 @@ interface GroupBlock {
       border-radius: 4px; color: #fbbf24; font-size: 11px;
       font-weight: 700; padding: 2px 8px; cursor: pointer; outline: none;
       font-family: var(--mono);
+    }
+    /* US-037: chain toggle */
+    .import-chain-toggle {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+      cursor: pointer; user-select: none;
+    }
+    .import-chain-toggle:hover { border-color: var(--accent); }
+    .chain-cb {
+      width: 16px; height: 16px; border-radius: 3px; border: 1.5px solid var(--border);
+      background: var(--surface2); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 10px; transition: all .15s; color: #000; font-weight: 700;
+    }
+    .chain-cb-on { background: var(--accent); border-color: var(--accent); }
+    .chain-toggle-text { display: flex; flex-direction: column; gap: 1px; }
+    .chain-toggle-main { font-size: 12px; font-weight: 600; color: var(--text); }
+    .chain-toggle-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    /* US-037: preview-item-row */
+    .preview-item-row { display: flex; align-items: center; gap: 10px; }
+    /* US-037: evo chain chips */
+    .evo-chain-row {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      padding-top: 5px; border-top: 1px solid rgba(0,229,160,0.12);
+    }
+    .evo-chain-label {
+      font-family: var(--mono); font-size: 9px; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--muted); flex-shrink: 0; margin-right: 2px;
+    }
+    .evo-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 4px; cursor: pointer; user-select: none;
+      transition: background .15s, border-color .15s, opacity .15s; border: 1px solid transparent;
+    }
+    .evo-chip-on  { background: rgba(0,229,160,0.10); border-color: var(--accent); color: var(--accent); }
+    .evo-chip-off { background: var(--surface); border-color: var(--border); color: var(--muted); opacity: 0.5; }
+    .evo-chip-check {
+      width: 11px; height: 11px; border-radius: 2px; border: 1.5px solid currentColor;
+      display: flex; align-items: center; justify-content: center; font-size: 8px; flex-shrink: 0;
+    }
+    .evo-chip-you {
+      font-size: 8px; background: var(--accent2); color: #fff; border-radius: 3px;
+      padding: 1px 4px; font-weight: 700; text-transform: uppercase; font-family: var(--mono);
+    }
+    .evo-chip-info {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 4px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); opacity: 0.4;
+    }
+    .evo-chip-info-you {
+      background: rgba(0,229,160,0.08); border-color: var(--accent); color: var(--accent); opacity: 1;
     }
     .preview-actions {
       display: flex; gap: 8px; align-items: center;
@@ -856,18 +910,52 @@ interface GroupBlock {
         @if (parsedItems().length > 0 && !isBatchLoading()) {
           <div class="import-panel">
             <div class="preview-label">Resultado del analisis</div>
+            <div class="import-chain-toggle" (click)="includeChain.set(!includeChain())">
+              <div class="chain-cb" [class.chain-cb-on]="includeChain()">{{ includeChain() ? '✓' : '' }}</div>
+              <div class="chain-toggle-text">
+                <span class="chain-toggle-main">Incluir cadena evolutiva</span>
+                <span class="chain-toggle-sub">Agrega evoluciones al feed automaticamente</span>
+              </div>
+            </div>
             <div class="preview-list">
               @for (item of parsedItems(); track item.raw; let i = $index) {
                 @if (item.status === 'ok') {
                   <div class="preview-item ok">
-                    <span class="preview-icon" style="color:#3ecf8e">&#10003;</span>
-                    <span class="preview-name">{{ item.raw }}</span>
-                    <span class="preview-dex">#{{ item.dex }}</span>
+                    <div class="preview-item-row">
+                      <span class="preview-icon" style="color:#00e5a0">&#10003;</span>
+                      <span class="preview-name">{{ item.raw }}</span>
+                      <span class="preview-dex">#{{ item.dex }}</span>
+                    </div>
+                    @if (item.evolutionChain.length > 1) {
+                      <div class="evo-chain-row">
+                        <span class="evo-chain-label">Cadena</span>
+                        @for (dex of item.evolutionChain; track dex) {
+                          @if (includeChain()) {
+                            <span
+                              class="evo-chip"
+                              [class.evo-chip-on]="item.selectedDexes.includes(dex)"
+                              [class.evo-chip-off]="!item.selectedDexes.includes(dex)"
+                              (click)="toggleEvoChipDex(i, dex)"
+                            >
+                              <span class="evo-chip-check">{{ item.selectedDexes.includes(dex) ? '✓' : '' }}</span>
+                              {{ getName(dex) }}
+                              @if (dex === item.dex) { <span class="evo-chip-you">tu</span> }
+                            </span>
+                          } @else {
+                            <span class="evo-chip-info" [class.evo-chip-info-you]="dex === item.dex">
+                              {{ getName(dex) }}
+                            </span>
+                          }
+                        }
+                      </div>
+                    }
                   </div>
                 } @else if (item.status === 'suggest') {
                   <div class="preview-item warn">
-                    <span class="preview-icon" style="color:#fbbf24">?</span>
-                    <span class="preview-name" style="color:#fbbf24">{{ item.raw }}</span>
+                    <div class="preview-item-row">
+                      <span class="preview-icon" style="color:var(--warn)">?</span>
+                      <span class="preview-name" style="color:var(--warn)">{{ item.raw }}</span>
+                    </div>
                     <div class="suggest-wrap">
                       <span class="suggest-label">quisiste decir?</span>
                       <select
@@ -883,9 +971,11 @@ interface GroupBlock {
                   </div>
                 } @else {
                   <div class="preview-item err">
-                    <span class="preview-icon" style="color:#ef4444">&#10005;</span>
-                    <span class="preview-name" style="color:#ef4444">{{ item.raw }}</span>
-                    <span class="preview-err-label">no encontrado</span>
+                    <div class="preview-item-row">
+                      <span class="preview-icon" style="color:#ef4444">&#10005;</span>
+                      <span class="preview-name" style="color:#ef4444">{{ item.raw }}</span>
+                      <span class="preview-err-label">no encontrado</span>
+                    </div>
                   </div>
                 }
               }
@@ -894,7 +984,7 @@ interface GroupBlock {
               <button class="btn btn-accent" (click)="runBatchImport()" [disabled]="confirmedCount() === 0">
                 Importar {{ confirmedCount() }} Pokemon
               </button>
-              <button class="btn" (click)="parsedItems.set([]); importText.set('')">Cancelar</button>
+              <button class="btn" (click)="parsedItems.set([]); importText.set(''); includeChain.set(false)">Cancelar</button>
               <span class="preview-summary">
                 {{ confirmedCount() }} OK &nbsp;&middot;&nbsp; {{ parsedItems().length - confirmedCount() }} error(es)
               </span>
@@ -1198,6 +1288,7 @@ interface GroupBlock {
 })
 export class ManualSearchComponent implements AfterViewInit {
   private readonly manualSearch = inject(PvpManualSearchService);
+  private readonly levels = inject(PvpLevelService);
   private readonly state = inject(StateService);
   private readonly notif = inject(NotifService);
 
@@ -1221,6 +1312,7 @@ export class ManualSearchComponent implements AfterViewInit {
   batchProgress = signal<BatchItemState[]>([]);
   isBatchLoading = signal(false);
   isAnalyzing = signal(false);
+  includeChain = signal(false);
   detailFeed = signal<ManualFeed | null>(null);
   detailLevel = signal<{ level: number; lvmax: number } | null>(null);
 
@@ -1274,21 +1366,35 @@ export class ManualSearchComponent implements AfterViewInit {
     this.isAnalyzing.set(true);
     this.parsedItems.set([]);
 
-    const [items] = await Promise.all([
-      Promise.resolve(unique.map(raw => {
-        const nameLower = raw.toLowerCase();
-        const exactIdx = POKEMON_NAMES.findIndex(n => n.toLowerCase() === nameLower);
-        if (exactIdx !== -1) {
-          return { raw, status: 'ok' as const, dex: exactIdx + 1, suggestions: [], selectedDex: exactIdx + 1 };
-        }
-        const suggestions = searchPokemon(raw).slice(0, 5);
-        if (suggestions.length > 0) {
-          return { raw, status: 'suggest' as const, dex: null, suggestions, selectedDex: suggestions[0] };
-        }
-        return { raw, status: 'notfound' as const, dex: null, suggestions: [], selectedDex: null };
-      })),
+    const parsed = unique.map(raw => {
+      const nameLower = raw.toLowerCase();
+      const exactIdx = POKEMON_NAMES.findIndex(n => n.toLowerCase() === nameLower);
+      if (exactIdx !== -1) {
+        return { raw, status: 'ok' as const, dex: exactIdx + 1, suggestions: [], selectedDex: exactIdx + 1 };
+      }
+      const suggestions = searchPokemon(raw).slice(0, 5);
+      if (suggestions.length > 0) {
+        return { raw, status: 'suggest' as const, dex: null, suggestions, selectedDex: suggestions[0] };
+      }
+      return { raw, status: 'notfound' as const, dex: null, suggestions: [], selectedDex: null };
+    });
+
+    // Cargar cadenas evolutivas en paralelo solo para items ok
+    const [chainResults] = await Promise.all([
+      Promise.all(parsed.map(item =>
+        item.status === 'ok'
+          ? this.levels.getEvolutionChainDexes(item.raw.toLowerCase()).catch(() => [] as number[])
+          : Promise.resolve([] as number[])
+      )),
       new Promise(r => setTimeout(r, 600)),
     ]);
+
+    const items: ParsedItem[] = parsed.map((item, i) => {
+      const chain = chainResults[i];
+      // base = index 0, resto = evoluciones; seleccionados por default: todos excepto el base
+      const selectedDexes = chain.length > 1 ? chain.slice(1) : chain;
+      return { ...item, evolutionChain: chain, selectedDexes };
+    });
 
     this.isAnalyzing.set(false);
     this.parsedItems.set(items);
@@ -1298,6 +1404,19 @@ export class ManualSearchComponent implements AfterViewInit {
     this.parsedItems.update(items => {
       const copy = [...items];
       copy[index] = { ...copy[index], selectedDex: Number(dex) };
+      return copy;
+    });
+  }
+
+  toggleEvoChipDex(itemIndex: number, dex: number): void {
+    this.parsedItems.update(items => {
+      const copy = [...items];
+      const item = copy[itemIndex];
+      const cur = item.selectedDexes;
+      copy[itemIndex] = {
+        ...item,
+        selectedDexes: cur.includes(dex) ? cur.filter(d => d !== dex) : [...cur, dex],
+      };
       return copy;
     });
   }
@@ -1349,8 +1468,11 @@ export class ManualSearchComponent implements AfterViewInit {
           return copy;
         });
 
+        const selectedDexes = this.includeChain()
+          ? item.selectedDexes
+          : [item.selectedDex!];
         const [feeds] = await Promise.all([
-          this.manualSearch.searchPokemonForFeeds(name, item.selectedDex!, leagues),
+          this.manualSearch.searchPokemonForFeeds(name, item.selectedDex!, leagues, selectedDexes),
           new Promise(r => setTimeout(r, 350)),
         ]);
 

@@ -46,6 +46,21 @@
         (rankingsEnriched)="onRankingsEnriched(entry.key, $event)"
       ></app-results-table>
     }
+    <div class="format-panel">
+      <span class="format-panel-label">Formato de nombre</span>
+      <div class="format-opts">
+        @for (opt of formatOptions; track opt.value) {
+          <label class="format-opt" [class.format-opt--active]="selectedFormat() === opt.value">
+            <input type="radio" name="feedFormat" [value]="opt.value"
+              [checked]="selectedFormat() === opt.value"
+              (change)="selectedFormat.set(opt.value)" />
+            <span class="radio-dot"></span>
+            {{ opt.label }}
+          </label>
+        }
+      </div>
+    </div>
+
     <app-json-output
       #jsonOutput
       [jsonData]="currentJsonData()"

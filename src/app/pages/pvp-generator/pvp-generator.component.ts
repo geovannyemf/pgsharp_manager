@@ -14,7 +14,7 @@ import { PvpRankingService } from '../../services/pvp-generator/pvp-ranking.serv
 import { PvpExporterService } from '../../services/pvp-generator/pvp-exporter.service';
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { PvpRanking, FeedData, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
-import { buildFeedRows, FeedSource, NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
+import { buildFeedRows, FeedSource, NivelMode, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
 import { LeagueStatus } from './progress-indicator.component';
 
 @Component({
@@ -58,6 +58,14 @@ export class PvpGeneratorComponent implements OnInit {
   nivelesModes = signal<Set<NivelMode>>(new Set(['base']));
   feedDistances = signal<Set<number>>(new Set([0]));
   groupByIvs = signal<boolean>(true);
+  selectedFormat = signal<FeedFormat>('full');
+  private feedCounter = 1;
+  readonly formatOptions: { value: FeedFormat; label: string }[] = [
+    { value: 'short', label: 'Corto' },
+    { value: 'rank',  label: 'Con rank' },
+    { value: 'km',    label: 'Con km' },
+    { value: 'full',  label: 'Completo' },
+  ];
 
   readonly leagueEntries = computed(() => {
     const cupsMap = new Map(this.cups().map(c => [c.name, c]));
@@ -185,7 +193,8 @@ export class PvpGeneratorComponent implements OnInit {
       notif: f.notif,
     }));
 
-    const rows = buildFeedRows(sources, niveles, distances, this.groupByIvs());
+    const rows = buildFeedRows(sources, niveles, distances, this.groupByIvs(), this.selectedFormat(), this.feedCounter);
+    this.feedCounter += rows.length;
     for (const row of rows) {
       this.state.addFeed({
         name: row.label, pokemons: row.pokemons, checkAll: false,

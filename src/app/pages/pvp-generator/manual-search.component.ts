@@ -935,26 +935,20 @@ interface GroupBlock {
                       <span class="preview-name">{{ item.raw }}</span>
                       <span class="preview-dex">#{{ item.dex }}</span>
                     </div>
-                    @if (item.evolutionChain.length > 1) {
+                    @if (includeChain() && item.evolutionChain.length > 1) {
                       <div class="evo-chain-row">
                         <span class="evo-chain-label">Cadena</span>
                         @for (dex of item.evolutionChain; track dex) {
-                          @if (includeChain()) {
-                            <span
-                              class="evo-chip"
-                              [class.evo-chip-on]="item.selectedDexes.includes(dex)"
-                              [class.evo-chip-off]="!item.selectedDexes.includes(dex)"
-                              (click)="toggleEvoChipDex(i, dex)"
-                            >
-                              <span class="evo-chip-check">{{ item.selectedDexes.includes(dex) ? '✓' : '' }}</span>
-                              {{ getName(dex) }}
-                              @if (dex === item.dex) { <span class="evo-chip-you">tu</span> }
-                            </span>
-                          } @else {
-                            <span class="evo-chip-info" [class.evo-chip-info-you]="dex === item.dex">
-                              {{ getName(dex) }}
-                            </span>
-                          }
+                          <span
+                            class="evo-chip"
+                            [class.evo-chip-on]="item.selectedDexes.includes(dex)"
+                            [class.evo-chip-off]="!item.selectedDexes.includes(dex)"
+                            (click)="toggleEvoChipDex(i, dex)"
+                          >
+                            <span class="evo-chip-check">{{ item.selectedDexes.includes(dex) ? '✓' : '' }}</span>
+                            {{ getName(dex) }}
+                            @if (dex === item.dex) { <span class="evo-chip-you">tu</span> }
+                          </span>
                         }
                       </div>
                     }
@@ -1696,12 +1690,14 @@ export class ManualSearchComponent implements AfterViewInit {
         const baseName = isGroup
           ? makeGroupName(g.length, rep.feed.league, topRank, rep.dist, rep.levelMode!)
           : makeName(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.dist, rep.levelMode!);
+        const minLvmax = Math.min(...g.map(r => r.lvmax ?? 50));
+        const minLevelMin = Math.min(...g.map(r => r.levelMin ?? 1));
         return {
           feed: rep.feed,
           dist: rep.dist,
           levelMode: rep.levelMode,
-          lvmax: rep.lvmax,
-          levelMin: rep.levelMin,
+          lvmax: isGroup ? minLvmax : rep.lvmax,
+          levelMin: isGroup ? minLevelMin : rep.levelMin,
           label: baseName + ` #${id}`,
           rowId: id,
           groupCount: isGroup ? g.length : undefined,

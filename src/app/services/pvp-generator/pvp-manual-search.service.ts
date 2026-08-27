@@ -65,8 +65,11 @@ export class PvpManualSearchService {
 
     const feeds: ManualFeed[] = [];
 
-    for (const member of memberSpecies) {
+    for (let i = 0; i < memberSpecies.length; i++) {
+      const member = memberSpecies[i];
       const memberDex = member?.['dex'] as number ?? 0;
+      const posInChain = fullChain.indexOf(memberDex);
+      const feedPokemons = posInChain >= 0 ? fullChain.slice(0, posInChain + 1) : [memberDex];
       const memberName: string = (member?.speciesId as string) ?? nameNorm;
       const memberAtk = member?.baseStats?.atk;
       const memberDef = member?.baseStats?.def;
@@ -96,7 +99,7 @@ export class PvpManualSearchService {
           evolutionChain: [memberDex],
           feedData: {
             name: applyFormat(memberName, league.key, rank || 0, 0, 'full', prefixMap.get(memberName)),
-            pokemons: [memberDex],
+            pokemons: feedPokemons,
             minAtk: atkIV, maxAtk: atkIV,
             minDef: defIV, maxDef: defIV,
             minSta: hpIV,  maxSta: hpIV,
@@ -116,7 +119,7 @@ export class PvpManualSearchService {
           evolutionChain: [memberDex],
           feedData: {
             name: applyFormat(memberName, 'ML', 1, 0, 'full', prefixMap.get(memberName)),
-            pokemons: [memberDex],
+            pokemons: feedPokemons,
             minAtk: 15, maxAtk: 15,
             minDef: 15, maxDef: 15,
             minSta: 15, maxSta: 15,

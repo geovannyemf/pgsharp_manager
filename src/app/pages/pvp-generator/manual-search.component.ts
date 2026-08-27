@@ -1646,11 +1646,19 @@ export class ManualSearchComponent implements AfterViewInit {
     const fmt = this.feedFormat();
     const prefixMap = discriminantPrefixes(feeds.map(f => f.pokemonName));
 
+    const distSuffix = (dist: number, mode: NivelModeService): string => {
+      const d = dist === 0 ? 'U' : dist + 'k';
+      const n = NIVEL_SUFFIX[mode];
+      if (fmt === 'full') return `/${n}`;
+      if (fmt === 'km')   return `/${n}`;
+      return ` - ${n}`;
+    };
+
     const makeName = (name: string, league: string, rank: number, dist: number, mode: NivelModeService): string =>
-      applyFormat(name, league, rank, dist, fmt, prefixMap.get(name)) + ` - ${NIVEL_SUFFIX[mode]}`;
+      applyFormat(name, league, rank, dist, fmt, prefixMap.get(name)) + distSuffix(dist, mode);
 
     const makeGroupName = (count: number, league: string, topRank: number, dist: number, mode: NivelModeService): string =>
-      applyFormatGrouped(count, league, topRank, dist, fmt) + ` - ${NIVEL_SUFFIX[mode]}`;
+      applyFormatGrouped(count, league, topRank, dist, fmt) + distSuffix(dist, mode);
 
     let idSeq = 1;
     let rows: FeedRow[] = [];

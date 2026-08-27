@@ -4,7 +4,7 @@ import { PvpRanking, FeedData } from '../../models/pvp-generator/pvp-ranking.mod
 const LEAGUE_ABBR: Record<string, string> = { great: 'GL', ultra: 'UL', master: 'ML' };
 
 export type NivelMode = 'base' | 'mid' | 'max';
-export const NIVEL_SUFFIX: Record<NivelMode, string> = { base: 'BAS', mid: 'MED', max: 'MAX' };
+export const NIVEL_SUFFIX: Record<NivelMode, string> = { base: 'B', mid: 'MD', max: 'MX' };
 
 export type FeedFormat = 'short' | 'rank' | 'km' | 'full';
 
@@ -54,7 +54,7 @@ export function applyFormat(
   const pfx = prefix ?? pokemon.substring(0, 4).toLowerCase();
   const lg = league.substring(0, 2).toUpperCase();
   const rankStr = rank === 0 ? 'NR' : String(rank);
-  const distStr = dist === 0 ? 'UNLIM' : dist + 'km';
+  const distStr = dist === 0 ? 'U' : dist + 'k';
   switch (fmt) {
     case 'short': return `${pfx} ${lg}`;
     case 'rank':  return `${pfx} ${lg} ${rankStr}`;
@@ -69,7 +69,7 @@ export function applyFormatGrouped(
 ): string {
   const lg = league.substring(0, 2).toUpperCase();
   const rankStr = topRank === 0 ? 'NR' : String(topRank);
-  const distStr = dist === 0 ? 'UNLIM' : dist + 'km';
+  const distStr = dist === 0 ? 'U' : dist + 'k';
   switch (fmt) {
     case 'short': return `x${count} ${lg}`;
     case 'rank':  return `x${count} ${lg} ${rankStr}`;
@@ -153,7 +153,13 @@ export function buildFeedRows(
     const rep = group[0];
     const isGroup = group.length > 1;
     const topRank = isGroup ? Math.min(...group.map(e => e.feed.rank)) : rep.feed.rank;
-    const suffix = ` - ${NIVEL_SUFFIX[rep.nivel]}`;
+    const distStr = rep.distance === 0 ? 'U' : rep.distance + 'k';
+    const nivelStr = NIVEL_SUFFIX[rep.nivel];
+    const suffix = format === 'full'
+      ? ` - ${distStr}/${nivelStr}`
+      : format === 'rank' ? ` - ${nivelStr}`
+      : format === 'km'   ? ` - ${distStr}/${nivelStr}`
+      : ` - ${nivelStr}`;
     const id = feedId(startId + idx);
     const baseName = isGroup
       ? applyFormatGrouped(group.length, rep.feed.league, topRank, rep.distance, format)

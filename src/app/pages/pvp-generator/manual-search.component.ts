@@ -6,7 +6,7 @@ import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { StateService } from '../../services/state.service';
 import { NotifService } from '../../services/notif.service';
-import { buildFeedRows, NivelMode as NivelModeService, NIVEL_SUFFIX, formatFeedName, formatFeedNameGrouped } from '../../services/pvp-generator/pvp-exporter.service';
+import { buildFeedRows, NivelMode as NivelModeService, NIVEL_SUFFIX, applyFormat, applyFormatGrouped, feedId, FeedFormat, discriminantPrefixes } from '../../services/pvp-generator/pvp-exporter.service';
 
 interface ParsedItem {
   raw: string;
@@ -29,7 +29,7 @@ interface BatchItemState {
 type GroupCriterion = 'liga' | 'dist' | 'pkmn' | 'nivel';
 type SortField = 'name' | 'rank' | 'km' | 'dex' | 'ivs';
 
-interface FeedRow { feed: ManualFeed; dist: number; label: string; levelMode?: 'base' | 'mid' | 'max'; lvmax?: number; levelMin?: number; groupCount?: number; groupedFeeds?: ManualFeed[]; }
+interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: string; levelMode?: 'base' | 'mid' | 'max'; lvmax?: number; levelMin?: number; groupCount?: number; groupedFeeds?: ManualFeed[]; }
 
 interface GroupBlock {
   key: string;
@@ -216,6 +216,15 @@ interface GroupBlock {
       border-top: 1px solid var(--border);
     }
     .bm-add-btn { background: var(--accent2); border-color: var(--accent2); color: #000; }
+    .format-panel { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; margin-bottom: 4px; }
+    .format-panel-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .format-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .format-opt { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border); transition: border-color 0.15s, color 0.15s; }
+    .format-opt input[type="radio"] { display: none; }
+    .radio-dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; transition: border-color 0.15s, background 0.15s; }
+    .format-opt--active { border-color: var(--accent); color: var(--accent); }
+    .format-opt--active .radio-dot { border-color: var(--accent); background: var(--accent); }
+    .opt-id { color: var(--accent2, #0099ff); font-weight: 700; }
     @media (max-width: 768px) {
       .manual-actions {
         position: sticky;
@@ -632,7 +641,7 @@ interface GroupBlock {
     .group-header.bg-ul { background: rgba(0,229,255,.10); }
     .group-header.bg-ml { background: rgba(198,165,0,.12); }
     .group-header.bg-dist { background: rgba(59,130,246,.12); }
-    .group-header.bg-pkmn { background: rgba(62,207,142,.12); }
+    .group-header.bg-pkmn { background: rgba(251,146,60,.12); }
     .group-header.bg-nivel { background: rgba(167,139,250,.12); }
     .group-header-label {
       flex: 1; font-size: 13px; color: var(--text); font-family: var(--mono);
@@ -738,7 +747,7 @@ interface GroupBlock {
     .group-inner-list.pip-ul { border-left-color: rgba(0,229,255,.40); }
     .group-inner-list.pip-ml { border-left-color: rgba(198,165,0,.45); }
     .group-inner-list.pip-dist { border-left-color: rgba(59,130,246,.45); }
-    .group-inner-list.pip-pkmn { border-left-color: rgba(62,207,142,.45); }
+    .group-inner-list.pip-pkmn { border-left-color: rgba(251,146,60,.45); }
     .group-inner-list.pip-nivel { border-left-color: rgba(167,139,250,.45); }
   `],
   template: `
@@ -1067,6 +1076,22 @@ interface GroupBlock {
             </div>
           </div>
 
+          <!-- Formato de nombre -->
+          <div class="format-panel">
+            <span class="format-panel-label">Formato</span>
+            <div class="format-opts">
+              @for (opt of formatOpts; track opt.value) {
+                <label class="format-opt" [class.format-opt--active]="feedFormat() === opt.value">
+                  <input type="radio" name="manualFeedFormat" [value]="opt.value"
+                    [checked]="feedFormat() === opt.value"
+                    (change)="feedFormat.set(opt.value)" />
+                  <span class="radio-dot"></span>
+                  {{ opt.label }}
+                </label>
+              }
+            </div>
+          </div>
+
           <!-- Header de tabla -->
           <div class="feed-table-header">
             <span class="col-drag"></span>
@@ -1103,7 +1128,7 @@ interface GroupBlock {
                     [class.badge-ml]="row.feed.league === 'ML'">
                     {{ row.feed.league }}
                   </span>
-                  <span class="manual-feed-name">{{ row.label }}</span>
+                  <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
                   <span class="manual-evo-chain">
                     @if (!evoExpanded()) {
                       @if (!row.groupCount) {
@@ -1183,7 +1208,7 @@ interface GroupBlock {
                             [class.badge-ml]="row.feed.league === 'ML'">
                             {{ row.feed.league }}
                           </span>
-                          <span class="manual-feed-name">{{ row.label }}</span>
+                          <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
                           <span class="manual-evo-chain">
                             @if (!evoExpanded()) {
                               @if (!row.groupCount) {
@@ -1292,6 +1317,15 @@ export class ManualSearchComponent implements AfterViewInit {
 
   @ViewChild('searchInput') searchInputRef?: ElementRef<HTMLInputElement>;
   @ViewChild('importTextarea') importTextareaRef?: ElementRef<HTMLTextAreaElement>;
+
+  feedFormat = signal<FeedFormat>('full');
+  readonly formatOpts: { value: FeedFormat; label: string }[] = [
+    { value: 'short', label: 'Corto' },
+    { value: 'rank',  label: 'Con rank' },
+    { value: 'km',    label: 'Con km' },
+    { value: 'full',  label: 'Completo' },
+  ];
+  private feedCounter = 1;
 
   query = signal('');
   dropdownOpen = signal(false);
@@ -1419,9 +1453,11 @@ export class ManualSearchComponent implements AfterViewInit {
     });
   }
 
-  readonly confirmedCount = computed(() =>
-    this.parsedItems().filter(i => i.status !== 'notfound').length
-  );
+  readonly confirmedCount = computed(() => {
+    const confirmed = this.parsedItems().filter(i => i.status !== 'notfound');
+    if (!this.includeChain()) return confirmed.length;
+    return confirmed.reduce((s, i) => s + (i.selectedDexes?.length ?? 1), 0);
+  });
 
   readonly batchDoneCount = computed(() =>
     this.batchProgress().filter(i =>
@@ -1607,14 +1643,26 @@ export class ManualSearchComponent implements AfterViewInit {
       return { level: Math.min(cap, 35), lvmax: cap };
     };
 
+    const fmt = this.feedFormat();
+    const prefixMap = discriminantPrefixes(feeds.map(f => f.pokemonName));
+
+    const makeName = (name: string, league: string, rank: number, dist: number, mode: NivelModeService): string =>
+      applyFormat(name, league, rank, dist, fmt, prefixMap.get(name)) + ` - ${NIVEL_SUFFIX[mode]}`;
+
+    const makeGroupName = (count: number, league: string, topRank: number, dist: number, mode: NivelModeService): string =>
+      applyFormatGrouped(count, league, topRank, dist, fmt) + ` - ${NIVEL_SUFFIX[mode]}`;
+
+    let idSeq = 1;
     let rows: FeedRow[] = [];
     for (const f of feeds) {
       for (const dist of distances) {
         for (const mode of levelList) {
           const { level: lvMin, lvmax: lvMax } = getLevel(f.feedData.lvmax, mode, f.league);
+          const id = feedId(idSeq++);
           rows.push({
             feed: f, dist,
-            label: formatFeedName(f.pokemonName, f.league, f.rank, dist) + ` - ${NIVEL_SUFFIX[mode]}`,
+            label: makeName(f.pokemonName, f.league, f.rank, dist, mode) + ` #${id}`,
+            rowId: id,
             levelMode: mode, lvmax: lvMax, levelMin: lvMin,
           });
         }
@@ -1629,19 +1677,23 @@ export class ManualSearchComponent implements AfterViewInit {
         g.push(row);
         ivMap.set(k, g);
       }
+      idSeq = 1;
       rows = Array.from(ivMap.values()).map(g => {
         const rep = g[0];
         const topRank = Math.min(...g.map(r => r.feed.rank));
         const isGroup = g.length > 1;
+        const id = feedId(idSeq++);
+        const baseName = isGroup
+          ? makeGroupName(g.length, rep.feed.league, topRank, rep.dist, rep.levelMode!)
+          : makeName(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.dist, rep.levelMode!);
         return {
           feed: rep.feed,
           dist: rep.dist,
           levelMode: rep.levelMode,
           lvmax: rep.lvmax,
           levelMin: rep.levelMin,
-          label: isGroup
-            ? formatFeedNameGrouped(g.length, rep.feed.league, topRank, rep.dist) + ` - ${NIVEL_SUFFIX[rep.levelMode!]}`
-            : formatFeedName(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.dist) + ` - ${NIVEL_SUFFIX[rep.levelMode!]}`,
+          label: baseName + ` #${id}`,
+          rowId: id,
           groupCount: isGroup ? g.length : undefined,
           groupedFeeds: isGroup ? g.map(r => r.feed) : undefined,
         };

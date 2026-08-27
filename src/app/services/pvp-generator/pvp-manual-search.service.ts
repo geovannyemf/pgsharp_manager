@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { PvpIvService } from './pvp-iv.service';
 import { PvpLevelService } from './pvp-level.service';
 import { PvpRankingsService } from './pvp-rankings.service';
-import { formatFeedName } from './pvp-exporter.service';
+import { applyFormat, discriminantPrefixes } from './pvp-exporter.service';
 
 export interface ManualFeed {
   pokemonName: string;
@@ -56,75 +56,76 @@ export class PvpManualSearchService {
     const fullChain = fallbackChain.length ? fallbackChain : (dexNumber ? [dexNumber] : []);
     const baseChain = selectedDexes?.length ? selectedDexes : fullChain;
 
-    // Base stats del gamemaster — fuente correcta para calcular IVs
-    const baseAtk = speciesData?.baseStats?.atk;
-    const baseDef = speciesData?.baseStats?.def;
-    const baseHp  = speciesData?.baseStats?.hp;
+    // Cargar stats de cada miembro por dex (busqueda por p['dex'], cacheado)
+    const gm = await this.levels.fetchGameMaster();
+    const memberSpecies = baseChain.map(d => gm.find(p => p['dex'] === d));
+
+    const memberNames = memberSpecies.map(m => (m?.speciesId as string) ?? nameNorm);
+    const prefixMap = discriminantPrefixes(memberNames);
 
     const feeds: ManualFeed[] = [];
 
-    for (const { league, results } of leagueResults) {
-      const match = results.find(r =>
-        String(r.speciesId).toLowerCase() === nameNorm ||
-        r.name?.toLowerCase() === nameNorm
-      );
+    for (const member of memberSpecies) {
+      const memberDex = member?.['dex'] as number ?? 0;
+      const memberName: string = (member?.speciesId as string) ?? nameNorm;
+      const memberAtk = member?.baseStats?.atk;
+      const memberDef = member?.baseStats?.def;
+      const memberHp  = member?.baseStats?.hp;
 
-      const rank = match?.rank ?? 0;
-      const evolutionChain: number[] = baseChain;
+      for (const { league, results } of leagueResults) {
+        const match = results.find(r =>
+          String(r.speciesId).toLowerCase() === memberName.toLowerCase() ||
+          r.name?.toLowerCase() === memberName.toLowerCase()
+        );
+        const rank = match?.rank ?? 0;
 
-      let atkIV = 0, defIV = 15, hpIV = 15, lvmax = 40;
-      if (baseAtk && baseDef && baseHp) {
-        const ivResult = this.ivs.getRank1IVs(baseAtk, baseDef, baseHp, league.cp);
-        atkIV  = ivResult.atkIV;
-        defIV  = ivResult.defIV;
-        hpIV   = ivResult.hpIV;
-        lvmax  = Math.floor(ivResult.level);
+        let atkIV = 0, defIV = 15, hpIV = 15, lvmax = 40;
+        if (memberAtk && memberDef && memberHp) {
+          const ivResult = this.ivs.getRank1IVs(memberAtk, memberDef, memberHp, league.cp);
+          atkIV  = ivResult.atkIV;
+          defIV  = ivResult.defIV;
+          hpIV   = ivResult.hpIV;
+          lvmax  = Math.floor(ivResult.level);
+        }
+
+        feeds.push({
+          pokemonName: memberName,
+          dex: memberDex,
+          league: league.key,
+          rank,
+          evolutionChain: [memberDex],
+          feedData: {
+            name: applyFormat(memberName, league.key, rank || 0, 0, 'full', prefixMap.get(memberName)),
+            pokemons: [memberDex],
+            minAtk: atkIV, maxAtk: atkIV,
+            minDef: defIV, maxDef: defIV,
+            minSta: hpIV,  maxSta: hpIV,
+            level: 1,
+            lvmax,
+            notif: true,
+          },
+        });
       }
 
-      feeds.push({
-        pokemonName: speciesName,
-        dex: dexNumber,
-        league: league.key,
-        rank,
-        evolutionChain,
-        feedData: {
-          name: formatFeedName(speciesName, league.key, rank || 0, 0),
-          pokemons: evolutionChain.length ? evolutionChain : [dexNumber],
-          minAtk: atkIV,
-          maxAtk: atkIV,
-          minDef: defIV,
-          maxDef: defIV,
-          minSta: hpIV,
-          maxSta: hpIV,
-          level: 1,
-          lvmax,
-          notif: true,
-        },
-      });
-    }
-
-    if (activeLeagues.has('ML')) {
-      const evolutionChainMl: number[] = feeds[0]?.evolutionChain?.length
-        ? feeds[0].evolutionChain
-        : baseChain;
-
-      feeds.push({
-        pokemonName: speciesName,
-        dex: dexNumber,
-        league: 'ML',
-        rank: 1,
-        evolutionChain: evolutionChainMl,
-        feedData: {
-          name: formatFeedName(speciesName, 'ML', 1, 0),
-          pokemons: evolutionChainMl.length ? evolutionChainMl : [dexNumber],
-          minAtk: 15, maxAtk: 15,
-          minDef: 15, maxDef: 15,
-          minSta: 15, maxSta: 15,
-          level: 1,
-          lvmax: 50,
-          notif: true,
-        },
-      });
+      if (activeLeagues.has('ML')) {
+        feeds.push({
+          pokemonName: memberName,
+          dex: memberDex,
+          league: 'ML',
+          rank: 1,
+          evolutionChain: [memberDex],
+          feedData: {
+            name: applyFormat(memberName, 'ML', 1, 0, 'full', prefixMap.get(memberName)),
+            pokemons: [memberDex],
+            minAtk: 15, maxAtk: 15,
+            minDef: 15, maxDef: 15,
+            minSta: 15, maxSta: 15,
+            level: 1,
+            lvmax: 50,
+            notif: true,
+          },
+        });
+      }
     }
 
     return feeds;

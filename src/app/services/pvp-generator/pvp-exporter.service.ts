@@ -6,6 +6,78 @@ const LEAGUE_ABBR: Record<string, string> = { great: 'GL', ultra: 'UL', master: 
 export type NivelMode = 'base' | 'mid' | 'max';
 export const NIVEL_SUFFIX: Record<NivelMode, string> = { base: 'BAS', mid: 'MED', max: 'MAX' };
 
+export type FeedFormat = 'short' | 'rank' | 'km' | 'full';
+
+export function feedId(n: number): string {
+  return n < 100 ? String(n).padStart(2, '0') : String(n);
+}
+
+export function discriminantPrefixes(names: string[]): Map<string, string> {
+  const result = new Map<string, string>();
+  const groups = new Map<string, string[]>();
+  for (const name of names) {
+    const key = name.substring(0, 4).toLowerCase();
+    const g = groups.get(key) ?? [];
+    g.push(name);
+    groups.set(key, g);
+  }
+  for (const group of groups.values()) {
+    const unique = [...new Set(group.map(n => n.toLowerCase()))];
+    const pfx = unique.length === 1
+      ? unique[0].substring(0, 4)
+      : (() => {
+          const map = new Map<string, string>();
+          for (let i = 0; i < unique.length; i++) {
+            let len = 4;
+            for (let j = 0; j < unique.length; j++) {
+              if (i === j) continue;
+              let diff = 0;
+              while (diff < unique[i].length && diff < unique[j].length && unique[i][diff] === unique[j][diff]) diff++;
+              len = Math.max(len, Math.min(diff + 2, unique[i].length));
+            }
+            map.set(unique[i], unique[i].substring(0, len));
+          }
+          return map;
+        })();
+    for (const name of group) {
+      const key = typeof pfx === 'string' ? pfx : (pfx.get(name.toLowerCase()) ?? name.substring(0, 4).toLowerCase());
+      result.set(name, key);
+    }
+  }
+  return result;
+}
+
+export function applyFormat(
+  pokemon: string, league: string, rank: number, dist: number,
+  fmt: FeedFormat, prefix?: string,
+): string {
+  const pfx = prefix ?? pokemon.substring(0, 4).toLowerCase();
+  const lg = league.substring(0, 2).toUpperCase();
+  const rankStr = rank === 0 ? 'NR' : String(rank);
+  const distStr = dist === 0 ? 'UNLIM' : dist + 'km';
+  switch (fmt) {
+    case 'short': return `${pfx} ${lg}`;
+    case 'rank':  return `${pfx} ${lg} ${rankStr}`;
+    case 'km':    return `${pfx} ${lg} ${distStr}`;
+    default:      return `${pfx} ${lg} ${rankStr} - ${distStr}`;
+  }
+}
+
+export function applyFormatGrouped(
+  count: number, league: string, topRank: number, dist: number,
+  fmt: FeedFormat,
+): string {
+  const lg = league.substring(0, 2).toUpperCase();
+  const rankStr = topRank === 0 ? 'NR' : String(topRank);
+  const distStr = dist === 0 ? 'UNLIM' : dist + 'km';
+  switch (fmt) {
+    case 'short': return `x${count} ${lg}`;
+    case 'rank':  return `x${count} ${lg} ${rankStr}`;
+    case 'km':    return `x${count} ${lg} ${distStr}`;
+    default:      return `x${count} ${lg} ${rankStr} - ${distStr}`;
+  }
+}
+
 export interface FeedSource {
   pokemonName: string;
   league: string;
@@ -41,8 +113,12 @@ export function buildFeedRows(
   niveles: NivelMode[],
   distances: number[],
   groupByIvs: boolean,
+  format: FeedFormat = 'full',
+  startId: number = 1,
 ): FeedRowResolved[] {
   type Entry = { feed: FeedSource; nivel: NivelMode; level: number; lvmax: number; distance: number; key: string };
+
+  const prefixMap = discriminantPrefixes(feeds.map(f => f.pokemonName));
 
   const entries: Entry[] = [];
   for (const feed of feeds) {
@@ -73,14 +149,16 @@ export function buildFeedRows(
       })()
     : entries.map(e => [e]);
 
-  return groups.map(group => {
+  return groups.map((group, idx) => {
     const rep = group[0];
     const isGroup = group.length > 1;
     const topRank = isGroup ? Math.min(...group.map(e => e.feed.rank)) : rep.feed.rank;
     const suffix = ` - ${NIVEL_SUFFIX[rep.nivel]}`;
-    const label = isGroup
-      ? formatFeedNameGrouped(group.length, rep.feed.league, topRank, rep.distance) + suffix
-      : formatFeedName(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.distance) + suffix;
+    const id = feedId(startId + idx);
+    const baseName = isGroup
+      ? applyFormatGrouped(group.length, rep.feed.league, topRank, rep.distance, format)
+      : applyFormat(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.distance, format, prefixMap.get(rep.feed.pokemonName));
+    const label = baseName + suffix + ` #${id}`;
     const pokemons = [...new Set(group.flatMap(e => e.feed.pokemons as number[]))];
     return {
       label,

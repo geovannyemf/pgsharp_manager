@@ -33,7 +33,10 @@
                   (change)="togglePokemon(pokemon.id)"
                 />
                 <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
-                <span class="card-name">{{ pokemon.pokemon }}</span>
+                <div class="card-info">
+                  <span class="card-name">{{ pokemon.pokemon }}</span>
+                  <span class="card-sub">CP {{ pokemon.ivsLoading ? '...' : pokemon.cp }} &middot; LV {{ pokemon.level }}</span>
+                </div>
                 <div class="card-right">
                   <div class="iv-row">
                     <span class="iv-pill atk">{{ pokemon.atkIV ?? '?' }}</span>

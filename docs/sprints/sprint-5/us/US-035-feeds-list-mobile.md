@@ -25,7 +25,7 @@ La pantalla de Feeds Pokemon usa una tabla o layout horizontal que en mobile req
 - [x] En mobile la tabla/grid de feeds desaparece; aparece `.feeds-list` con una fila por feed
 - [x] Cada fila muestra: dot de liga (GL/UL/ML con color) + nombre del feed (ellipsis) + contador (pill redondeado)
 - [x] El dot de liga usa los estilos `.fld-gl`, `.fld-ul`, `.fld-ml` (circulo 28px con texto de liga)
-- [ ] Header de seccion con label "Feeds Pokemon" + count total
+- [x] Header de seccion con label "Feeds Pokemon" + count total
 - [ ] En desktop (> 768px) el layout actual no cambia
 
 ---

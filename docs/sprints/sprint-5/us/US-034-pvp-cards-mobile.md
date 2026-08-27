@@ -24,7 +24,7 @@ La tabla de resultados (`results-table`) tiene 7+ columnas (checkbox, rank, poke
 
 - [x] En mobile la tabla desaparece; en su lugar aparece `.card-list-mobile` con una card por fila
 - [x] Cada card muestra en la fila principal: rank badge + nombre + IVs coloreados (ATK/DEF/HP) + chevron
-- [ ] La subtitulo de la card muestra: `CP XXXX · LV XX`
+- [x] La subtitulo de la card muestra: `CP XXXX · LV XX`
 - [x] Una franja lateral de 3px indica la liga via CSS custom property `--card-lc`
 - [x] Rank badges: `rank-1` (dorado), `rank-2` (plata), `rank-3` (bronce), `rank-other` (gris) -- clases existentes
 - [x] Al tocar la card se expande y muestra: grid 3 celdas (CP / Nivel / Rank) + feeds como tags + botones "Detalle" y "Agregar a Feeds"

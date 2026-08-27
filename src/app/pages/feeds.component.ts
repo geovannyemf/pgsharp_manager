@@ -41,6 +41,10 @@ import { Feed } from '../models/state.model';
       @if (filtered().length === 0) {
         <div class="empty"><div class="empty-icon">&#128064;</div><div>Sin filtros configurados</div></div>
       } @else if (isMobile()) {
+        <div class="feeds-section-header">
+          <span class="fsh-label">Feeds Pokemon</span>
+          <span class="fsh-count">{{ filtered().length }} feeds</span>
+        </div>
         <div class="feeds-list">
           @for (f of filtered(); track f._i) {
             <div class="feed-item" [class.row-selected]="selected().has(f._i)">

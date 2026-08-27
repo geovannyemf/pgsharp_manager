@@ -240,6 +240,7 @@ interface GroupBlock {
       .manual-actions .btn { min-height: 44px; flex: 1; justify-content: center; }
       .manual-actions .btn-accent { background: var(--accent2); border-color: var(--accent2); color: #000; }
       .manual-feeds-count { display: none; }
+      .bm-footer-count { flex: 1; font-family: var(--mono); font-size: 12px; color: var(--muted); }
       /* config-panel apilado vertical */
       .config-panel { flex-direction: column; align-items: flex-start; gap: 10px; }
       .config-divider { width: 100%; height: 1px; }
@@ -247,6 +248,7 @@ interface GroupBlock {
       .pill { min-height: 36px; }
     }
     .manual-feeds-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+    .bm-footer-count { display: none; }
     /* Config panel inline */
     .config-panel {
       background: var(--surface2);
@@ -1252,9 +1254,9 @@ interface GroupBlock {
       <!-- Actions -->
       @if (pendingFeeds().length > 0) {
         <div class="manual-actions">
-          <button class="btn btn-accent bm-add-btn" (click)="addToFeeds()">Agregar a Feeds</button>
+          <span class="bm-footer-count">{{ totalExpanded }} feeds listos</span>
           <button class="btn" (click)="clearList()">Limpiar lista</button>
-          <span class="manual-feeds-count">{{ totalExpanded }} feeds listos</span>
+          <button class="btn btn-accent bm-add-btn" (click)="addToFeeds()">Agregar a Feeds</button>
         </div>
       }
 

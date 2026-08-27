@@ -3,7 +3,7 @@
 **Sprint:** 5
 **Story Points:** 2
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-019, US-037
 
 ---
@@ -24,13 +24,13 @@ Los "baby Pokemon" (Pichu, Cleffa, Magby, etc.) se excluyen porque solo salen de
 
 ## Acceptance Criteria
 
-- [ ] Al crear un feed para un Pokemon, `pokemons[]` incluye el Pokemon seleccionado + todas sus pre-evoluciones no-baby
-- [ ] Un baby Pokemon (solo obtenible por huevo) nunca se agrega automaticamente
-- [ ] Metagross -> pokemons: [Beldum, Metang, Metagross]
-- [ ] Metang -> pokemons: [Beldum, Metang]
-- [ ] Beldum -> pokemons: [Beldum]
-- [ ] Aplica tanto en busqueda individual como en importar lista (con o sin toggle "incluir cadena")
-- [ ] El toggle "incluir cadena" (US-037) sigue controlando si se crean feeds separados por miembro; esta US controla el contenido de `pokemons[]` dentro de cada feed
+- [x] Al crear un feed para un Pokemon, `pokemons[]` incluye el Pokemon seleccionado + todas sus pre-evoluciones no-baby
+- [x] Un baby Pokemon (solo obtenible por huevo) nunca se agrega automaticamente (filtrado via tag 'baby' en pvp-level.service.ts:253)
+- [x] Metagross -> pokemons: [Beldum, Metang, Metagross]
+- [x] Metang -> pokemons: [Beldum, Metang]
+- [x] Beldum -> pokemons: [Beldum]
+- [x] Aplica tanto en busqueda individual como en importar lista (con o sin toggle "incluir cadena")
+- [x] El toggle "incluir cadena" (US-037) sigue controlando si se crean feeds separados por miembro; esta US controla el contenido de `pokemons[]` dentro de cada feed
 
 ---
 

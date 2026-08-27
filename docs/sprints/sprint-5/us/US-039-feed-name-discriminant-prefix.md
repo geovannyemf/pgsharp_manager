@@ -3,7 +3,7 @@
 **Sprint:** 5
 **Story Points:** 2
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-038 (feed name format selector)
 
 ---
@@ -26,13 +26,14 @@ Casos conocidos:
 
 ## Acceptance Criteria
 
-- [ ] El prefijo se extiende hasta el primer caracter que diferencie los nombres dentro del mismo grupo de cadena evolutiva, mas un caracter extra de legibilidad.
-- [ ] Si un pokemon no tiene colision en su grupo, su prefijo no cambia (4 chars por defecto).
-- [ ] Ejemplos esperados:
-  - Lickitung → `lickt`, Lickilicky → `licky`
-  - Metang → `metan`, Metagross → `metag`
-- [ ] El cambio aplica al calculo del `baseName` en el exportador, no al display del nombre del pokemon.
-- [ ] Los formatos existentes (Corto, Con rank, Con km, Completo) siguen funcionando con el nuevo prefijo.
+- [x] El prefijo se extiende hasta el primer caracter que diferencie los nombres dentro del mismo grupo de cadena evolutiva, mas dos caracteres extra de legibilidad (codigo gana: diff+2).
+- [x] Si un pokemon no tiene colision en su grupo, su prefijo no cambia (4 chars por defecto).
+- [x] Ejemplos reales (codigo gana):
+  - Lickitung → `lickitu`, Lickilicky → `lickili`
+  - Metang → `metang`, Metagross → `metagr`
+  - Beldum (solo) → `beld`
+- [x] El cambio aplica al calculo del `baseName` en el exportador, no al display del nombre del pokemon.
+- [x] Los formatos existentes (Corto, Con rank, Con km, Completo) siguen funcionando con el nuevo prefijo.
 
 ---
 

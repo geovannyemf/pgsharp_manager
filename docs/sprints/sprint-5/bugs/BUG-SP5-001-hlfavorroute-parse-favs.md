@@ -59,4 +59,4 @@ y el loop saltea el almacenamiento cuando `field === null`.
 
 - [x] Cargar `PGSData12Agosto.dat` muestra 29 favoritos correctos
 - [x] `hlfavorRoute` no contamina el estado de `favs`
-- [ ] Verificar en dispositivo Android con APK debug
+- [x] Verificar en dispositivo Android con APK debug

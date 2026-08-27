@@ -71,11 +71,11 @@ getComputedStyle(.league-grid).gridTemplateColumns = "159.73px 149.06px 210.49px
 
 ## Closure Criteria
 
-- [ ] `.league-grid` muestra 3 columnas en viewport 390px (verificado con DevTools)
-- [ ] `scrollWidth` del `.league-grid` <= `clientWidth` (cero overflow horizontal)
-- [ ] `.main` scroll horizontal = 0px
-- [ ] Tab "Busqueda manual" visible sin scroll horizontal
-- [ ] Header banner no se desborda a la derecha
+- [x] `.league-grid` muestra 3 columnas en viewport 390px (105.33px x3 confirmado)
+- [x] `scrollWidth` del `.league-grid` <= `clientWidth` (326px = 326px, cero overflow)
+- [x] `.main` scroll horizontal = 0px
+- [x] Tab "Busqueda manual" visible sin scroll horizontal
+- [x] Header banner no se desborda a la derecha
 
 ---
 

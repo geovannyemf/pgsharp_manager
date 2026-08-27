@@ -3,7 +3,7 @@
 **Sprint:** 5
 **Story Points:** 5
 **Priority:** High
-**Status:** In Progress
+**Status:** Done
 **Dependencies:** US-033
 
 ---

@@ -3,7 +3,7 @@
 **Sprint:** 5
 **Story Points:** 3
 **Priority:** High
-**Status:** In Progress
+**Status:** Done
 **Dependencies:** US-032
 
 ---
@@ -22,14 +22,14 @@ En mobile los filtros del PVP Generator (`options-form`) quedan en una fila hori
 
 ## Acceptance Criteria
 
-- [ ] El selector de ligas muestra un grid 3x3 de chips con icono + nombre; touch target minimo 44x44px
-- [ ] Los chips de liga tienen estado activo por color: GL=rojo, UL=cyan, ML=dorado
-- [ ] La fila de Dist muestra pills horizontales con label "Dist" a la izquierda (44px fijo)
-- [ ] La fila de Nivel muestra pills horizontales con label "Nivel" a la izquierda
-- [ ] El toggle "Agrupar IVs" conserva su card verde con descripcion y toggle identico al desktop
-- [ ] El boton "Buscar Pokemon Disponibles" ocupa 100% del ancho disponible
-- [ ] En desktop (> 768px) el layout actual no cambia
-- [ ] Cero scroll horizontal en la pagina -- `.league-grid` no desborda su contenedor (BUG-SP5-004)
+- [x] El selector de ligas muestra un grid 3x3 de chips con icono + nombre; touch target minimo 44x44px
+- [x] Los chips de liga tienen estado activo por color: GL=rojo, UL=cyan, ML=dorado
+- [x] La fila de Dist muestra pills horizontales con label "Dist" a la izquierda (44px fijo)
+- [x] La fila de Nivel muestra pills horizontales con label "Nivel" a la izquierda
+- [x] El toggle "Agrupar IVs" conserva su card verde con descripcion y toggle identico al desktop
+- [x] El boton "Buscar Pokemon Disponibles" ocupa 100% del ancho disponible
+- [x] En desktop (> 768px) el layout actual no cambia
+- [x] Cero scroll horizontal en la pagina -- `.league-grid` no desborda su contenedor (BUG-SP5-004)
 
 ---
 

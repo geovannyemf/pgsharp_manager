@@ -42,7 +42,7 @@ const TIMEZONES = [
       @if (filtered().length === 0) {
         <div class="empty"><div class="empty-icon">&#128205;</div><div>No hay puntos. Agrega uno o carga un .dat</div></div>
       } @else {
-        <table class="tbl">
+        <div class="tbl-wrap"><table class="tbl">
           <thead><tr><th>#</th><th>Nombre</th><th>Latitud</th><th>Longitud</th><th>Zona horaria</th><th>Acciones</th></tr></thead>
           <tbody>
             @for (fav of filtered(); track fav._i) {
@@ -61,7 +61,7 @@ const TIMEZONES = [
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       }
     </div>
 

@@ -1,0 +1,403 @@
+<title>PVP Import — Evo Selector</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap">
+
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2128;
+    --border: #2a2d35;
+    --accent: #00e5a0;
+    --accent2: #0099ff;
+    --warn: #ff6b35;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --danger: #ef4444;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --accent-soft: rgba(0,229,160,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 56px;
+    gap: 36px;
+    font-size: 14px;
+  }
+
+  .mockup-section { width: 375px; max-width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+  .state-divider { width: 375px; max-width: 100%; display: flex; align-items: center; gap: 10px; }
+  .state-divider hr { flex: 1; border: none; border-top: 1px dashed var(--border); }
+  .state-divider span {
+    font-family: var(--mono); font-size: 9px; color: var(--muted);
+    letter-spacing: 1px; white-space: nowrap; text-transform: uppercase;
+  }
+
+  .annotation {
+    font-family: var(--mono); font-size: 10px; color: var(--warn);
+    display: flex; align-items: flex-start; gap: 5px; line-height: 1.5;
+  }
+  .annotation::before { content: '→'; flex-shrink: 0; }
+
+  .phone {
+    width: 375px; max-width: 100%; background: var(--surface);
+    border-radius: 12px; border: 1px solid var(--border);
+    overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 12px; gap: 8px; height: 56px;
+  }
+  .logo { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; flex: 1; }
+  .topbar-badge {
+    font-family: var(--mono); font-size: 10px; padding: 3px 8px;
+    border-radius: 4px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+  }
+
+  .content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* import-panel — real */
+  .import-panel {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px; display: flex; flex-direction: column;
+    gap: 10px; position: relative; overflow: hidden;
+  }
+  .import-panel::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), #8b5cf6, #3ecf8e); opacity: 0.6;
+  }
+  .import-label {
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent); font-family: var(--mono); opacity: 0.7;
+  }
+
+  /* checkbox row — nuevo, minimalista */
+  .checkbox-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 6px;
+    cursor: pointer; user-select: none;
+  }
+  .checkbox-row:hover { border-color: var(--accent); }
+  .cb-box {
+    width: 16px; height: 16px; border-radius: 3px;
+    border: 1.5px solid var(--border); background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 10px; transition: all .15s;
+  }
+  .checkbox-row.checked .cb-box {
+    background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700;
+  }
+  .cb-label { font-size: 12px; font-weight: 600; color: var(--text); flex: 1; }
+  .cb-sub   { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+  /* preview-list/item — real */
+  .preview-list { display: flex; flex-direction: column; gap: 5px; }
+  .preview-item {
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px;
+  }
+  .preview-item.ok   { border-color: rgba(0,229,160,0.35);  background: rgba(0,229,160,0.05); }
+  .preview-item.warn { border-color: rgba(255,107,53,0.35); background: rgba(255,107,53,0.05); }
+  .preview-item.err  { border-color: rgba(239,68,68,0.3);   background: rgba(239,68,68,0.05); }
+
+  .item-row { display: flex; align-items: center; gap: 10px; }
+  .preview-icon { font-size: 13px; width: 16px; text-align: center; flex-shrink: 0; }
+  .preview-name { flex: 1; font-weight: 600; }
+  .preview-dex  { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .preview-err-label { font-size: 11px; color: var(--danger); font-family: var(--mono); }
+
+  /* evo-chain — nuevo */
+  .evo-chain {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    padding-top: 6px; border-top: 1px solid rgba(0,229,160,0.12);
+  }
+  .evo-label {
+    font-family: var(--mono); font-size: 9px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted); flex-shrink: 0; margin-right: 2px;
+  }
+  /* chips solo informativos en modo exacto (no clickeables) */
+  .evo-chip-info {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    opacity: 0.4;
+  }
+  .evo-chip-info.you {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent); opacity: 1;
+  }
+  /* chips cuando se muestra toda la cadena (clickeables) */
+  .evo-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 4px; cursor: pointer; user-select: none;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s, color 0.15s;
+    border: 1px solid transparent;
+  }
+  .evo-chip.off { background: var(--surface); border-color: var(--border); color: var(--muted); opacity: 0.5; }
+  .evo-chip.on  { background: rgba(0,229,160,0.10); border-color: var(--accent); color: var(--accent); }
+  .chip-check {
+    width: 11px; height: 11px; border-radius: 2px; border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center; font-size: 8px; flex-shrink: 0;
+  }
+  .evo-chip.on .chip-check::after { content: '✓'; }
+  .chip-you {
+    font-size: 8px; background: var(--accent2); color: #fff; border-radius: 3px;
+    padding: 1px 4px; letter-spacing: 0.4px; font-weight: 700; text-transform: uppercase; font-family: var(--mono);
+  }
+
+  /* suggest — real */
+  .suggest-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .suggest-label { font-size: 11px; color: var(--warn); font-style: italic; font-family: var(--mono); }
+  .suggest-select {
+    background: var(--surface); border: 1px solid var(--warn); border-radius: 4px;
+    color: var(--warn); font-size: 11px; font-weight: 700; padding: 2px 8px;
+    cursor: pointer; outline: none; font-family: var(--mono);
+  }
+
+  /* preview-actions — real */
+  .preview-actions {
+    display: flex; gap: 8px; align-items: center;
+    padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .preview-summary { margin-left: auto; font-size: 11px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+
+  /* btn — real */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); font-size: 13px; cursor: pointer; transition: all .15s;
+    font-family: var(--sans); min-height: 44px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-accent { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  .btn-accent:hover { background: #00ffb3; border-color: #00ffb3; }
+</style>
+
+<!-- ── ESTADO 1: default (solo exacto, checkbox OFF) ── -->
+<div class="state-divider">
+  <hr><span>Default — solo el pokemon exacto</span><hr>
+</div>
+
+<div class="mockup-section">
+  <div class="phone">
+    <div class="topbar">
+      <span class="logo">PVP Generator</span>
+      <span class="topbar-badge">Importar lista</span>
+    </div>
+    <div class="content">
+      <div class="import-panel">
+        <span class="import-label">Resultado del analisis</span>
+
+        <!-- Checkbox "Incluir cadena evolutiva" — OFF por default -->
+        <div class="checkbox-row" id="cb1" onclick="toggleCb('cb1','list1')">
+          <div class="cb-box"></div>
+          <div style="display:flex;flex-direction:column;gap:1px;flex:1">
+            <span class="cb-label">Incluir cadena evolutiva</span>
+            <span class="cb-sub">Agrega evoluciones al feed automaticamente</span>
+          </div>
+        </div>
+
+        <div class="preview-list" id="list1">
+
+          <!-- Primeape — exacto: solo muestra el chip "tu", resto informativo atenuado -->
+          <div class="preview-item ok">
+            <div class="item-row">
+              <span class="preview-icon" style="color:#00e5a0">&#10003;</span>
+              <span class="preview-name">Primeape</span>
+              <span class="preview-dex">#57</span>
+            </div>
+            <div class="evo-chain exact" data-exact>
+              <span class="evo-label">Cadena</span>
+              <span class="evo-chip-info">Mankey</span>
+              <span class="evo-chip-info you">Primeape</span>
+              <span class="evo-chip-info">Annihilape</span>
+            </div>
+          </div>
+
+          <!-- Magikarp — exacto -->
+          <div class="preview-item ok">
+            <div class="item-row">
+              <span class="preview-icon" style="color:#00e5a0">&#10003;</span>
+              <span class="preview-name">Magikarp</span>
+              <span class="preview-dex">#129</span>
+            </div>
+            <div class="evo-chain exact" data-exact>
+              <span class="evo-label">Cadena</span>
+              <span class="evo-chip-info you">Magikarp</span>
+              <span class="evo-chip-info">Gyarados</span>
+            </div>
+          </div>
+
+          <!-- Sugerencia -->
+          <div class="preview-item warn">
+            <div class="item-row">
+              <span class="preview-icon" style="color:var(--warn)">?</span>
+              <span class="preview-name" style="color:var(--warn)">Feralligatr</span>
+            </div>
+            <div class="suggest-wrap">
+              <span class="suggest-label">quisiste decir?</span>
+              <select class="suggest-select"><option>Feraligatr #160</option></select>
+            </div>
+          </div>
+
+          <!-- No encontrado -->
+          <div class="preview-item err">
+            <div class="item-row">
+              <span class="preview-icon" style="color:var(--danger)">&#10005;</span>
+              <span class="preview-name" style="color:var(--danger)">Swmpert</span>
+              <span class="preview-err-label">no encontrado</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="preview-actions">
+          <button class="btn btn-accent">Importar 2 Pokemon</button>
+          <button class="btn">Cancelar</button>
+          <span class="preview-summary">2 OK &middot; 1 sug &middot; 1 error</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="annotation">Default: checkbox OFF = solo el dex exacto que escribio el usuario.</div>
+  <div class="annotation">Cadena visible pero atenuada — informativa, no interactiva. El chip cyan = "el que escribiste".</div>
+</div>
+
+<!-- ── ESTADO 2: checkbox ON — toda la cadena seleccionable ── -->
+<div class="state-divider">
+  <hr><span>Con cadena evolutiva activada</span><hr>
+</div>
+
+<div class="mockup-section">
+  <div class="phone">
+    <div class="topbar">
+      <span class="logo">PVP Generator</span>
+      <span class="topbar-badge">Importar lista</span>
+    </div>
+    <div class="content">
+      <div class="import-panel">
+        <span class="import-label">Resultado del analisis</span>
+
+        <!-- Checkbox ON -->
+        <div class="checkbox-row checked">
+          <div class="cb-box">&#10003;</div>
+          <div style="display:flex;flex-direction:column;gap:1px;flex:1">
+            <span class="cb-label">Incluir cadena evolutiva</span>
+            <span class="cb-sub">Agrega evoluciones al feed automaticamente</span>
+          </div>
+        </div>
+
+        <div class="preview-list">
+
+          <!-- Primeape: base OFF, resto ON -->
+          <div class="preview-item ok">
+            <div class="item-row">
+              <span class="preview-icon" style="color:#00e5a0">&#10003;</span>
+              <span class="preview-name">Primeape</span>
+              <span class="preview-dex">#57</span>
+            </div>
+            <div class="evo-chain">
+              <span class="evo-label">Cadena</span>
+              <div class="evo-chip off" onclick="toggleChip(this)">
+                <div class="chip-check"></div>Mankey
+              </div>
+              <div class="evo-chip on" onclick="toggleChip(this)">
+                <div class="chip-check"></div>Primeape<span class="chip-you">tu</span>
+              </div>
+              <div class="evo-chip on" onclick="toggleChip(this)">
+                <div class="chip-check"></div>Annihilape
+              </div>
+            </div>
+          </div>
+
+          <!-- Magikarp: base OFF, Gyarados ON -->
+          <div class="preview-item ok">
+            <div class="item-row">
+              <span class="preview-icon" style="color:#00e5a0">&#10003;</span>
+              <span class="preview-name">Magikarp</span>
+              <span class="preview-dex">#129</span>
+            </div>
+            <div class="evo-chain">
+              <span class="evo-label">Cadena</span>
+              <div class="evo-chip off" onclick="toggleChip(this)">
+                <div class="chip-check"></div>Magikarp<span class="chip-you">tu</span>
+              </div>
+              <div class="evo-chip on" onclick="toggleChip(this)">
+                <div class="chip-check"></div>Gyarados
+              </div>
+            </div>
+          </div>
+
+          <!-- Eevee: bifurcacion, base OFF, 8 eeveelutions ON -->
+          <div class="preview-item ok">
+            <div class="item-row">
+              <span class="preview-icon" style="color:#00e5a0">&#10003;</span>
+              <span class="preview-name">Eevee</span>
+              <span class="preview-dex">#133</span>
+            </div>
+            <div class="evo-chain">
+              <span class="evo-label">Cadena</span>
+              <div class="evo-chip off" onclick="toggleChip(this)"><div class="chip-check"></div>Eevee<span class="chip-you">tu</span></div>
+              <div class="evo-chip on" onclick="toggleChip(this)"><div class="chip-check"></div>Vaporeon</div>
+              <div class="evo-chip on" onclick="toggleChip(this)"><div class="chip-check"></div>Jolteon</div>
+              <div class="evo-chip on" onclick="toggleChip(this)"><div class="chip-check"></div>Flareon</div>
+              <div class="evo-chip on" onclick="toggleChip(this)"><div class="chip-check"></div>Espeon</div>
+              <div class="evo-chip on" onclick="toggleChip(this)"><div class="chip-check"></div>Umbreon</div>
+              <div class="evo-chip on" onclick="toggleChip(this)"><div class="chip-check"></div>Leafeon</div>
+              <div class="evo-chip on" onclick="toggleChip(this)"><div class="chip-check"></div>Glaceon</div>
+              <div class="evo-chip on" onclick="toggleChip(this)"><div class="chip-check"></div>Sylveon</div>
+            </div>
+          </div>
+
+          <!-- Sugerencia -->
+          <div class="preview-item warn">
+            <div class="item-row">
+              <span class="preview-icon" style="color:var(--warn)">?</span>
+              <span class="preview-name" style="color:var(--warn)">Feralligatr</span>
+            </div>
+            <div class="suggest-wrap">
+              <span class="suggest-label">quisiste decir?</span>
+              <select class="suggest-select"><option>Feraligatr #160</option></select>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="preview-actions">
+          <button class="btn btn-accent">Importar 3 Pokemon</button>
+          <button class="btn">Cancelar</button>
+          <span class="preview-summary">3 OK &middot; 1 sug &middot; 1 error</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="annotation">Checkbox ON: chips interactivos. Base OFF por default, evoluciones ON. El usuario ajusta lo que quiera.</div>
+  <div class="annotation">Babies nunca aparecen — son regla de dominio, no opcion del usuario.</div>
+</div>
+
+<script>
+  function toggleChip(chip) {
+    chip.classList.toggle('on');
+    chip.classList.toggle('off');
+  }
+
+  function toggleCb(cbId, listId) {
+    const cb = document.getElementById(cbId);
+    const isChecked = cb.classList.toggle('checked');
+    cb.querySelector('.cb-box').textContent = isChecked ? '✓' : '';
+
+    // En el estado 1 interactivo: al activar, convertir chips info en chips clickeables
+    // (solo ilustrativo — en el mockup el estado 2 es estatico aparte)
+  }
+</script>

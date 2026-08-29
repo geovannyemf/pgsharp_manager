@@ -2,7 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { PvpApiService } from './pvp-api.service';
 import { PvpTransformerService } from './pvp-transformer.service';
 import { NotifService } from '../notif.service';
-import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
+import { PvpRanking, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
+import { CupNotAvailableError } from './pvp-rankings.service';
 
 @Injectable({ providedIn: 'root' })
 export class PvpRankingService {
@@ -12,36 +13,35 @@ export class PvpRankingService {
 
   async fetchLeagueRankings(
     cup: string,
+    cpLimit: number = 1500,
     topN: number = 10,
-    minLevel: number = 1,
-    maxLevel: number = 51,
-    onProgress?: (message: string, type: 'ok' | 'error') => void
+    onProgress?: (cupName: string, status: 'loading' | 'ok' | 'error') => void
   ): Promise<PvpRanking[]> {
     try {
-      onProgress?.(`Obteniendo datos de ${cup}...`, 'ok');
-      const rawData = await this.api.getLeagueRankings(cup, topN, minLevel, maxLevel);
+      onProgress?.(cup, 'loading');
+      const rawData = await this.api.getLeagueRankings(cup, cpLimit, topN);
       const transformed = this.transformer.transform(rawData, cup);
-      onProgress?.(`✓ ${cup}: ${topN} pokémon obtenidos`, 'ok');
+      onProgress?.(cup, 'ok');
       return transformed;
     } catch (error) {
-      onProgress?.(`✗ ${cup}: error al obtener datos`, 'error');
+      onProgress?.(cup, 'error');
       throw error;
     }
   }
 
   async fetchMultipleLeagues(
-    cups: string[],
+    cups: CupDefinition[],
     topN: number = 10,
-    onProgress?: (message: string, type: 'ok' | 'error') => void
+    onProgress?: (cupName: string, status: 'loading' | 'ok' | 'error') => void
   ): Promise<Map<string, PvpRanking[]>> {
     const results = new Map<string, PvpRanking[]>();
 
     for (const cup of cups) {
       try {
-        const rankings = await this.fetchLeagueRankings(cup, topN, 1, 51, onProgress);
-        results.set(cup, rankings);
+        const rankings = await this.fetchLeagueRankings(cup.name, cup.league, topN, onProgress);
+        results.set(cup.name, rankings);
       } catch (error) {
-        console.error(`Failed to fetch ${cup}:`, error);
+        console.error(`Failed to fetch ${cup.name}:`, error);
       }
     }
 

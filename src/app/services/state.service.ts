@@ -1,5 +1,6 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { AppState, Fav, Feed, Raid, Quest } from '../models/state.model';
+import { FarmSpot } from '../models/farm-spot.model';
 
 @Injectable({ providedIn: 'root' })
 export class StateService {
@@ -8,6 +9,7 @@ export class StateService {
     feeds: [],
     raids: [],
     quests: [],
+    farmSpots: [],
     rawDat: null,
   });
 
@@ -15,6 +17,7 @@ export class StateService {
   readonly feeds = computed(() => this._state().feeds);
   readonly raids = computed(() => this._state().raids);
   readonly quests = computed(() => this._state().quests);
+  readonly farmSpots = computed(() => this._state().farmSpots);
   readonly rawDat = computed(() => this._state().rawDat);
 
   readonly favZones = computed(() => new Set(this._state().favs.map(f => f.tz)).size);
@@ -68,6 +71,44 @@ export class StateService {
     this.saveLocal();
   }
 
+  setFarmSpots(spots: FarmSpot[]) { this._state.update(s => ({ ...s, farmSpots: spots })); this.saveLocal(); }
+  addFarmSpot(spot: FarmSpot) { this._state.update(s => ({ ...s, farmSpots: [...s.farmSpots, spot] })); this.saveLocal(); }
+  updateFarmSpot(idx: number, spot: FarmSpot) {
+    this._state.update(s => { const farmSpots = [...s.farmSpots]; farmSpots[idx] = spot; return { ...s, farmSpots }; });
+    this.saveLocal();
+  }
+  deleteFarmSpot(idx: number) { this._state.update(s => ({ ...s, farmSpots: s.farmSpots.filter((_, i) => i !== idx) })); this.saveLocal(); }
+
+  addFarmSpotsToFavs(spots: FarmSpot[]) {
+    const existing = this._state().favs;
+    const toAdd = spots.filter(sp =>
+      !existing.some(f => f.name === sp.name && f.lat === sp.lat && f.lng === sp.lng)
+    ).map(sp => ({ name: sp.name, lat: sp.lat, lng: sp.lng, tz: sp.tz }));
+    if (toAdd.length) this.setFavs([...existing, ...toAdd]);
+    this._state.update(s => ({
+      ...s,
+      farmSpots: s.farmSpots.map(fs =>
+        spots.some(sp => sp.name === fs.name && sp.lat === fs.lat && sp.lng === fs.lng)
+          ? { ...fs, isFav: true }
+          : fs
+      )
+    }));
+    this.saveLocal();
+  }
+
+  replaceFavsFromSpots(spots: FarmSpot[]) {
+    const newFavs = spots.map(sp => ({ name: sp.name, lat: sp.lat, lng: sp.lng, tz: sp.tz }));
+    this._state.update(s => ({
+      ...s,
+      favs: newFavs,
+      farmSpots: s.farmSpots.map(fs => ({
+        ...fs,
+        isFav: newFavs.some(f => f.name === fs.name && f.lat === fs.lat && f.lng === fs.lng),
+      })),
+    }));
+    this.saveLocal();
+  }
+
   // FIX-2: Persistir rawDat en localStorage
   setRawDat(dat: Uint8Array) {
     this._state.update(s => ({ ...s, rawDat: dat }));
@@ -78,7 +119,7 @@ export class StateService {
   saveLocal() {
     try {
       const s = this._state();
-      const data: any = { favs: s.favs, feeds: s.feeds, raids: s.raids, quests: s.quests };
+      const data: any = { favs: s.favs, feeds: s.feeds, raids: s.raids, quests: s.quests, farmSpots: s.farmSpots.filter(fs => fs.source === 'custom') };
 
       if (s.rawDat) {
         let binary = '';
@@ -113,7 +154,7 @@ export class StateService {
           }
         }
 
-        this._state.update(s => ({ ...s, favs: p.favs || [], feeds: p.feeds || [], raids: p.raids || [], quests: p.quests || [], rawDat }));
+        this._state.update(s => ({ ...s, favs: p.favs || [], feeds: p.feeds || [], raids: p.raids || [], quests: p.quests || [], farmSpots: p.farmSpots || [], rawDat }));
       }
     } catch {
       localStorage.removeItem('pgsharp_mgr');
@@ -128,9 +169,11 @@ export class StateService {
   parseDat(data: Uint8Array) {
     const text = new TextDecoder('utf-8', { fatal: false }).decode(data);
     // Sort longest-first so 'hlfeedsraid' is found before 'hlfeeds'
-    const sections: { key: string; field: keyof AppState }[] = [
+    // field: null = blocker (consume the range but don't store)
+    const sections: { key: string; field: keyof AppState | null }[] = [
       { key: 'hlfeedsquest', field: 'quests' },
       { key: 'hlfeedsraid', field: 'raids' },
+      { key: 'hlfavorRoute', field: null },  // blocker: must precede 'hlfavor'
       { key: 'hlfavor', field: 'favs' },
       { key: 'hlfeeds', field: 'feeds' },
     ];
@@ -147,7 +190,7 @@ export class StateService {
       try {
         const end = this.findJsonEnd(js, js[0]);
         if (end !== -1) {
-          (updates as any)[field] = JSON.parse(js.slice(0, end + 1));
+          if (field !== null) (updates as any)[field] = JSON.parse(js.slice(0, end + 1));
           foundRanges.push([idx, idx + key.length + jsonStart + end + 1]);
         }
       } catch {}
@@ -235,9 +278,9 @@ export class StateService {
       const newJsonBytes = enc.encode(JSON.stringify(data));
       const oldEnd = jsonByteStart + jsonEnd + 1;
 
-      // FIX-7: Los 2 bytes de longitud están en posición: idx + keyBytes.length + 1, +2
-      // Estructura: [0x74] [len_hi] [len_lo] [JSON]
-      const lengthBytePos = idx + keyBytes.length + 1;
+      // El patron Java serialization es siempre: [t][len_hi][len_lo][JSON]
+      // El '[' esta en jsonByteStart, entonces len_hi/len_lo estan en jsonByteStart-2 y jsonByteStart-1
+      const lengthBytePos = jsonByteStart - 2;
 
       replacements.push({
         idx: jsonByteStart,

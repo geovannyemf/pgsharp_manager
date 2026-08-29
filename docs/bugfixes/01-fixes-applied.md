@@ -15,6 +15,8 @@ Se aplicaron 3 fixes críticos para resolver corrupción de datos en `exportDat(
 | FIX-1: Word-boundary check | +15 | CRÍTICA | ✅ Aplicado |
 | FIX-2: Persistencia rawDat | +40 | CRÍTICA | ✅ Aplicado |
 | FIX-3: Buscar en bytes | +80 | CRÍTICA | ✅ Aplicado |
+| FIX-9a: Verificar 0x74 en modo bytes (exportDat) | +1 | CRÍTICA | ✅ Aplicado |
+| FIX-9b: Verificar char 't' en modo texto (parseDat) — BUG-UL-002 | +1 | CRÍTICA | ✅ Aplicado |
 
 ---
 
@@ -345,6 +347,7 @@ Resultado esperado: Archivos idénticos
 | BUG-01: Feeds mezclados con Quests | "Venuzaur 10km" aparece en Feeds | ✅ Feeds contiene solo 8 elementos correctos |
 | BUG-02: rawDat no persiste | Cada sesión hay que recargar .dat | ✅ rawDat persiste en localStorage |
 | Exportación corrupta | Archivo exportado pierde 3 secciones | ✅ Todas las 4 secciones se exportan correctamente |
+| BUG-UL-002: Crash en favoritos | `hlfavor` leía datos de `hlfavorRoute`, Go crasheaba | ✅ `findKeyIndex()` verifica char 't' post-key |
 
 ---
 

@@ -38,6 +38,14 @@
 | US-15 | Como usuario, quiero ver y gestionar mis filtros de misiones de PokeStop | Alta |
 | US-16 | Como usuario, quiero configurar el pokémon recompensa (por ID) y distancia | Alta |
 
+### EP-07 Farm Spots
+| ID | User Story | Prioridad |
+|----|-----------|-----------|
+| US-016 | Como usuario, quiero ver una lista curada de los mejores lugares para farmear (gyms, nidos, raids, stops) | Alta |
+| US-017 | Como usuario, quiero agregar mis propios spots manualmente o via importacion JSON | Alta |
+| US-018 | Como usuario, quiero seleccionar spots y agregarlos a Favoritos para exportarlos al .dat de PGSharp | Alta |
+| US-019 | Como usuario, quiero ver metadata de cada spot (stops, gyms, spawn rate, comunidad, hora pico, hora local) solo dentro de la app | Media |
+
 ### EP-06 Herramientas
 | ID | User Story | Prioridad |
 |----|-----------|-----------|

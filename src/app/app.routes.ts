@@ -7,6 +7,7 @@ import { ImportComponent } from './pages/import.component';
 import { RawComponent } from './pages/raw.component';
 import { ValidateComponent } from './pages/validate.component';
 import { PvpGeneratorComponent } from './pages/pvp-generator/pvp-generator.component';
+import { FarmSpotsComponent } from './pages/farm-spots/farm-spots.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'favs', pathMatch: 'full' },
@@ -18,4 +19,5 @@ export const routes: Routes = [
   { path: 'raw', component: RawComponent },
   { path: 'validate', component: ValidateComponent },
   { path: 'pvp-generator', component: PvpGeneratorComponent },
+  { path: 'farm-spots', component: FarmSpotsComponent },
 ];

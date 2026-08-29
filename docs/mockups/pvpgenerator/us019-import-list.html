@@ -1,0 +1,798 @@
+<title>US-019 — Importar Lista Pokemon</title>
+<style>
+@import url('data:text/css,');
+
+:root {
+  --bg:        #0d1117;
+  --bg2:       #161b24;
+  --bg3:       #1e2535;
+  --border:    #2a3348;
+  --border2:   #3a4560;
+  --text:      #e2e8f0;
+  --muted:     #64748b;
+  --accent:    #00d4ff;
+  --accent-soft: rgba(0,212,255,0.10);
+  --accent-glow: rgba(0,212,255,0.25);
+  --gl:        #39d98a;
+  --gl-soft:   rgba(57,217,138,0.12);
+  --ul:        #8b5cf6;
+  --ul-soft:   rgba(139,92,246,0.12);
+  --ml:        #f59e0b;
+  --ml-soft:   rgba(245,158,11,0.12);
+  --dist:      #fbbf24;
+  --dist-soft: rgba(251,191,36,0.10);
+  --ok:        #39d98a;
+  --warn:      #f59e0b;
+  --err:       #ef4444;
+  --err-soft:  rgba(239,68,68,0.10);
+  --radius:    10px;
+  --radius-sm: 6px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:        #f0f4ff;
+    --bg2:       #ffffff;
+    --bg3:       #e8edf8;
+    --border:    #c8d3e8;
+    --border2:   #a0b0cc;
+    --text:      #1a2035;
+    --muted:     #6b7a99;
+    --accent-soft: rgba(0,150,200,0.10);
+    --accent-glow: rgba(0,150,200,0.20);
+    --gl-soft:   rgba(20,160,90,0.10);
+    --ul-soft:   rgba(100,60,200,0.10);
+    --ml-soft:   rgba(200,120,0,0.10);
+    --dist-soft: rgba(200,150,0,0.10);
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f0f4ff; --bg2: #ffffff; --bg3: #e8edf8;
+  --border: #c8d3e8; --border2: #a0b0cc;
+  --text: #1a2035; --muted: #6b7a99;
+  --accent-soft: rgba(0,150,200,0.10);
+  --accent-glow: rgba(0,150,200,0.20);
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --bg2: #161b24; --bg3: #1e2535;
+  --border: #2a3348; --border2: #3a4560;
+  --text: #e2e8f0; --muted: #64748b;
+  --accent-soft: rgba(0,212,255,0.10);
+  --accent-glow: rgba(0,212,255,0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 16px;
+}
+
+.shell {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Header */
+.page-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-family: 'Courier New', monospace;
+  margin-bottom: 6px;
+  opacity: 0.7;
+}
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+.page-title span { color: var(--accent); }
+
+/* Panel container */
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.3), 0 0 0 0.5px var(--border2);
+}
+
+/* Section divider */
+.panel-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-section:last-child { border-bottom: none; }
+
+/* League + distance chips */
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  transition: opacity .15s;
+  user-select: none;
+}
+.chip-gl   { background: var(--gl-soft);   color: var(--gl);   border-color: var(--gl); }
+.chip-ul   { background: var(--ul-soft);   color: var(--ul);   border-color: var(--ul); }
+.chip-ml   { background: var(--ml-soft);   color: var(--ml);   border-color: var(--ml); }
+.chip-dist { background: var(--dist-soft); color: var(--dist); border-color: var(--dist); }
+.chip.off  { opacity: 0.3; background: var(--bg3); color: var(--muted); border-color: var(--border); }
+
+/* Search row */
+.search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.search-input-wrap {
+  flex: 1;
+  position: relative;
+}
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 10px 12px 10px 36px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.search-input::placeholder { color: var(--muted); }
+
+.btn-import-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: 'Courier New', monospace;
+  transition: background .15s, box-shadow .15s;
+}
+.btn-import-toggle:hover {
+  background: rgba(0,212,255,0.18);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.btn-import-toggle .arrow { font-size: 9px; transition: transform .2s; }
+.btn-import-toggle.open .arrow { transform: rotate(180deg); }
+
+/* Import panel */
+.import-panel {
+  background: var(--bg3);
+  border-top: 1px solid var(--border);
+  padding: 14px 16px;
+  position: relative;
+  overflow: hidden;
+}
+.import-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--ul), var(--gl));
+  opacity: 0.6;
+}
+.import-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-family: 'Courier New', monospace;
+  margin-bottom: 8px;
+  opacity: 0.7;
+}
+.import-textarea {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'Courier New', monospace;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 72px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.import-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.import-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+.btn-analyze {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 18px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  transition: opacity .15s, box-shadow .15s;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.btn-analyze:hover { opacity: 0.88; box-shadow: 0 0 20px var(--accent-glow); }
+
+/* Preview list */
+.preview-section {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+.preview-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'Courier New', monospace;
+  margin-bottom: 10px;
+}
+.preview-list { display: flex; flex-direction: column; gap: 6px; }
+.preview-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  font-size: 13px;
+}
+.preview-item.ok    { border-color: rgba(57,217,138,0.3);  background: rgba(57,217,138,0.06); }
+.preview-item.warn  { border-color: rgba(245,158,11,0.3);  background: rgba(245,158,11,0.06); }
+.preview-item.err   { border-color: rgba(239,68,68,0.25);  background: var(--err-soft); }
+
+.preview-icon { font-size: 14px; flex-shrink: 0; width: 18px; text-align: center; }
+.preview-name { flex: 1; font-weight: 600; }
+.preview-tag  { font-size: 11px; color: var(--muted); }
+
+.suggest-wrap { display: flex; align-items: center; gap: 8px; }
+.suggest-label { font-size: 11px; color: var(--warn); font-style: italic; }
+.suggest-select {
+  background: var(--bg2);
+  border: 1px solid var(--warn);
+  border-radius: 5px;
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  cursor: pointer;
+  outline: none;
+  font-family: 'Courier New', monospace;
+}
+
+.preview-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  box-shadow: 0 0 10px var(--accent-glow);
+  transition: opacity .15s;
+}
+.btn-primary:hover { opacity: 0.88; }
+.btn-ghost {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  transition: border-color .15s, color .15s;
+}
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+.preview-count { margin-left: auto; font-size: 12px; color: var(--muted); font-family: 'Courier New', monospace; }
+
+/* Progress panel */
+.progress-panel {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.progress-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-family: 'Courier New', monospace;
+}
+.progress-counter {
+  font-size: 12px;
+  font-family: 'Courier New', monospace;
+  color: var(--accent);
+  font-weight: 700;
+}
+.progress-bar-track {
+  width: 100%;
+  height: 6px;
+  background: var(--bg3);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  position: relative;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--ul));
+  box-shadow: 0 0 8px var(--accent-glow);
+  transition: width 0.4s ease;
+}
+.progress-bar-shine {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+  animation: shine 1.8s ease-in-out infinite;
+}
+@keyframes shine {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-shine { display: none; }
+}
+
+.progress-list { display: flex; flex-direction: column; gap: 5px; }
+.progress-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  font-size: 12px;
+}
+.progress-item.done { border-color: rgba(57,217,138,0.25); background: rgba(57,217,138,0.05); }
+.progress-item.active { border-color: rgba(0,212,255,0.35); background: rgba(0,212,255,0.06); }
+.progress-item.pending { opacity: 0.45; }
+
+.prog-name { flex: 1; font-weight: 600; font-size: 12px; }
+.prog-leagues { display: flex; gap: 6px; }
+.league-dot {
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+.dot-gl-done  { background: var(--gl-soft);   color: var(--gl);   border: 1px solid var(--gl); }
+.dot-ul-done  { background: var(--ul-soft);   color: var(--ul);   border: 1px solid var(--ul); }
+.dot-ml-done  { background: var(--ml-soft);   color: var(--ml);   border: 1px solid var(--ml); }
+.dot-spin     { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); animation: pulse 0.8s ease-in-out infinite; }
+.dot-wait     { background: var(--bg2); color: var(--border2); border: 1px solid var(--border); opacity: 0.5; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Pending feeds */
+.feeds-section {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+.feeds-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.feeds-title {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'Courier New', monospace;
+}
+.feeds-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+}
+.feed-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+.feed-badge {
+  font-size: 9px;
+  font-weight: 800;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.fb-gl { background: var(--gl-soft);  color: var(--gl);  border: 1px solid var(--gl); }
+.fb-ul { background: var(--ul-soft);  color: var(--ul);  border: 1px solid var(--ul); }
+.feed-name { flex: 1; }
+.feed-evo  { font-family: 'Courier New', monospace; font-size: 10px; color: var(--muted); }
+.feed-remove { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; border-radius: 4px; padding: 2px 4px; line-height: 1; transition: color .1s; }
+.feed-remove:hover { color: var(--err); }
+
+/* Stage labels */
+.stage-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-family: 'Courier New', monospace;
+  opacity: 0.5;
+  text-align: center;
+  margin: 20px 0 8px;
+}
+
+/* Scrollable overflow tables */
+.overflow-x { overflow-x: auto; }
+</style>
+
+<div class="shell">
+
+  <div class="page-label">PVP Generator · US-019</div>
+  <div class="page-title">Importar lista de <span>Pokemon</span></div>
+
+  <!-- ESTADO 1: Panel cerrado -->
+  <div class="stage-label">▸ Estado 1 — Panel cerrado</div>
+  <div class="panel">
+    <div class="panel-section">
+      <div class="chip-row" style="margin-bottom:10px">
+        <span class="chip chip-gl">GL</span>
+        <span class="chip chip-ul">UL</span>
+        <span class="chip chip-ml off">ML</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip chip-dist">Unlim</span>
+        <span class="chip chip-dist">5km</span>
+        <span class="chip chip-dist off">10km</span>
+        <span class="chip chip-dist off">50km</span>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="text" placeholder="Buscar Pokemon... ej: Tyranitar">
+        </div>
+        <button class="btn-import-toggle">
+          ＋ Importar lista <span class="arrow">▾</span>
+        </button>
+      </div>
+    </div>
+    <div class="feeds-section">
+      <div style="text-align:center;padding:24px 0;color:var(--muted);font-size:13px;opacity:0.5">
+        <div style="font-size:28px;margin-bottom:8px">🐱</div>
+        Buscá un Pokemon para generar sus feeds
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADO 2: Panel abierto + textarea -->
+  <div class="stage-label">▸ Estado 2 — Panel abierto</div>
+  <div class="panel">
+    <div class="panel-section">
+      <div class="chip-row" style="margin-bottom:10px">
+        <span class="chip chip-gl">GL</span>
+        <span class="chip chip-ul">UL</span>
+        <span class="chip chip-ml off">ML</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip chip-dist">Unlim</span>
+        <span class="chip chip-dist">5km</span>
+        <span class="chip chip-dist off">10km</span>
+        <span class="chip chip-dist off">50km</span>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="text" placeholder="Buscar Pokemon... ej: Tyranitar">
+        </div>
+        <button class="btn-import-toggle open">
+          ＋ Importar lista <span class="arrow">▾</span>
+        </button>
+      </div>
+    </div>
+    <div class="import-panel">
+      <div class="import-label">Lista de Pokemon</div>
+      <textarea class="import-textarea" placeholder="Venusaur, Charizard, Blastoise&#10;Meganium, Typhlosion, Feraligatr">Venusaur, Charizard, Blastoise
+Meganium, Typhlosion, Feraligatr
+Sceptile, Blaziken, Swampert</textarea>
+      <div class="import-hint">Separar por coma, salto de línea o punto y coma</div>
+      <button class="btn-analyze">Analizar lista</button>
+    </div>
+  </div>
+
+  <!-- ESTADO 3: Preview de resultados -->
+  <div class="stage-label">▸ Estado 3 — Preview / revisión</div>
+  <div class="panel">
+    <div class="panel-section">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="text" placeholder="Buscar Pokemon...">
+        </div>
+        <button class="btn-import-toggle open">
+          ＋ Importar lista <span class="arrow">▾</span>
+        </button>
+      </div>
+    </div>
+    <div class="import-panel">
+      <textarea class="import-textarea" style="min-height:52px">Venusaur, Charizard, Blastoise, Meganium, Typhlosion, Ferligatr, Sceptile, Blaziken, Swampert</textarea>
+      <div class="import-hint">Separar por coma, salto de línea o punto y coma</div>
+      <button class="btn-analyze">Re-analizar</button>
+    </div>
+    <div class="preview-section">
+      <div class="preview-label">Resultado del análisis</div>
+      <div class="preview-list">
+        <div class="preview-item ok">
+          <span class="preview-icon">✓</span>
+          <span class="preview-name">Venusaur</span>
+          <span class="preview-tag">#003</span>
+        </div>
+        <div class="preview-item ok">
+          <span class="preview-icon">✓</span>
+          <span class="preview-name">Charizard</span>
+          <span class="preview-tag">#006</span>
+        </div>
+        <div class="preview-item ok">
+          <span class="preview-icon">✓</span>
+          <span class="preview-name">Blastoise</span>
+          <span class="preview-tag">#009</span>
+        </div>
+        <div class="preview-item ok">
+          <span class="preview-icon">✓</span>
+          <span class="preview-name">Meganium</span>
+          <span class="preview-tag">#154</span>
+        </div>
+        <div class="preview-item ok">
+          <span class="preview-icon">✓</span>
+          <span class="preview-name">Typhlosion</span>
+          <span class="preview-tag">#157</span>
+        </div>
+        <div class="preview-item warn">
+          <span class="preview-icon" style="color:var(--warn)">?</span>
+          <span class="preview-name" style="color:var(--warn)">Ferligatr</span>
+          <div class="suggest-wrap">
+            <span class="suggest-label">quisiste decir?</span>
+            <select class="suggest-select">
+              <option>Feraligatr #160</option>
+              <option>Feraligator</option>
+            </select>
+          </div>
+        </div>
+        <div class="preview-item ok">
+          <span class="preview-icon">✓</span>
+          <span class="preview-name">Sceptile</span>
+          <span class="preview-tag">#254</span>
+        </div>
+        <div class="preview-item ok">
+          <span class="preview-icon">✓</span>
+          <span class="preview-name">Blaziken</span>
+          <span class="preview-tag">#257</span>
+        </div>
+        <div class="preview-item err">
+          <span class="preview-icon" style="color:var(--err)">✗</span>
+          <span class="preview-name" style="color:var(--err)">Swmpert</span>
+          <span class="preview-tag" style="color:var(--err)">no encontrado</span>
+        </div>
+      </div>
+      <div class="preview-actions">
+        <button class="btn-primary">Importar 8 Pokemon</button>
+        <button class="btn-ghost">Cancelar</button>
+        <span class="preview-count">8 OK · 1 sugerido · 1 error</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADO 4: Procesando -->
+  <div class="stage-label">▸ Estado 4 — Procesando en paralelo</div>
+  <div class="panel">
+    <div class="progress-panel">
+      <div class="progress-header">
+        <span class="progress-label">Obteniendo rankings</span>
+        <span class="progress-counter">3 / 8</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" style="width:37.5%"></div>
+        <div class="progress-bar-shine"></div>
+      </div>
+      <div class="progress-list">
+        <div class="progress-item done">
+          <span class="prog-name">Venusaur</span>
+          <div class="prog-leagues">
+            <span class="league-dot dot-gl-done">GL ✓</span>
+            <span class="league-dot dot-ul-done">UL ✓</span>
+            <span class="league-dot dot-ml-done">ML ✓</span>
+          </div>
+        </div>
+        <div class="progress-item done">
+          <span class="prog-name">Charizard</span>
+          <div class="prog-leagues">
+            <span class="league-dot dot-gl-done">GL ✓</span>
+            <span class="league-dot dot-ul-done">UL ✓</span>
+            <span class="league-dot dot-ml-done">ML ✓</span>
+          </div>
+        </div>
+        <div class="progress-item done">
+          <span class="prog-name">Blastoise</span>
+          <div class="prog-leagues">
+            <span class="league-dot dot-gl-done">GL ✓</span>
+            <span class="league-dot dot-ul-done">UL ✓</span>
+            <span class="league-dot dot-ml-done">ML ✓</span>
+          </div>
+        </div>
+        <div class="progress-item active">
+          <span class="prog-name">Meganium</span>
+          <div class="prog-leagues">
+            <span class="league-dot dot-gl-done">GL ✓</span>
+            <span class="league-dot dot-spin">UL ⟳</span>
+            <span class="league-dot dot-wait">ML ···</span>
+          </div>
+        </div>
+        <div class="progress-item active">
+          <span class="prog-name">Typhlosion</span>
+          <div class="prog-leagues">
+            <span class="league-dot dot-spin">GL ⟳</span>
+            <span class="league-dot dot-wait">UL ···</span>
+            <span class="league-dot dot-wait">ML ···</span>
+          </div>
+        </div>
+        <div class="progress-item pending">
+          <span class="prog-name">Feraligatr</span>
+          <div class="prog-leagues">
+            <span class="league-dot dot-wait">GL ···</span>
+            <span class="league-dot dot-wait">UL ···</span>
+            <span class="league-dot dot-wait">ML ···</span>
+          </div>
+        </div>
+        <div class="progress-item pending">
+          <span class="prog-name">Sceptile</span>
+          <div class="prog-leagues">
+            <span class="league-dot dot-wait">GL ···</span>
+            <span class="league-dot dot-wait">UL ···</span>
+            <span class="league-dot dot-wait">ML ···</span>
+          </div>
+        </div>
+        <div class="progress-item pending">
+          <span class="prog-name">Blaziken</span>
+          <div class="prog-leagues">
+            <span class="league-dot dot-wait">GL ···</span>
+            <span class="league-dot dot-wait">UL ···</span>
+            <span class="league-dot dot-wait">ML ···</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADO 5: Lista pendiente resultante -->
+  <div class="stage-label">▸ Estado 5 — Feeds agregados a la lista</div>
+  <div class="panel">
+    <div class="feeds-section">
+      <div class="feeds-header">
+        <span class="feeds-title">Feeds a agregar</span>
+        <span class="feeds-badge">24 feeds</span>
+      </div>
+      <div class="feed-row">
+        <span class="feed-badge fb-gl">GL</span>
+        <span class="feed-name">Venusaur GL Rank 128 - Unlim</span>
+        <span class="feed-evo">1 · 2 · 3</span>
+        <button class="feed-remove">✕</button>
+      </div>
+      <div class="feed-row">
+        <span class="feed-badge fb-gl">GL</span>
+        <span class="feed-name">Venusaur GL Rank 128 - 5km</span>
+        <span class="feed-evo">1 · 2 · 3</span>
+        <button class="feed-remove">✕</button>
+      </div>
+      <div class="feed-row">
+        <span class="feed-badge fb-ul">UL</span>
+        <span class="feed-name">Venusaur UL Rank 85 - Unlim</span>
+        <span class="feed-evo">1 · 2 · 3</span>
+        <button class="feed-remove">✕</button>
+      </div>
+      <div style="text-align:center;padding:8px 0;font-size:11px;color:var(--muted);font-family:'Courier New',monospace;letter-spacing:1px">
+        + 21 feeds más...
+      </div>
+      <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border)">
+        <button class="btn-primary">Agregar a Feeds</button>
+        <button class="btn-ghost">Limpiar lista</button>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted);font-family:'Courier New',monospace">24 feeds listos</span>
+      </div>
+    </div>
+  </div>
+
+</div>

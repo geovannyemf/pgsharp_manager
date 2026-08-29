@@ -1,10 +1,8 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
 
-interface LogEntry {
-  message: string;
-  type: 'ok' | 'error';
-}
+export type LeagueStatus = 'pending' | 'loading' | 'ok' | 'error';
 
 @Component({
   selector: 'app-progress-indicator',
@@ -12,17 +10,24 @@ interface LogEntry {
   styleUrls: ['./progress-indicator.component.css', './shared.css'],
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ProgressIndicatorComponent {
-  @Input() progressPercent: number = 0;
-  @Input() logEntries: LogEntry[] = [];
+  @Input() cups: CupDefinition[] = [];
+  @Input() leagueStatuses: Map<string, LeagueStatus> = new Map();
   @Input() visible: boolean = false;
 
-  get currentCount(): number {
-    return this.logEntries.length;
+  get doneCount(): number {
+    let n = 0;
+    this.leagueStatuses.forEach(s => { if (s === 'ok' || s === 'error') n++; });
+    return n;
   }
 
-  get totalCount(): number {
-    return 6;
+  getStatus(cupName: string): LeagueStatus {
+    return this.leagueStatuses.get(cupName) ?? 'pending';
+  }
+
+  statusIcon(s: LeagueStatus): string {
+    return { pending: '○', loading: '◌', ok: '✓', error: '✗' }[s];
   }
 }

@@ -1,7 +1,7 @@
 # Sprint 2 — PVP Generator
 
 **Rama:** `feature/pvp-generator-sprint-1`
-**Estado:** Completado ✅
+**Estado:** En curso (US-017 en progreso)
 
 ---
 
@@ -35,6 +35,27 @@ PVPoke rankings API usa `speciesId` como string (`"lickilicky"`). El gamemaster 
 
 ---
 
+## Completado (continuacion)
+
+| Item | Descripcion |
+|------|-------------|
+| US-016 | Multiseleccion de ligas (GL/UL/ML) en Busqueda Manual — chips toggle en barra manual y en tabla de resultados |
+| Farm Spots base | CRUD de spots, curated desde JSON, importacion JSON, seleccion bulk, agregar a Favoritos |
+| US-017 (parcial) | Sort por Nombre/Hora — chips en toolbar + headers de tabla clicables; fecha+hora por timezone en cada fila |
+| US-017 Pieza 2 | `syncIsFav()` en FarmSpotsService; `replaceFavsFromSpots()` en StateService; boton "Reemplazar Favoritos" con confirm-bar inline |
+| US-017 Pieza 2 (correccion) | Modelo `source: 'imported'` para favoritos del .dat; `importFavsAsSpots()` post-parseDat; seccion "Favoritos del .dat" al tope de Farm Spots; `loadCurated()` preserva imported al navegar |
+| Farm Spots UX Redesign | Sort Nombre/Hora en `<th>` headers con flechas; chips toolbar solo Pais/Stops/Gyms/Spawn. `toggleStar` sincroniza `isFav` via `state.updateFarmSpot()`. Spots `source=imported` siempre al final en sort de Pais/Stops/Gyms/Spawn. Detail de imported = una sola linea. Sin TanStack — signals Angular nativas. |
+| BUG-FS-001 | Excepcion en bulk "Agregar a Favoritos": indices en `selected()` desalineados tras `deleteFarmSpot()`. Fix: `resolveSelected()` filtra `undefined` antes de pasar al service. |
+| BUG-FS-003 | Sort por Pais/Stops/Gyms/Spawn mandaba imported al tope. Fix: comparador independiente de `dir` + tabla unificada (3 tablas → 1 con separadores visuales por seccion). |
+
+## Pendiente
+
+| Item | Descripcion |
+|------|-------------|
+| US-017 | Pieza 3: accion bulk "Agregar a feeds" (sin dup) |
+
+---
+
 ## Backlog critico pendiente (Sprint 3)
 
 - `gamemaster.json` se descarga N veces por request — cache de `PvpLevelService` no persiste entre llamadas paralelas del mismo `Promise.all`
@@ -43,4 +64,4 @@ PVPoke rankings API usa `speciesId` como string (`"lickilicky"`). El gamemaster 
 
 ---
 
-**Ultima actualizacion:** 2026-06-13
+**Ultima actualizacion:** 2026-07-22

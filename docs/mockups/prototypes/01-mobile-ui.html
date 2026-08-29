@@ -1,0 +1,1551 @@
+<title>PGSharp Mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+
+<style>
+/* === TOKENS (del proyecto real) === */
+:root {
+  --bg:       #0a0c14;
+  --surface:  #111420;
+  --surface2: #181c2e;
+  --surface3: #1e2238;
+  --border:   #2a2f4a;
+  --border2:  #3a3f5a;
+  --text:     #e8eaf6;
+  --muted:    #5c6385;
+  --muted2:   #8890b0;
+  --gl:       #ff3d6b;
+  --ul:       #00e5ff;
+  --ml:       #c6a500;
+  --accent:   #ff3d6b;
+  --accent2:  #00e5ff;
+  --success:  #00e676;
+  --warn:     #ff9100;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --display: 'Oxanium', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #060810;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 12px 48px;
+  gap: 32px;
+}
+
+/* === DEMO HEADER === */
+.demo-title {
+  font-family: var(--display);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+}
+.demo-subtitle {
+  font-size: .78rem;
+  color: var(--muted2);
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* === TAB NAV (para cambiar pantalla) === */
+.screen-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+}
+.stab {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.stab.active { background: var(--surface3); color: var(--accent2); border: 1px solid var(--border2); }
+
+/* === PHONE FRAME === */
+.phone {
+  width: 390px;
+  max-width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border2);
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0,229,255,.05), 0 16px 48px rgba(0,0,0,.7);
+  position: relative;
+}
+.phone-notch {
+  height: 12px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.phone-notch-pill {
+  width: 60px; height: 4px;
+  background: var(--border2);
+  border-radius: 4px;
+}
+.phone-scroll {
+  max-height: 780px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* === TOPBAR (igual al original) === */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.logo {
+  font-family: var(--mono);
+  font-size: .62rem;
+  font-weight: 700;
+  color: var(--accent2);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.logo span { color: var(--accent); }
+.topbar-page {
+  font-family: var(--display);
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--muted2);
+  margin-left: 4px;
+}
+.topbar-right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.topbar-btn {
+  font-family: var(--display);
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--muted2);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.topbar-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* === BOTTOM NAV === */
+.bottom-nav {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  height: 56px;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+}
+.bnav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background .1s;
+  position: relative;
+}
+.bnav-item:hover { background: var(--surface2); }
+.bnav-item.active { color: var(--accent2); }
+.bnav-icon { font-size: 1rem; }
+.bnav-label {
+  font-family: var(--display);
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bnav-item.active .bnav-label { color: var(--accent2); }
+.bnav-badge {
+  position: absolute;
+  top: 8px; right: calc(50% - 16px);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: .48rem;
+  font-weight: 700;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+}
+
+/* === SCREEN CONTAINER === */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* =========================================
+   SCREEN 1: PVP GENERATOR — Generador
+   ========================================= */
+
+/* League selector (del original, adaptado mobile) */
+.league-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.section-label {
+  font-family: var(--display);
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.league-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.league-chip {
+  padding: 7px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted2);
+  font-family: var(--display);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: center;
+  transition: all .15s;
+  line-height: 1.3;
+}
+.league-chip .lc-icon { font-size: .8rem; display: block; margin-bottom: 2px; }
+.league-chip.active-gl { border-color: var(--gl); background: rgba(255,61,107,.12); color: var(--gl); }
+.league-chip.active-ul { border-color: var(--ul); background: rgba(0,229,255,.1); color: var(--ul); }
+.league-chip.active-ml { border-color: var(--ml); background: rgba(198,165,0,.12); color: var(--ml); }
+
+/* Options strip (del original: dist, nivel, IVs toggle) */
+.options-strip {
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.opt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.opt-label {
+  font-family: var(--mono);
+  font-size: .58rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+  width: 44px;
+  flex-shrink: 0;
+}
+.pill-group { display: flex; gap: 5px; flex-wrap: wrap; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: all .15s;
+}
+.pill.dist-on { border-color: rgba(59,130,246,.5); background: rgba(59,130,246,.07); color: rgba(100,150,240,.9); }
+.pill.nivel-on { border-color: rgba(167,139,250,.45); background: rgba(167,139,250,.08); color: rgba(167,139,250,.9); }
+.pill-check { font-size: .6rem; }
+
+/* agrupar IVs card (del original) */
+.group-ivs-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid rgba(0,229,160,.22);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.ivs-card-text { flex: 1; }
+.ivs-title {
+  font-family: var(--mono);
+  font-size: .62rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .03em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ivs-badge {
+  font-family: var(--mono);
+  font-size: .5rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0,229,160,.1);
+  color: var(--success);
+  border: 1px solid rgba(0,229,160,.25);
+}
+.ivs-desc { font-size: .62rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.toggle-track {
+  width: 38px; height: 22px;
+  background: var(--accent);
+  border-radius: 24px;
+  position: relative;
+  flex-shrink: 0;
+  border: none;
+}
+.toggle-thumb {
+  position: absolute;
+  top: 3px; left: auto; right: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #000;
+}
+
+/* generar btn */
+.generate-btn-wrap {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.generate-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--display);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all .15s;
+}
+.generate-btn:hover { background: #ff6b8a; box-shadow: 0 0 16px rgba(255,61,107,.35); }
+
+/* tabs (Generador de ligas | Busqueda manual) */
+.screen-tabs-inner {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 14px;
+}
+.itab {
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  cursor: pointer;
+  transition: all .15s;
+}
+.itab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* results */
+.results-header-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg);
+}
+.rh-label {
+  font-family: var(--display);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex: 1;
+}
+.rh-count {
+  font-family: var(--mono);
+  font-size: .6rem;
+  color: var(--muted2);
+}
+
+/* group block header (del original) */
+.group-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.group-block-meta { display: flex; align-items: center; gap: 8px; }
+.gb-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--gl);
+  flex-shrink: 0;
+}
+.gb-dot.ul { background: var(--ul); }
+.group-block-label {
+  font-family: var(--mono);
+  font-size: .6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted2);
+}
+.group-block-count {
+  font-family: var(--mono);
+  font-size: .58rem;
+  color: var(--muted);
+}
+.group-block-chevron { font-size: .6rem; color: var(--muted); transition: transform .15s; }
+
+/* === CARD ROW (mobile results — fiel al original) === */
+.poke-card {
+  background: var(--bg);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background .1s;
+  position: relative;
+  padding-left: 18px;
+}
+.poke-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--card-lc, var(--border));
+}
+.poke-card:hover { background: var(--surface); }
+.poke-card.expanded { background: var(--surface); }
+
+.card-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rank-badge {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: .62rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.rank-1 { background: #c6a500; color: #000; box-shadow: 0 0 8px rgba(198,165,0,.4); }
+.rank-2 { background: #b0b0b0; color: #000; }
+.rank-3 { background: #d97706; color: #fff; }
+.rank-other { background: var(--surface2); color: var(--muted2); }
+
+.card-info { flex: 1; min-width: 0; }
+.card-name {
+  font-family: var(--display);
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-sub {
+  font-family: var(--mono);
+  font-size: .58rem;
+  color: var(--muted2);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.iv-row { display: flex; gap: 3px; }
+.iv-val {
+  font-family: var(--mono);
+  font-size: .58rem;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.iv-val.atk { background: rgba(255,61,107,.2); color: var(--gl); }
+.iv-val.def { background: rgba(0,229,255,.15); color: var(--ul); }
+.iv-val.hp  { background: rgba(0,230,118,.15); color: var(--success); }
+
+.card-expand { font-size: .65rem; color: var(--muted); transition: transform .2s; }
+.poke-card.expanded .card-expand { transform: rotate(180deg); }
+
+/* expanded detail */
+.card-detail {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.poke-card.expanded .card-detail { display: block; }
+
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.dstat {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.dstat-label {
+  font-family: var(--display);
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.dstat-val {
+  font-family: var(--mono);
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-feeds-label {
+  font-family: var(--display);
+  font-size: .54rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.feed-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.feed-tag {
+  font-family: var(--mono);
+  font-size: .55rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--muted2);
+  white-space: nowrap;
+}
+
+.detail-actions { display: flex; gap: 6px; }
+.da-btn {
+  font-family: var(--display);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 7px 12px;
+  border: none;
+  cursor: pointer;
+  transition: all .15s;
+}
+.da-btn.ghost { background: var(--surface2); color: var(--muted2); border: 1px solid var(--border2); }
+.da-btn.primary { background: var(--accent); color: #fff; flex: 1; }
+.da-btn.primary:hover { background: #ff6b8a; }
+
+/* selection toolbar */
+.sel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.sel-check { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.sel-label {
+  font-family: var(--display);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  flex: 1;
+}
+.sel-count { font-family: var(--mono); font-size: .6rem; color: var(--accent); font-weight: 700; }
+.sel-btn {
+  font-family: var(--display);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--muted2);
+  cursor: pointer;
+}
+.sel-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* =========================================
+   SCREEN 2: FEEDS POKEMON
+   ========================================= */
+.feeds-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); }
+.feed-item {
+  background: var(--bg);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background .1s;
+}
+.feed-item:hover { background: var(--surface); }
+.feed-league-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display);
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.fld-gl { background: rgba(255,61,107,.15); color: var(--gl); border: 1.5px solid rgba(255,61,107,.35); }
+.fld-ul { background: rgba(0,229,255,.1); color: var(--ul); border: 1.5px solid rgba(0,229,255,.3); }
+.fld-ml { background: rgba(198,165,0,.12); color: var(--ml); border: 1.5px solid rgba(198,165,0,.3); }
+
+.feed-info { flex: 1; min-width: 0; }
+.feed-name {
+  font-family: var(--display);
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.feed-meta {
+  font-family: var(--mono);
+  font-size: .58rem;
+  color: var(--muted2);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.feed-count {
+  font-family: var(--mono);
+  font-size: .62rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2px 9px;
+  flex-shrink: 0;
+}
+
+.feeds-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.fsh-label {
+  font-family: var(--display);
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex: 1;
+}
+.fsh-count {
+  font-family: var(--mono);
+  font-size: .58rem;
+  color: var(--muted2);
+}
+
+/* =========================================
+   SCREEN 3: BUSQUEDA MANUAL
+   ========================================= */
+.bm-list-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.bm-textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: .68rem;
+  resize: none;
+  height: 72px;
+  line-height: 1.6;
+  margin-bottom: 8px;
+  outline: none;
+}
+.bm-textarea:focus { border-color: var(--accent); }
+.bm-hint { font-size: .6rem; color: var(--muted); margin-bottom: 8px; }
+.bm-btn {
+  background: var(--success);
+  color: #000;
+  font-family: var(--display);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 7px;
+  padding: 9px 18px;
+  cursor: pointer;
+}
+
+/* bm results table → card */
+.bm-result-item {
+  background: var(--bg);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bm-league-dot {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: .52rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bm-feed-info { flex: 1; min-width: 0; }
+.bm-feed-name {
+  font-family: var(--display);
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bm-evo-chain {
+  font-family: var(--mono);
+  font-size: .56rem;
+  color: var(--muted2);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bm-ivs {
+  font-family: var(--mono);
+  font-size: .62rem;
+  font-weight: 700;
+  color: var(--muted2);
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bm-level {
+  font-family: var(--mono);
+  font-size: .58rem;
+  color: var(--muted);
+}
+
+.bm-item-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.bm-action-btn {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--muted2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .7rem;
+  cursor: pointer;
+}
+.bm-action-btn.del { color: var(--accent); }
+
+/* bm footer */
+.bm-footer {
+  padding: 12px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: sticky;
+  bottom: 56px;
+}
+.bm-footer-count { font-family: var(--mono); font-size: .62rem; color: var(--muted2); flex: 1; }
+.bm-add-btn {
+  background: var(--accent2);
+  color: #000;
+  font-family: var(--display);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 7px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.bm-clear-btn {
+  background: var(--surface2);
+  color: var(--muted2);
+  font-family: var(--display);
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+/* === ANNOTATIONS === */
+.annotations {
+  width: 390px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.note {
+  display: flex;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent2);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+.note-icon { font-size: .85rem; flex-shrink: 0; }
+.note-body { font-size: .72rem; color: var(--muted2); line-height: 1.5; }
+.note-body strong { color: var(--text); }
+.note-body code {
+  font-family: var(--mono);
+  font-size: .62rem;
+  background: var(--surface2);
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--accent2);
+}
+</style>
+
+<!-- DEMO UI -->
+<div class="demo-title">PGSharp Manager &mdash; Mobile Mockup</div>
+<div class="demo-subtitle">Fiel al diseno original. Toca cualquier card para expandir.</div>
+
+<!-- screen selector -->
+<div class="screen-tabs">
+  <button class="stab active" onclick="showScreen('pvp')">PVP Generator</button>
+  <button class="stab" onclick="showScreen('feeds')">Feeds</button>
+  <button class="stab" onclick="showScreen('busqueda')">Busqueda</button>
+</div>
+
+<!-- PHONE -->
+<div class="phone">
+  <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="logo">PG<span>SHARP</span></span>
+    <span class="topbar-page" id="topbar-page">PVP Generator</span>
+    <div class="topbar-right">
+      <button class="topbar-btn">⬆ Cargar</button>
+      <button class="topbar-btn primary">⬇ Exportar</button>
+    </div>
+  </div>
+
+  <div class="phone-scroll" id="phone-scroll">
+
+    <!-- ===================== SCREEN: PVP ===================== -->
+    <div class="screen active" id="screen-pvp">
+
+      <!-- tabs internos -->
+      <div class="screen-tabs-inner">
+        <button class="itab active">Generador de ligas</button>
+        <button class="itab">Busqueda manual</button>
+      </div>
+
+      <!-- ligas -->
+      <div class="league-section">
+        <div class="section-label">Selecciona las ligas de PVP</div>
+        <div class="league-grid">
+          <div class="league-chip active-gl"><span class="lc-icon">🏆</span>Great League</div>
+          <div class="league-chip active-ul"><span class="lc-icon">⭐</span>Ultra League</div>
+          <div class="league-chip active-ml"><span class="lc-icon">👑</span>Master League</div>
+          <div class="league-chip"><span class="lc-icon">⚡</span>Battle League Cu...</div>
+          <div class="league-chip"><span class="lc-icon">⚡</span>Battle Frontier GL</div>
+          <div class="league-chip"><span class="lc-icon">🌿</span>Spring Cup</div>
+          <div class="league-chip active-gl"><span class="lc-icon">🎭</span>Fantasy Cup</div>
+          <div class="league-chip"><span class="lc-icon">🌊</span>Silph Cup</div>
+          <div class="league-chip"><span class="lc-icon">⚡</span>Sinnoh Cup</div>
+        </div>
+      </div>
+
+      <!-- opciones -->
+      <div class="options-strip">
+        <div class="opt-row">
+          <span class="opt-label">Dist</span>
+          <div class="pill-group">
+            <span class="pill pill-dist pill-on"><span class="pill-check">✓</span> UNLIM</span>
+            <span class="pill">5km</span>
+            <span class="pill">10km</span>
+            <span class="pill">50km</span>
+            <span class="pill">100km</span>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Nivel</span>
+          <div class="pill-group">
+            <span class="pill pill-nivel pill-on"><span class="pill-check">✓</span> BASE</span>
+            <span class="pill">MEDIO</span>
+            <span class="pill">MAX</span>
+          </div>
+        </div>
+        <div class="group-ivs-card">
+          <div class="ivs-card-text">
+            <div class="ivs-title">Agrupar IVs <span class="ivs-badge">ON</span></div>
+            <div class="ivs-desc">Pokemon con los mismos IVs se combinan en un feed. Nivel: <em>minimo compartido.</em></div>
+          </div>
+          <div class="toggle-track"><div class="toggle-thumb"></div></div>
+        </div>
+      </div>
+
+      <!-- generar -->
+      <div class="generate-btn-wrap">
+        <button class="generate-btn">🔍 Buscar Pokemon Disponibles</button>
+      </div>
+
+      <!-- selection toolbar -->
+      <div class="sel-toolbar">
+        <input type="checkbox" class="sel-check">
+        <span class="sel-label">Feeds a agregar</span>
+        <span class="sel-count">3 seleccionados</span>
+        <button class="sel-btn">Deselec.</button>
+        <button class="sel-btn primary">Agregar</button>
+      </div>
+
+      <!-- results header -->
+      <div class="results-header-bar">
+        <span class="rh-label">Resultados</span>
+        <span class="rh-count">248 pokemons</span>
+      </div>
+
+      <!-- group: Battle Frontier Cup -->
+      <div class="group-block-header" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? '' : 'none'">
+        <div class="group-block-meta">
+          <div class="gb-dot"></div>
+          <span class="group-block-label">Battle Frontier Cup</span>
+          <span class="group-block-count">5 encontrados</span>
+        </div>
+        <span class="group-block-chevron">▾</span>
+      </div>
+      <div>
+        <!-- card 1 -->
+        <div class="poke-card" style="--card-lc: var(--ml);" onclick="toggleCard(this)">
+          <div class="card-main">
+            <div class="rank-badge rank-1">1</div>
+            <div class="card-info">
+              <div class="card-name">Venusaur (Shadow)</div>
+              <div class="card-sub">CP 1498 &bull; LV 27.5</div>
+            </div>
+            <div class="card-right">
+              <div class="iv-row">
+                <span class="iv-val atk">0</span>
+                <span class="iv-val def">14</span>
+                <span class="iv-val hp">11</span>
+              </div>
+              <span class="card-expand">▾</span>
+            </div>
+          </div>
+          <div class="card-detail">
+            <div class="detail-stats">
+              <div class="dstat"><div class="dstat-label">ATK</div><div class="dstat-val">0</div></div>
+              <div class="dstat"><div class="dstat-label">DEF</div><div class="dstat-val">14</div></div>
+              <div class="dstat"><div class="dstat-label">HP</div><div class="dstat-val">11</div></div>
+            </div>
+            <div class="detail-stats">
+              <div class="dstat"><div class="dstat-label">CP</div><div class="dstat-val">1498</div></div>
+              <div class="dstat"><div class="dstat-label">Nivel</div><div class="dstat-val">27.5</div></div>
+              <div class="dstat"><div class="dstat-label">Rank</div><div class="dstat-val">#1</div></div>
+            </div>
+            <div class="detail-feeds-label">Feeds disponibles</div>
+            <div class="feed-tags">
+              <span class="feed-tag">Frontier-GL-0km-BAS</span>
+              <span class="feed-tag">Frontier-GL-1km-BAS</span>
+              <span class="feed-tag">Frontier-UL-0km-BAS</span>
+            </div>
+            <div class="detail-actions">
+              <button class="da-btn ghost">Detalle</button>
+              <button class="da-btn primary">Agregar a Feeds</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- card 2 -->
+        <div class="poke-card" style="--card-lc: var(--gl);" onclick="toggleCard(this)">
+          <div class="card-main">
+            <div class="rank-badge rank-2">2</div>
+            <div class="card-info">
+              <div class="card-name">Toxapex</div>
+              <div class="card-sub">CP 1494 &bull; LV 40</div>
+            </div>
+            <div class="card-right">
+              <div class="iv-row">
+                <span class="iv-val atk">0</span>
+                <span class="iv-val def">15</span>
+                <span class="iv-val hp">15</span>
+              </div>
+              <span class="card-expand">▾</span>
+            </div>
+          </div>
+          <div class="card-detail">
+            <div class="detail-stats">
+              <div class="dstat"><div class="dstat-label">CP</div><div class="dstat-val">1494</div></div>
+              <div class="dstat"><div class="dstat-label">Nivel</div><div class="dstat-val">40</div></div>
+              <div class="dstat"><div class="dstat-label">Rank</div><div class="dstat-val">#2</div></div>
+            </div>
+            <div class="detail-feeds-label">Feeds disponibles</div>
+            <div class="feed-tags">
+              <span class="feed-tag">Frontier-GL-0km-BAS</span>
+            </div>
+            <div class="detail-actions">
+              <button class="da-btn ghost">Detalle</button>
+              <button class="da-btn primary">Agregar a Feeds</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- card 3 -->
+        <div class="poke-card" style="--card-lc: var(--border2);" onclick="toggleCard(this)">
+          <div class="card-main">
+            <div class="rank-badge rank-3">3</div>
+            <div class="card-info">
+              <div class="card-name">Whiscash</div>
+              <div class="card-sub">CP 1491 &bull; LV 37</div>
+            </div>
+            <div class="card-right">
+              <div class="iv-row">
+                <span class="iv-val atk">1</span>
+                <span class="iv-val def">15</span>
+                <span class="iv-val hp">14</span>
+              </div>
+              <span class="card-expand">▾</span>
+            </div>
+          </div>
+          <div class="card-detail">
+            <div class="detail-stats">
+              <div class="dstat"><div class="dstat-label">CP</div><div class="dstat-val">1491</div></div>
+              <div class="dstat"><div class="dstat-label">Nivel</div><div class="dstat-val">37</div></div>
+              <div class="dstat"><div class="dstat-label">Rank</div><div class="dstat-val">#3</div></div>
+            </div>
+            <div class="detail-feeds-label">Feeds disponibles</div>
+            <div class="feed-tags">
+              <span class="feed-tag">Frontier-GL-0km-BAS</span>
+              <span class="feed-tag">Frontier-GL-1km-BAS</span>
+            </div>
+            <div class="detail-actions">
+              <button class="da-btn ghost">Detalle</button>
+              <button class="da-btn primary">Agregar a Feeds</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- card 4 -->
+        <div class="poke-card" style="--card-lc: var(--border2);" onclick="toggleCard(this)">
+          <div class="card-main">
+            <div class="rank-badge rank-other">4</div>
+            <div class="card-info">
+              <div class="card-name">Mandibuzz</div>
+              <div class="card-sub">CP 1496 &bull; LV 21</div>
+            </div>
+            <div class="card-right">
+              <div class="iv-row">
+                <span class="iv-val atk">0</span>
+                <span class="iv-val def">15</span>
+                <span class="iv-val hp">15</span>
+              </div>
+              <span class="card-expand">▾</span>
+            </div>
+          </div>
+          <div class="card-detail">
+            <div class="detail-stats">
+              <div class="dstat"><div class="dstat-label">CP</div><div class="dstat-val">1496</div></div>
+              <div class="dstat"><div class="dstat-label">Nivel</div><div class="dstat-val">21</div></div>
+              <div class="dstat"><div class="dstat-label">Rank</div><div class="dstat-val">#4</div></div>
+            </div>
+            <div class="detail-feeds-label">Feeds disponibles</div>
+            <div class="feed-tags">
+              <span class="feed-tag">Frontier-GL-0km-BAS</span>
+            </div>
+            <div class="detail-actions">
+              <button class="da-btn ghost">Detalle</button>
+              <button class="da-btn primary">Agregar a Feeds</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- group: Sinnoh Cup -->
+      <div class="group-block-header" style="margin-top: 1px;">
+        <div class="group-block-meta">
+          <div class="gb-dot ul"></div>
+          <span class="group-block-label">Sinnoh Cup</span>
+          <span class="group-block-count">7 encontrados</span>
+        </div>
+        <span class="group-block-chevron">▾</span>
+      </div>
+      <div class="poke-card" style="--card-lc: var(--ul);" onclick="toggleCard(this)">
+        <div class="card-main">
+          <div class="rank-badge rank-1">1</div>
+          <div class="card-info">
+            <div class="card-name">Garchomp</div>
+            <div class="card-sub">CP 3668 &bull; LV 40</div>
+          </div>
+          <div class="card-right">
+            <div class="iv-row">
+              <span class="iv-val atk">15</span>
+              <span class="iv-val def">15</span>
+              <span class="iv-val hp">15</span>
+            </div>
+            <span class="card-expand">▾</span>
+          </div>
+        </div>
+        <div class="card-detail">
+          <div class="detail-stats">
+            <div class="dstat"><div class="dstat-label">CP</div><div class="dstat-val">3668</div></div>
+            <div class="dstat"><div class="dstat-label">Nivel</div><div class="dstat-val">40</div></div>
+            <div class="dstat"><div class="dstat-label">Rank</div><div class="dstat-val">#1</div></div>
+          </div>
+          <div class="detail-feeds-label">Feeds disponibles</div>
+          <div class="feed-tags">
+            <span class="feed-tag">Sinnoh-ML-0km-BAS</span>
+            <span class="feed-tag">Sinnoh-ML-1km-BAS</span>
+          </div>
+          <div class="detail-actions">
+            <button class="da-btn ghost">Detalle</button>
+            <button class="da-btn primary">Agregar a Feeds</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /screen-pvp -->
+
+    <!-- ===================== SCREEN: FEEDS ===================== -->
+    <div class="screen" id="screen-feeds">
+
+      <div class="feeds-section-header">
+        <span class="fsh-label">Feeds Pokemon</span>
+        <span class="fsh-count">30 feeds</span>
+      </div>
+
+      <div class="feeds-list">
+        <div class="feed-item">
+          <div class="feed-league-dot fld-gl">GL</div>
+          <div class="feed-info">
+            <div class="feed-name">Char GL 432 - UNLIM - BAS</div>
+            <div class="feed-meta">Charmander → Charmeleon → Charizard</div>
+          </div>
+          <span class="feed-count">432</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-league-dot fld-ul">UL</div>
+          <div class="feed-info">
+            <div class="feed-name">Char UL 208 - UNLIM - BAS</div>
+            <div class="feed-meta">Charmander → Charmeleon → Charizard</div>
+          </div>
+          <span class="feed-count">208</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-league-dot fld-gl">GL</div>
+          <div class="feed-info">
+            <div class="feed-name">Pika GL NR - UNLIM - BAS</div>
+            <div class="feed-meta">Pichu → Pikachu → Raichu</div>
+          </div>
+          <span class="feed-count">88</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-league-dot fld-ul">UL</div>
+          <div class="feed-info">
+            <div class="feed-name">Pika UL NR - UNLIM - BAS</div>
+            <div class="feed-meta">Pichu → Pikachu → Raichu</div>
+          </div>
+          <span class="feed-count">61</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-league-dot fld-gl">GL</div>
+          <div class="feed-info">
+            <div class="feed-name">Venu GL 245 - UNLIM - BAS</div>
+            <div class="feed-meta">Bulbasaur → Ivysaur → Venusaur</div>
+          </div>
+          <span class="feed-count">245</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-league-dot fld-ul">UL</div>
+          <div class="feed-info">
+            <div class="feed-name">Venu UL 224 - UNLIM - BAS</div>
+            <div class="feed-meta">Bulbasaur → Ivysaur → Venusaur</div>
+          </div>
+          <span class="feed-count">224</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-league-dot fld-ml">ML</div>
+          <div class="feed-info">
+            <div class="feed-name">x3 ML 1 - UNLIM - BAS</div>
+            <div class="feed-meta" style="color: var(--accent2); font-size: .54rem;">Bulbasaur → Venusaur · Charmander → Charizard · Pichu → Raichu</div>
+          </div>
+          <span class="feed-count">195</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-league-dot fld-gl">GL</div>
+          <div class="feed-info">
+            <div class="feed-name">Altaria GL Open - 0km - BAS</div>
+            <div class="feed-meta">Swablu → Altaria</div>
+          </div>
+          <span class="feed-count">312</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-league-dot fld-gl">GL</div>
+          <div class="feed-info">
+            <div class="feed-name">Medicham GL Open - 0km - BAS</div>
+            <div class="feed-meta">Meditite → Medicham</div>
+          </div>
+          <span class="feed-count">278</span>
+        </div>
+      </div>
+    </div><!-- /screen-feeds -->
+
+    <!-- ===================== SCREEN: BUSQUEDA MANUAL ===================== -->
+    <div class="screen" id="screen-busqueda">
+
+      <!-- tabs internos -->
+      <div class="screen-tabs-inner">
+        <button class="itab">Generador de ligas</button>
+        <button class="itab active">Busqueda manual</button>
+      </div>
+
+      <!-- lista input -->
+      <div class="bm-list-section">
+        <div class="section-label" style="margin-bottom: 8px;">Lista de Pokemon</div>
+        <textarea class="bm-textarea">Venusaur, Charizard, Blastoise
+Meganium, Typhlosion, Feraligatr</textarea>
+        <div class="bm-hint">Separar por coma, salto de linea o punto y coma</div>
+        <button class="bm-btn">Analizar Lista</button>
+      </div>
+
+      <!-- options strip (igual PVP) -->
+      <div class="options-strip" style="background: var(--bg);">
+        <div class="opt-row">
+          <span class="opt-label">Liga</span>
+          <div class="pill-group">
+            <span class="pill pill-dist pill-on"><span class="pill-check">✓</span> GL</span>
+            <span class="pill pill-dist pill-on"><span class="pill-check">✓</span> UL</span>
+            <span class="pill pill-dist pill-on"><span class="pill-check">✓</span> ML</span>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Dist</span>
+          <div class="pill-group">
+            <span class="pill pill-dist pill-on"><span class="pill-check">✓</span> UNLIM</span>
+            <span class="pill">5km</span>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Nivel</span>
+          <div class="pill-group">
+            <span class="pill pill-nivel pill-on"><span class="pill-check">✓</span> BASE</span>
+            <span class="pill">MEDIO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- results header -->
+      <div class="results-header-bar">
+        <span class="rh-label">Feeds a agregar</span>
+        <span style="font-family: var(--mono); font-size: .6rem; color: var(--accent);">7 feeds</span>
+      </div>
+
+      <!-- resultado items -->
+      <div style="background: var(--border); display: flex; flex-direction: column; gap: 1px;">
+
+        <div class="bm-result-item">
+          <div class="bm-league-dot fld-gl">GL</div>
+          <div class="bm-feed-info">
+            <div class="bm-feed-name">Char GL 432 - UNLIM - BAS</div>
+            <div class="bm-evo-chain">Charmander → Charmeleon → Charizard</div>
+          </div>
+          <div class="bm-ivs">
+            0/15/13<br>
+            <span class="bm-level">1-19</span>
+          </div>
+          <div class="bm-item-actions">
+            <div class="bm-action-btn">🔍</div>
+            <div class="bm-action-btn del">✕</div>
+          </div>
+        </div>
+
+        <div class="bm-result-item">
+          <div class="bm-league-dot fld-ul">UL</div>
+          <div class="bm-feed-info">
+            <div class="bm-feed-name">Char UL 208 - UNLIM - BAS</div>
+            <div class="bm-evo-chain">Charmander → Charmeleon → Charizard</div>
+          </div>
+          <div class="bm-ivs">
+            0/13/15<br>
+            <span class="bm-level">1-35</span>
+          </div>
+          <div class="bm-item-actions">
+            <div class="bm-action-btn">🔍</div>
+            <div class="bm-action-btn del">✕</div>
+          </div>
+        </div>
+
+        <div class="bm-result-item">
+          <div class="bm-league-dot fld-gl">GL</div>
+          <div class="bm-feed-info">
+            <div class="bm-feed-name">Pika GL NR - UNLIM - BAS</div>
+            <div class="bm-evo-chain">Pichu → Pikachu → Raichu</div>
+          </div>
+          <div class="bm-ivs">
+            15/15/15<br>
+            <span class="bm-level">1-51</span>
+          </div>
+          <div class="bm-item-actions">
+            <div class="bm-action-btn">🔍</div>
+            <div class="bm-action-btn del">✕</div>
+          </div>
+        </div>
+
+        <div class="bm-result-item">
+          <div class="bm-league-dot fld-ul">UL</div>
+          <div class="bm-feed-info">
+            <div class="bm-feed-name">Pika UL NR - UNLIM - BAS</div>
+            <div class="bm-evo-chain">Pichu → Pikachu → Raichu</div>
+          </div>
+          <div class="bm-ivs">
+            15/15/15<br>
+            <span class="bm-level">1-51</span>
+          </div>
+          <div class="bm-item-actions">
+            <div class="bm-action-btn">🔍</div>
+            <div class="bm-action-btn del">✕</div>
+          </div>
+        </div>
+
+        <div class="bm-result-item">
+          <div class="bm-league-dot fld-gl">GL</div>
+          <div class="bm-feed-info">
+            <div class="bm-feed-name">Venu GL 245 - UNLIM - BAS</div>
+            <div class="bm-evo-chain">Bulbasaur → Ivysaur → Venusaur</div>
+          </div>
+          <div class="bm-ivs">
+            0/14/11<br>
+            <span class="bm-level">1-21</span>
+          </div>
+          <div class="bm-item-actions">
+            <div class="bm-action-btn">🔍</div>
+            <div class="bm-action-btn del">✕</div>
+          </div>
+        </div>
+
+        <div class="bm-result-item">
+          <div class="bm-league-dot fld-ul">UL</div>
+          <div class="bm-feed-info">
+            <div class="bm-feed-name">Venu UL 224 - UNLIM - BAS</div>
+            <div class="bm-evo-chain">Bulbasaur → Ivysaur → Venusaur</div>
+          </div>
+          <div class="bm-ivs">
+            1/15/14<br>
+            <span class="bm-level">1-39</span>
+          </div>
+          <div class="bm-item-actions">
+            <div class="bm-action-btn">🔍</div>
+            <div class="bm-action-btn del">✕</div>
+          </div>
+        </div>
+
+        <div class="bm-result-item">
+          <div class="bm-league-dot fld-ml">ML</div>
+          <div class="bm-feed-info">
+            <div class="bm-feed-name">x3 ML 1 - UNLIM - BAS</div>
+            <div class="bm-evo-chain" style="color: var(--accent2);">Bulbasaur → Venusaur · Charmander → Charizard · Pichu → Raichu</div>
+          </div>
+          <div class="bm-ivs">
+            15/15/15<br>
+            <span class="bm-level">1-35</span>
+          </div>
+          <div class="bm-item-actions">
+            <div class="bm-action-btn">🔍</div>
+            <div class="bm-action-btn del">✕</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- footer sticky -->
+      <div class="bm-footer">
+        <span class="bm-footer-count">7 feeds listos</span>
+        <button class="bm-clear-btn">Limpiar lista</button>
+        <button class="bm-add-btn">Agregar a Feeds</button>
+      </div>
+
+    </div><!-- /screen-busqueda -->
+
+  </div><!-- /phone-scroll -->
+
+  <!-- BOTTOM NAV (orden fiel al sidebar: Favoritos, Feeds, Raids, Misiones, PVP) -->
+  <div class="bottom-nav" id="bottom-nav">
+    <div class="bnav-item" onclick="">
+      <span class="bnav-icon">⭐</span>
+      <span class="bnav-label">Favoritos</span>
+    </div>
+    <div class="bnav-item" onclick="showScreen('feeds'); setNav(this)">
+      <span class="bnav-icon">📋</span>
+      <span class="bnav-label">Feeds</span>
+      <span class="bnav-badge">30</span>
+    </div>
+    <div class="bnav-item" onclick="">
+      <span class="bnav-icon">🗺</span>
+      <span class="bnav-label">Raids</span>
+      <span class="bnav-badge">8</span>
+    </div>
+    <div class="bnav-item" onclick="">
+      <span class="bnav-icon">📌</span>
+      <span class="bnav-label">Misiones</span>
+      <span class="bnav-badge">16</span>
+    </div>
+    <div class="bnav-item" onclick="showScreen('pvp'); setNav(this)">
+      <span class="bnav-icon">⚔</span>
+      <span class="bnav-label">PVP</span>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- ANNOTATIONS -->
+<div class="annotations">
+  <div class="note">
+    <span class="note-icon">📱</span>
+    <div class="note-body"><strong>PVP Generator:</strong> Liga selector en grid 3x3 (del original). Pills de dist/nivel identicos. Tabla → cards con rank badge (oro/plata/bronce), IVs coloreados (ATK=rojo / DEF=cyan / HP=verde), feed tags expandibles al tap.</div>
+  </div>
+  <div class="note">
+    <span class="note-icon">📋</span>
+    <div class="note-body"><strong>Feeds Pokemon:</strong> Cada feed como fila con dot de liga, nombre, cadena evolutiva y contador. Sin tabla — una lista vertical. Mismo contenido, cero scroll horizontal.</div>
+  </div>
+  <div class="note">
+    <span class="note-icon">🔍</span>
+    <div class="note-body"><strong>Busqueda Manual:</strong> Textarea arriba, filtros tipo pills igual que PVP. Resultados: cada fila del original se convierte en item con <code>GL/UL/ML</code> dot, nombre del feed, evo chain, IVs y nivel, botones lupa/delete. Footer sticky con "Agregar a Feeds".</div>
+  </div>
+  <div class="note">
+    <span class="note-icon">🔧</span>
+    <div class="note-body"><strong>Implementacion:</strong> Sidebar del desktop → <code>bottom-nav</code> sticky en mobile. El sidebar desaparece. Un solo breakpoint: <code>@media (max-width: 768px)</code>. Cero retrabajo en componentes desktop.</div>
+  </div>
+</div>
+
+<script>
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    const labels = { pvp: 'PVP Generator', feeds: 'Feeds Pokemon', busqueda: 'Busqueda Manual' };
+    document.getElementById('topbar-page').textContent = labels[name] || '';
+    document.querySelectorAll('.stab').forEach((b, i) => {
+      b.classList.toggle('active', ['pvp','feeds','busqueda'][i] === name);
+    });
+    document.getElementById('phone-scroll').scrollTop = 0;
+  }
+
+  function setNav(el) {
+    document.querySelectorAll('.bnav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function toggleCard(card) {
+    card.classList.toggle('expanded');
+  }
+
+  // set initial nav active
+  document.querySelector('.bnav-item').classList.add('active');
+</script>

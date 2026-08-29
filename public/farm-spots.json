@@ -1,0 +1,172 @@
+[
+  {
+    "name": "Chapultepec CDMX",
+    "lat": 19.4269,
+    "lng": -99.1927,
+    "tz": "America/Mexico_City",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 47,
+      "gyms": 12,
+      "spawnRate": 5,
+      "community": 4,
+      "country": "Mexico",
+      "peakHours": "17:00-21:00",
+      "types": ["nido", "gyms"]
+    }
+  },
+  {
+    "name": "Parque Olimpico SP",
+    "lat": -23.5505,
+    "lng": -46.6333,
+    "tz": "America/Sao_Paulo",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 83,
+      "gyms": 21,
+      "spawnRate": 5,
+      "community": 5,
+      "country": "Brasil",
+      "peakHours": "18:00-22:00",
+      "types": ["raids", "stops"]
+    }
+  },
+  {
+    "name": "Central Park NYC",
+    "lat": 40.7851,
+    "lng": -73.9683,
+    "tz": "America/New_York",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 102,
+      "gyms": 35,
+      "spawnRate": 5,
+      "community": 5,
+      "country": "USA",
+      "peakHours": "16:00-20:00",
+      "types": ["nido", "gyms", "raids"]
+    }
+  },
+  {
+    "name": "Shinjuku Gyoen",
+    "lat": 35.6852,
+    "lng": 139.71,
+    "tz": "Asia/Tokyo",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 61,
+      "gyms": 8,
+      "spawnRate": 4,
+      "community": 3,
+      "country": "Japon",
+      "peakHours": "17:00-20:00",
+      "types": ["nido"]
+    }
+  },
+  {
+    "name": "Jardins de Luxemburg Paris",
+    "lat": 48.8462,
+    "lng": 2.3372,
+    "tz": "Europe/Paris",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 74,
+      "gyms": 18,
+      "spawnRate": 4,
+      "community": 4,
+      "country": "Francia",
+      "peakHours": "18:00-21:00",
+      "types": ["nido", "stops"]
+    }
+  },
+  {
+    "name": "Hyde Park London",
+    "lat": 51.5074,
+    "lng": -0.1657,
+    "tz": "Europe/London",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 89,
+      "gyms": 22,
+      "spawnRate": 4,
+      "community": 5,
+      "country": "UK",
+      "peakHours": "17:00-21:00",
+      "types": ["nido", "gyms", "raids"]
+    }
+  },
+  {
+    "name": "Parc de la Ciutadella Barcelona",
+    "lat": 41.3869,
+    "lng": 2.1881,
+    "tz": "Europe/Madrid",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 55,
+      "gyms": 14,
+      "spawnRate": 4,
+      "community": 4,
+      "country": "Espana",
+      "peakHours": "19:00-22:00",
+      "types": ["nido", "stops"]
+    }
+  },
+  {
+    "name": "Grant Park Chicago",
+    "lat": 41.8827,
+    "lng": -87.6233,
+    "tz": "America/Chicago",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 68,
+      "gyms": 16,
+      "spawnRate": 4,
+      "community": 4,
+      "country": "USA",
+      "peakHours": "17:00-21:00",
+      "types": ["nido", "gyms"]
+    }
+  },
+  {
+    "name": "Ibirapuera Park SP",
+    "lat": -23.5874,
+    "lng": -46.6576,
+    "tz": "America/Sao_Paulo",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 91,
+      "gyms": 24,
+      "spawnRate": 5,
+      "community": 5,
+      "country": "Brasil",
+      "peakHours": "17:00-21:00",
+      "types": ["nido", "gyms", "raids", "stops"]
+    }
+  },
+  {
+    "name": "Vondelpark Amsterdam",
+    "lat": 52.3579,
+    "lng": 4.8686,
+    "tz": "Europe/Amsterdam",
+    "isFav": false,
+    "source": "curated",
+    "meta": {
+      "stops": 43,
+      "gyms": 9,
+      "spawnRate": 3,
+      "community": 4,
+      "country": "Holanda",
+      "peakHours": "16:00-20:00",
+      "types": ["nido", "stops"]
+    }
+  }
+]

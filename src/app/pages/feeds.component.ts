@@ -1,5 +1,9 @@
 import { Component, inject, signal, computed, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgClass } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 import { StateService } from '../services/state.service';
 import { NotifService } from '../services/notif.service';
 import { ModalComponent } from '../shared/modal.component';
@@ -8,7 +12,7 @@ import { Feed } from '../models/state.model';
 
 @Component({
   selector: 'app-feeds',
-  imports: [FormsModule, ModalComponent, PokemonPickerComponent],
+  imports: [FormsModule, NgClass, ModalComponent, PokemonPickerComponent],
   template: `
     <div class="page-header">
       <div class="page-title">Feeds de Pokemon</div>
@@ -27,28 +31,64 @@ import { Feed } from '../models/state.model';
           <span class="search-icon">&#128269;</span>
           <input type="text" [(ngModel)]="searchQ" placeholder="Buscar filtro...">
         </div>
+        @if (selected().size > 0) {
+          <button class="btn btn-danger" (click)="deleteSelected()">&#128465; Eliminar ({{ selected().size }})</button>
+        }
         <button class="btn btn-accent" (click)="openModal()">+ Nuevo filtro</button>
         <button class="btn" (click)="openPaste()">&#128196; Pegar JSON</button>
       </div>
 
       @if (filtered().length === 0) {
         <div class="empty"><div class="empty-icon">&#128064;</div><div>Sin filtros configurados</div></div>
+      } @else if (isMobile()) {
+        <div class="feeds-section-header">
+          <span class="fsh-label">Feeds Pokemon</span>
+          <span class="fsh-count">{{ filtered().length }} feeds</span>
+        </div>
+        <div class="feeds-list">
+          @for (f of filtered(); track f._i) {
+            <div class="feed-item" [class.row-selected]="selected().has(f._i)">
+              <div class="feed-league-dot" [ngClass]="leagueDotClass(f.name)"></div>
+              <div class="feed-info">
+                <span class="feed-name">{{ f.name }}</span>
+                <span class="feed-meta">
+                  IV {{ f.minIV }}-{{ f.maxIV }}% &middot;
+                  {{ f.distance ? f.distance + ' km' : 'Libre' }}
+                  @if (f.notif) { &middot; &#128276; }
+                </span>
+              </div>
+              @if (f.pokemons?.length) {
+                <span class="feed-count">{{ f.pokemons!.length }}</span>
+              }
+              <div style="display:flex;gap:4px;flex-shrink:0">
+                <button class="btn btn-sm" (click)="openModal(f._i)">&#9998;</button>
+                <button class="btn btn-sm btn-danger" (click)="deleteFeed(f._i)">&#128465;</button>
+              </div>
+            </div>
+          }
+        </div>
       } @else {
-        <table class="tbl">
+        <div class="tbl-wrap"><table class="tbl">
           <thead>
             <tr>
-              <th>Nombre</th><th>Nivel</th><th>IV%</th><th>ATK/DEF/STA</th>
-              <th>Pokemon</th><th>Distancia</th><th>Notif</th><th></th>
+              <th style="width:36px">
+                <span class="sel-icon" [class.sel-active]="allSelected()" (click)="toggleAll()" title="Seleccionar todos">&#10006;</span>
+              </th>
+              <th>Nombre</th><th class="feeds-col-hide">Nivel</th><th class="feeds-col-hide">IV%</th><th class="feeds-col-hide">ATK/DEF/STA</th>
+              <th class="feeds-col-hide">Pokemon</th><th>Distancia</th><th class="feeds-col-hide">Notif</th><th></th>
             </tr>
           </thead>
           <tbody>
             @for (f of filtered(); track f._i) {
-              <tr>
-                <td><strong>{{ f.name }}</strong></td>
-                <td><span class="tag tag-blue">{{ f.level }}&rarr;{{ f.lvmax >= 36 ? '35+' : f.lvmax }}</span></td>
-                <td><span class="tag" [class.tag-green]="f.minIV >= 100" [class.tag-gray]="f.minIV < 100">{{ f.minIV }}-{{ f.maxIV }}%</span></td>
-                <td style="font-family:var(--mono);font-size:11px;color:var(--muted)">{{ f.minatk }}-{{ f.maxatk }} / {{ f.mindef }}-{{ f.maxdef }} / {{ f.minsta }}-{{ f.maxsta }}</td>
+              <tr [class.row-selected]="selected().has(f._i)">
                 <td>
+                  <span class="sel-icon" [class.sel-active]="selected().has(f._i)" (click)="toggleSelect(f._i)" title="Seleccionar">&#10006;</span>
+                </td>
+                <td><strong>{{ f.name }}</strong></td>
+                <td class="feeds-col-hide"><span class="tag tag-blue">{{ f.level }}&rarr;{{ f.lvmax >= 36 ? '35+' : f.lvmax }}</span></td>
+                <td class="feeds-col-hide"><span class="tag" [class.tag-green]="f.minIV >= 100" [class.tag-gray]="f.minIV < 100">{{ f.minIV }}-{{ f.maxIV }}%</span></td>
+                <td class="feeds-col-hide" style="font-family:var(--mono);font-size:11px;color:var(--muted)">{{ f.minatk }}-{{ f.maxatk }} / {{ f.mindef }}-{{ f.maxdef }} / {{ f.minsta }}-{{ f.maxsta }}</td>
+                <td class="feeds-col-hide">
                   @if (f.pokemons?.length) {
                     <span class="tag tag-orange">{{ f.pokemons!.length }} pkm</span>
                   } @else {
@@ -56,7 +96,7 @@ import { Feed } from '../models/state.model';
                   }
                 </td>
                 <td>{{ f.distance ? f.distance + ' km' : '' }}@if (!f.distance) {<span class="tag tag-green">Libre</span>}</td>
-                <td>@if (f.notif) {<span class="tag tag-green">&#10003;</span>} @else {<span class="tag tag-gray">&#10007;</span>}</td>
+                <td class="feeds-col-hide">@if (f.notif) {<span class="tag tag-green">&#10003;</span>} @else {<span class="tag tag-gray">&#10007;</span>}</td>
                 <td>
                   <div style="display:flex;gap:6px">
                     <button class="btn btn-sm" (click)="openModal(f._i)">&#9998;</button>
@@ -66,7 +106,7 @@ import { Feed } from '../models/state.model';
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       }
     </div>
 
@@ -196,6 +236,18 @@ import { Feed } from '../models/state.model';
 export class FeedsComponent {
   readonly state = inject(StateService);
   private readonly notif = inject(NotifService);
+  private readonly bp = inject(BreakpointObserver);
+  readonly isMobile = toSignal(
+    this.bp.observe('(max-width: 768px)').pipe(map(r => r.matches)),
+    { initialValue: false }
+  );
+
+  leagueDotClass(name: string): string {
+    const u = name.toUpperCase();
+    if (u.includes('UL') || u.includes('ULTRA')) return 'fld-ul';
+    if (u.includes('ML') || u.includes('MASTER')) return 'fld-ml';
+    return 'fld-gl';
+  }
 
   @ViewChild('pokemonPicker') pokemonPicker!: PokemonPickerComponent;
 
@@ -204,6 +256,7 @@ export class FeedsComponent {
   pasteOpen = signal(false);
   editIdx = signal(-1);
   pasteText = '';
+  selected = signal<Set<number>>(new Set());
 
   form = this.defaultForm();
 
@@ -213,6 +266,35 @@ export class FeedsComponent {
       .map((f, i) => ({ ...f, _i: i }))
       .filter(f => (f.name || '').toLowerCase().includes(q));
   });
+
+  readonly allSelected = computed(() => {
+    const f = this.filtered();
+    return f.length > 0 && f.every(f => this.selected().has(f._i));
+  });
+
+  toggleSelect(i: number) {
+    const s = new Set(this.selected());
+    s.has(i) ? s.delete(i) : s.add(i);
+    this.selected.set(s);
+  }
+
+  toggleAll() {
+    if (this.allSelected()) {
+      this.selected.set(new Set());
+    } else {
+      this.selected.set(new Set(this.filtered().map(f => f._i)));
+    }
+  }
+
+  deleteSelected() {
+    const ids = [...this.selected()];
+    if (!ids.length) return;
+    if (!confirm(`Eliminar ${ids.length} filtro(s)?`)) return;
+    const sorted = ids.sort((a, b) => b - a);
+    sorted.forEach(i => this.state.deleteFeed(i));
+    this.selected.set(new Set());
+    this.notif.show(`${ids.length} filtro(s) eliminados`);
+  }
 
   private defaultForm() {
     return {
@@ -281,6 +363,7 @@ export class FeedsComponent {
   deleteFeed(i: number) {
     if (!confirm('Eliminar filtro?')) return;
     this.state.deleteFeed(i);
+    this.selected.set(new Set());
     this.notif.show('Filtro eliminado');
   }
 

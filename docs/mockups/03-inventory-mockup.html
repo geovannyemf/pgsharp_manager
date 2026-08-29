@@ -1,0 +1,1116 @@
+<title>Inventario PVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap">
+
+<style>
+:root {
+  --bg:#0e0f11;--surface:#16181c;--surface2:#1e2128;
+  --border:#2a2d35;--text:#e8eaf0;--muted:#6b7280;
+  --accent:#ff3d6b;--accent2:#00e5ff;--warn:#ff9100;
+  --danger:#ef4444;
+  --mono:'Space Mono',monospace;--sans:'Oxanium',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:32px 16px 72px;gap:52px;}
+
+.demo-eyebrow{font-family:var(--mono);font-size:.52rem;font-weight:700;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--muted);text-align:center;}
+.demo-title{font-family:var(--mono);font-size:.88rem;font-weight:700;color:var(--text);
+  text-align:center;margin-top:6px;letter-spacing:.04em;}
+.demo-sub{font-size:.75rem;color:var(--muted);text-align:center;max-width:600px;
+  line-height:1.55;margin-top:6px;}
+
+.section{display:flex;flex-direction:column;gap:16px;width:100%;max-width:1200px;}
+.section-eyebrow{font-family:var(--mono);font-size:.52rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:6px 18px;
+  border-radius:99px;display:inline-flex;align-self:center;}
+.section-eyebrow.a{color:var(--accent);border:1px solid rgba(0,229,160,.25);background:rgba(0,229,160,.07);}
+.section-eyebrow.b{color:var(--accent2);border:1px solid rgba(0,153,255,.25);background:rgba(0,153,255,.07);}
+.section-desc{font-size:.75rem;color:var(--muted);text-align:center;line-height:1.5;}
+
+.phones-row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-start;}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center;}
+.col-label{font-family:var(--mono);font-size:.47rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-align:center;}
+.col-label span{display:block;font-family:var(--sans);font-size:.67rem;font-weight:500;
+  color:var(--muted);text-transform:none;letter-spacing:0;margin-top:3px;}
+
+.phone{width:355px;max-width:100%;background:var(--bg);border:1.5px solid var(--border);
+  border-radius:36px;overflow:hidden;
+  box-shadow:0 0 50px rgba(255,61,107,.04),0 18px 52px rgba(0,0,0,.75);position:relative;}
+.phone-notch{height:12px;background:var(--surface);display:flex;align-items:center;justify-content:center;}
+.phone-notch-pill{width:60px;height:4px;background:var(--border);border-radius:4px;}
+.phone-scroll{max-height:720px;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.phone-scroll.tall{max-height:none;overflow-y:visible;}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);height:48px;
+  display:flex;align-items:center;padding:0 14px;gap:10px;position:sticky;top:0;z-index:20;}
+.logo{font-family:var(--mono);font-size:.55rem;font-weight:700;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;}
+.logo span{color:var(--warn);}
+.topbar-page{font-family:var(--sans);font-size:.77rem;font-weight:600;color:var(--muted);margin-left:4px;}
+.topbar-right{margin-left:auto;display:flex;gap:6px;align-items:center;}
+.icon-btn{height:30px;padding:0 10px;border:1px solid var(--border);background:var(--surface2);
+  border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:.48rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);}
+.icon-btn.inv{border-color:var(--accent2);color:var(--accent2);}
+.icon-btn.back{color:var(--muted);}
+
+.bottom-nav{background:var(--surface);border-top:1px solid var(--border);
+  display:flex;height:56px;position:sticky;bottom:0;z-index:20;}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;cursor:pointer;position:relative;}
+.bnav-icon{font-size:.92rem;}
+.bnav-label{font-family:var(--mono);font-size:.42rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.bnav-item.active .bnav-label{color:var(--accent);}
+.bnav-item.active{color:var(--accent);}
+.bnav-badge{position:absolute;top:8px;right:calc(50% - 16px);
+  background:var(--danger);color:#fff;font-family:var(--mono);font-size:.42rem;
+  font-weight:700;border-radius:99px;padding:1px 4px;min-width:14px;text-align:center;}
+
+/* LIGA CHIPS multiselect */
+.liga-chips{display:flex;gap:6px;}
+.liga-chip{padding:8px 12px;border-radius:100px;border:1.5px solid var(--border);
+  background:var(--surface2);font-family:var(--mono);font-size:.54rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);
+  transition:all .12s;}
+.liga-chip.gl.on{border-color:var(--accent);color:var(--accent);background:rgba(0,229,160,.12);}
+.liga-chip.ul.on{border-color:var(--accent2);color:var(--accent2);background:rgba(0,153,255,.12);}
+.liga-chip.ml.on{border-color:#c6a500;color:#c6a500;background:rgba(198,165,0,.12);}
+
+.liga-badge{font-family:var(--mono);font-size:.44rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;}
+.liga-badge.gl{color:var(--accent);background:rgba(0,229,160,.12);border:1px solid rgba(0,229,160,.22);}
+.liga-badge.ul{color:var(--accent2);background:rgba(0,153,255,.12);border:1px solid rgba(0,153,255,.22);}
+.liga-badge.ml{color:#c6a500;background:rgba(198,165,0,.12);border:1px solid rgba(198,165,0,.22);}
+
+/* SEARCH */
+.search-wrap{display:flex;flex-direction:column;gap:6px;}
+.field-label{font-family:var(--mono);font-size:.48rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:10px;padding:8px 12px;}
+.search-bar.focus{border-color:var(--border);}
+.search-ph{color:var(--muted);font-size:.8rem;flex:1;}
+.search-val{color:var(--text);font-size:.8rem;flex:1;}
+
+/* AUTOCOMPLETE DROPDOWN */
+.autocomplete{background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;margin-top:2px;}
+.ac-row{display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-bottom:1px solid var(--border);cursor:pointer;}
+.ac-row:last-child{border-bottom:none;}
+.ac-row.selected{background:rgba(0,229,160,.08);}
+.ac-sprite{font-size:1.1rem;width:26px;text-align:center;flex-shrink:0;}
+.ac-name{font-size:.8rem;font-weight:600;color:var(--text);flex:1;}
+.ac-dex{font-family:var(--mono);font-size:.46rem;color:var(--muted);}
+.ac-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border);
+  background:var(--surface2);display:flex;align-items:center;justify-content:center;
+  font-size:.55rem;flex-shrink:0;}
+.ac-check.on{background:var(--accent);border-color:var(--accent);color:#000;}
+
+/* CHIPS SELECTED (pokemon seleccionados) */
+.selected-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.sel-chip{display:flex;align-items:center;gap:5px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;padding:5px 9px;}
+.sel-chip-name{font-size:.74rem;font-weight:600;color:var(--text);}
+.sel-chip-x{font-size:.6rem;color:var(--muted);cursor:pointer;}
+
+/* IMPORT TEXTAREA */
+.import-area{background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;min-height:72px;
+  font-family:var(--sans);font-size:.8rem;color:var(--text);line-height:1.5;}
+.import-hint{font-size:.68rem;color:var(--muted);line-height:1.4;}
+
+/* PREVIEW TABLE */
+.preview-card{background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;}
+.preview-header{padding:9px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;}
+.preview-header-label{font-family:var(--mono);font-size:.5rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.preview-count{font-family:var(--mono);font-size:.5rem;font-weight:700;color:var(--muted);}
+.preview-row{display:flex;align-items:center;gap:10px;
+  padding:8px 14px;border-bottom:1px solid var(--border);}
+.preview-row:last-child{border-bottom:none;}
+.preview-sprite{font-size:1.1rem;width:26px;text-align:center;flex-shrink:0;}
+.preview-name{font-size:.78rem;font-weight:600;color:var(--text);flex:1;}
+.preview-status{font-family:var(--mono);font-size:.44rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:5px;flex-shrink:0;}
+.preview-status.new{color:var(--accent);background:rgba(0,229,160,.12);border:1px solid rgba(0,229,160,.2);}
+.preview-status.dup{color:var(--warn);background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.2);}
+
+/* STATS */
+.stats-row{display:flex;gap:6px;}
+.stat-chip{flex:1;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:9px 8px 8px;display:flex;flex-direction:column;gap:2px;}
+.stat-val{font-family:var(--mono);font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums;}
+.stat-val.gl{color:var(--accent);}.stat-val.ul{color:var(--accent2);}
+.stat-val.ml{color:#c6a500;}.stat-val.tot{color:var(--text);}
+.stat-lbl{font-family:var(--mono);font-size:.42rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+
+/* PKMN LIST (inventario) */
+.pkmn-list{display:flex;flex-direction:column;gap:5px;}
+.pkmn-row{display:flex;align-items:center;gap:10px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:10px;padding:9px 12px;position:relative;}
+.pkmn-sprite{font-size:1.2rem;width:28px;text-align:center;flex-shrink:0;}
+.pkmn-info{flex:1;display:flex;flex-direction:column;gap:3px;}
+.pkmn-name{font-size:.8rem;font-weight:600;color:var(--text);}
+.pkmn-leagues{display:flex;gap:4px;flex-wrap:wrap;}
+.pkmn-dex{font-family:var(--mono);font-size:.44rem;color:var(--muted);}
+.pkmn-del{font-size:.76rem;color:var(--muted);cursor:pointer;}
+
+.owned-tag{position:absolute;top:-1px;right:-1px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:0 9px 0 7px;
+  font-family:var(--mono);font-size:.42rem;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--accent2);
+  padding:3px 7px;display:flex;align-items:center;gap:3px;}
+.owned-dot{width:5px;height:5px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+
+.league-section{display:flex;flex-direction:column;gap:7px;}
+.league-header{display:flex;align-items:center;gap:8px;margin-bottom:2px;}
+.league-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.league-dot.gl{background:var(--accent);box-shadow:0 0 6px var(--accent);}
+.league-dot.ul{background:var(--accent2);box-shadow:0 0 6px var(--accent2);}
+.league-dot.ml{background:#c6a500;box-shadow:0 0 6px #c6a500;}
+.league-name{font-family:var(--mono);font-size:.57rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.league-name.gl{color:var(--accent);}.league-name.ul{color:var(--accent2);}.league-name.ml{color:#c6a500;}
+.league-count{font-family:var(--mono);font-size:.5rem;font-weight:700;color:var(--muted);
+  margin-left:auto;font-variant-numeric:tabular-nums;}
+
+/* CONTENT PAD */
+.content{padding:13px 14px 0;display:flex;flex-direction:column;gap:12px;}
+
+/* ADD BTN */
+.add-fab{margin:10px 14px 12px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--accent);color:#000;border:none;border-radius:8px;height:44px;
+  font-family:var(--mono);font-size:.57rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;cursor:pointer;width:calc(100% - 28px);}
+.add-fab.disabled{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+
+/* MODAL */
+.modal-overlay{background:rgba(10,12,20,.82);position:absolute;inset:0;z-index:30;
+  display:flex;flex-direction:column;justify-content:flex-end;backdrop-filter:blur(4px);}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;
+  border-top:1px solid var(--border);max-height:82%;display:flex;flex-direction:column;}
+.modal-handle-row{padding:10px 0 6px;display:flex;justify-content:center;}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:4px;}
+.modal-title-row{display:flex;align-items:center;gap:10px;
+  padding:4px 16px 12px;border-bottom:1px solid var(--border);}
+.modal-title{font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--text);letter-spacing:.06em;}
+.modal-close{margin-left:auto;width:28px;height:28px;border-radius:7px;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--muted);cursor:pointer;}
+.modal-body{overflow-y:auto;flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+
+/* pantalla-modal: sin overlay, el telefono muestra la sheet como pantalla completa */
+.screen-modal{background:var(--surface);display:flex;flex-direction:column;}
+.screen-modal .modal-handle-row{padding:10px 0 6px;display:flex;justify-content:center;}
+.screen-modal .modal-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+.screen-modal .confirm-actions{padding:10px 16px 14px;}
+
+/* TABS dentro del modal */
+.modal-tabs{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:9px;padding:3px;}
+.modal-tab{flex:1;padding:6px 8px;border:none;border-radius:7px;background:transparent;
+  color:var(--muted);font-family:var(--mono);font-size:.5rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;cursor:pointer;}
+.modal-tab.active{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+
+/* BUTTONS */
+.confirm-actions{display:flex;gap:6px;padding:10px 16px 14px;}
+.btn{flex:1;height:42px;border-radius:8px;border:none;cursor:pointer;
+  font-family:var(--mono);font-size:.54rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.btn.ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.btn.primary{background:var(--accent);color:#000;}
+.btn.primary.disabled{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+
+/* ANNOTATION */
+.annotation{width:355px;max-width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:11px 14px;font-size:.7rem;color:var(--muted);line-height:1.6;}
+.annotation strong{color:var(--text);}
+.annotation-title{font-family:var(--mono);font-size:.48rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;}
+</style>
+
+<!-- HEADER -->
+<div style="text-align:center;display:flex;flex-direction:column;gap:6px;">
+  <div class="demo-eyebrow">PGSharp Manager — Mockup v3</div>
+  <div class="demo-title">Inventario PVP</div>
+  <div class="demo-sub">
+    Flujo 1: buscar un pokemon, seleccionar liga, ver preview, confirmar.<br>
+    Flujo 2: agregar varios pokemon con multiples ligas — preview expandido (pokemon × liga).
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- SECCION A: PUNTO DE ENTRADA   -->
+<!-- ============================= -->
+<div class="section">
+  <div class="section-eyebrow a">Punto de entrada — Tab PVP</div>
+  <div class="phones-row">
+
+    <!-- PVP con boton inventario -->
+    <div class="col">
+      <div class="col-label">Tab PVP activo
+        <span>Boton inventario en topbar</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll">
+          <div class="topbar">
+            <div class="logo">PG<span>S</span></div>
+            <div class="topbar-page">PVP Generator</div>
+            <div class="topbar-right">
+              <div class="icon-btn inv">📦 Inventario</div>
+            </div>
+          </div>
+          <div class="content">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="field-label">Busqueda manual</div>
+              <div class="search-bar"><span style="font-size:.85rem;color:var(--muted);">🔍</span><span class="search-ph">Buscar pokemon...</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="field-label">Importar lista</div>
+              <div style="background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+                <div style="font-size:1.3rem;opacity:.4;">📋</div>
+                <div style="font-size:.72rem;color:var(--muted);">Pegar lista separada por comas</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="field-label">Generator por liga</div>
+              <div class="liga-chips">
+                <div class="liga-chip gl">Gran Liga</div>
+                <div class="liga-chip ul">Ultra</div>
+                <div class="liga-chip ml">Master</div>
+              </div>
+            </div>
+          </div>
+          <div style="height:12px;"></div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">⭐</div><div class="bnav-label">Favs</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label">Feeds</div><div class="bnav-badge">30</div></div>
+            <div class="bnav-item"><div class="bnav-icon">⚔</div><div class="bnav-label">Raids</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📍</div><div class="bnav-label">Misiones</div></div>
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventario con datos (vista general) -->
+    <div class="col">
+      <div class="col-label">Mi Inventario — con datos
+        <span>Vista agrupada por liga</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll">
+          <div class="topbar">
+            <div class="logo">PG<span>S</span></div>
+            <div class="topbar-page">Mi Inventario</div>
+            <div class="topbar-right">
+              <div class="icon-btn back">← PVP</div>
+            </div>
+          </div>
+          <div class="content">
+            <div class="stats-row">
+              <div class="stat-chip"><div class="stat-val gl">7</div><div class="stat-lbl">GL</div></div>
+              <div class="stat-chip"><div class="stat-val ul">5</div><div class="stat-lbl">UL</div></div>
+              <div class="stat-chip"><div class="stat-val ml">2</div><div class="stat-lbl">ML</div></div>
+              <div class="stat-chip"><div class="stat-val tot">14</div><div class="stat-lbl">Total</div></div>
+            </div>
+            <div class="search-bar"><span style="font-size:.85rem;color:var(--muted);">🔍</span><span class="search-ph">Buscar en inventario...</span></div>
+            <div class="liga-chips">
+              <div class="liga-chip gl on">GL</div>
+              <div class="liga-chip ul">UL</div>
+              <div class="liga-chip ml">ML</div>
+            </div>
+            <div class="league-section">
+              <div class="league-header">
+                <div class="league-dot gl"></div>
+                <div class="league-name gl">Gran Liga</div>
+                <div class="league-count">7 pkmn</div>
+              </div>
+              <div class="pkmn-list">
+                <div class="pkmn-row">
+                  <div class="pkmn-sprite">🐒</div>
+                  <div class="pkmn-info"><div class="pkmn-name">Primeape</div><div class="pkmn-dex">#057</div></div>
+                  <div class="pkmn-del">✕</div>
+                </div>
+                <div class="pkmn-row">
+                  <div class="pkmn-sprite">👅</div>
+                  <div class="pkmn-info"><div class="pkmn-name">Lickitung</div><div class="pkmn-dex">#108</div></div>
+                  <div class="pkmn-del">✕</div>
+                </div>
+                <div class="pkmn-row">
+                  <div class="pkmn-sprite">🌙</div>
+                  <div class="pkmn-info"><div class="pkmn-name">Umbreon</div><div class="pkmn-dex">#197</div></div>
+                  <div class="pkmn-del">✕</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="add-fab">+ Agregar pokemon</div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">⭐</div><div class="bnav-label">Favs</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label">Feeds</div></div>
+            <div class="bnav-item"><div class="bnav-icon">⚔</div><div class="bnav-label">Raids</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📍</div><div class="bnav-label">Misiones</div></div>
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- FLUJO 1: 1 pokemon, 1 liga    -->
+<!-- ============================= -->
+<div class="section">
+  <div class="section-eyebrow a">Flujo 1 — Un pokemon, una liga (busqueda)</div>
+  <div class="section-desc">Busco "primeape" → autocomplete → selecciono → elijo GL → preview → confirmo.</div>
+  <div class="phones-row">
+
+    <!-- F1-1 -->
+    <div class="col">
+      <div class="col-label">1 · Buscar pokemon
+        <span>Autocomplete activo</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll tall">
+          <div class="topbar"><div class="logo">PG<span>S</span></div><div class="topbar-page">Mi Inventario</div><div class="topbar-right"><div class="modal-close" style="margin-left:0;">✕</div></div></div>
+          <div class="screen-modal">
+            <div class="modal-handle-row"><div class="modal-handle"></div></div>
+            <div class="modal-title-row">
+              <div class="modal-title">Agregar al inventario</div>
+            </div>
+            <div class="modal-body">
+              <div class="modal-tabs">
+                <div class="modal-tab active">Busqueda</div>
+                <div class="modal-tab">Importar lista</div>
+              </div>
+              <div class="search-wrap">
+                <div class="field-label">Buscar pokemon</div>
+                <div class="search-bar focus">
+                  <span style="font-size:.85rem;color:var(--muted);">🔍</span>
+                  <span class="search-val">prima</span><span style="width:1px;height:14px;background:var(--accent);display:inline-block;vertical-align:middle;margin-left:1px;"></span>
+                </div>
+                <div class="autocomplete">
+                  <div class="ac-row">
+                    <div class="ac-sprite">🐒</div><div class="ac-name">Primeape</div><div class="ac-dex">#057</div><div class="ac-check"></div>
+                  </div>
+                  <div class="ac-row">
+                    <div class="ac-sprite">🦍</div><div class="ac-name">Annihilape</div><div class="ac-dex">#979</div><div class="ac-check"></div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="field-label" style="margin-bottom:6px;">Ligas (minimo 1)</div>
+                <div class="liga-chips">
+                  <div class="liga-chip gl">GL</div><div class="liga-chip ul">UL</div><div class="liga-chip ml">ML</div>
+                </div>
+              </div>
+            </div>
+            <div class="confirm-actions">
+              <button class="btn ghost">Cancelar</button>
+              <button class="btn primary disabled">Ver preview →</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F1-2 -->
+    <div class="col">
+      <div class="col-label">2 · Seleccionado + liga GL
+        <span>Chips activos, preview disponible</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll tall">
+          <div class="topbar"><div class="logo">PG<span>S</span></div><div class="topbar-page">Mi Inventario</div><div class="topbar-right"><div class="modal-close" style="margin-left:0;">✕</div></div></div>
+          <div class="screen-modal">
+            <div class="modal-handle-row"><div class="modal-handle"></div></div>
+            <div class="modal-title-row">
+              <div class="modal-title">Agregar al inventario</div>
+            </div>
+            <div class="modal-body">
+              <div class="modal-tabs">
+                <div class="modal-tab active">Busqueda</div>
+                <div class="modal-tab">Importar lista</div>
+              </div>
+              <div class="search-wrap">
+                <div class="field-label">Buscar pokemon</div>
+                <div class="search-bar">
+                  <span style="font-size:.85rem;color:var(--muted);">🔍</span>
+                  <span class="search-val">primeape</span>
+                </div>
+                <div class="autocomplete">
+                  <div class="ac-row selected">
+                    <div class="ac-sprite">🐒</div><div class="ac-name">Primeape</div><div class="ac-dex">#057</div><div class="ac-check on">✓</div>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="field-label">Seleccionado</div>
+                <div class="selected-chips">
+                  <div class="sel-chip"><span class="sel-chip-name">Primeape</span><span class="sel-chip-x">✕</span></div>
+                </div>
+              </div>
+              <div>
+                <div class="field-label" style="margin-bottom:6px;">Ligas (minimo 1)</div>
+                <div class="liga-chips">
+                  <div class="liga-chip gl on">GL</div><div class="liga-chip ul">UL</div><div class="liga-chip ml">ML</div>
+                </div>
+              </div>
+            </div>
+            <div class="confirm-actions">
+              <button class="btn ghost">Cancelar</button>
+              <button class="btn primary">Ver preview →</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F1-3 -->
+    <div class="col">
+      <div class="col-label">3 · Preview
+        <span>1 combinacion, sin duplicado</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll tall">
+          <div class="topbar"><div class="logo">PG<span>S</span></div><div class="topbar-page">Mi Inventario</div><div class="topbar-right"><div class="modal-close" style="margin-left:0;">✕</div></div></div>
+          <div class="screen-modal">
+            <div class="modal-handle-row"><div class="modal-handle"></div></div>
+            <div class="modal-title-row">
+              <div class="modal-title">Preview</div>
+            </div>
+            <div class="modal-body">
+              <div style="font-size:.75rem;color:var(--muted);line-height:1.5;">1 entrada nueva. Sin duplicados.</div>
+              <div class="preview-card">
+                <div class="preview-header">
+                  <div class="preview-header-label">Resultado</div>
+                  <div class="preview-count">1 entrada</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">🐒</div>
+                  <div class="preview-name">Primeape</div>
+                  <div class="liga-badge gl" style="margin-right:6px;">GL</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+              </div>
+            </div>
+            <div class="confirm-actions">
+              <button class="btn ghost">← Editar</button>
+              <button class="btn primary">Agregar a inventario</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =============================== -->
+<!-- FLUJO 2: 2 pokemon, 3 ligas      -->
+<!-- =============================== -->
+<div class="section">
+  <div class="section-eyebrow a">Flujo 2 — Dos pokemon, tres ligas (6 entradas en preview)</div>
+  <div class="section-desc">Agrego Primeape + Annihilape con GL, UL, ML → preview muestra 6 filas (2 pokemon × 3 ligas). Con duplicado detectado.</div>
+  <div class="phones-row">
+
+    <!-- F2-1 -->
+    <div class="col">
+      <div class="col-label">1 · Dos pokemon + tres ligas
+        <span>Todo seleccionado, listo</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll tall">
+          <div class="topbar"><div class="logo">PG<span>S</span></div><div class="topbar-page">Mi Inventario</div><div class="topbar-right"><div class="modal-close" style="margin-left:0;">✕</div></div></div>
+          <div class="screen-modal">
+            <div class="modal-handle-row"><div class="modal-handle"></div></div>
+            <div class="modal-title-row"><div class="modal-title">Agregar al inventario</div></div>
+            <div class="modal-body">
+              <div class="modal-tabs">
+                <div class="modal-tab active">Busqueda</div>
+                <div class="modal-tab">Importar lista</div>
+              </div>
+              <div class="search-wrap">
+                <div class="field-label">Buscar pokemon</div>
+                <div class="search-bar"><span style="font-size:.85rem;color:var(--muted);">🔍</span><span class="search-ph">Buscar mas...</span></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="field-label">Seleccionados (2)</div>
+                <div class="selected-chips">
+                  <div class="sel-chip"><span class="sel-chip-name">Primeape</span><span class="sel-chip-x">✕</span></div>
+                  <div class="sel-chip"><span class="sel-chip-name">Annihilape</span><span class="sel-chip-x">✕</span></div>
+                </div>
+              </div>
+              <div>
+                <div class="field-label" style="margin-bottom:6px;">Ligas (minimo 1)</div>
+                <div class="liga-chips">
+                  <div class="liga-chip gl on">GL</div><div class="liga-chip ul on">UL</div><div class="liga-chip ml on">ML</div>
+                </div>
+              </div>
+              <div style="font-size:.7rem;color:var(--muted);background:var(--surface2);
+                border:1px solid var(--border);border-radius:8px;padding:8px 11px;line-height:1.4;">
+                Se generaran <strong style="color:var(--text);">6 entradas</strong> (2 pokemon × 3 ligas).
+              </div>
+            </div>
+            <div class="confirm-actions">
+              <button class="btn ghost">Cancelar</button>
+              <button class="btn primary">Ver preview →</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F2-2 -->
+    <div class="col">
+      <div class="col-label">2 · Preview 6 entradas
+        <span>1 duplicado detectado, se omite</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll tall">
+          <div class="topbar"><div class="logo">PG<span>S</span></div><div class="topbar-page">Mi Inventario</div><div class="topbar-right"><div class="modal-close" style="margin-left:0;">✕</div></div></div>
+          <div class="screen-modal">
+            <div class="modal-handle-row"><div class="modal-handle"></div></div>
+            <div class="modal-title-row"><div class="modal-title">Preview</div></div>
+            <div class="modal-body">
+              <div style="font-size:.75rem;color:var(--muted);line-height:1.5;">
+                5 nuevas + <strong style="color:var(--warn);">1 duplicado</strong> sera omitido automaticamente.
+              </div>
+              <div class="preview-card">
+                <div class="preview-header">
+                  <div class="preview-header-label">Resultado (6)</div>
+                  <div class="preview-count">5 nuevas · 1 omitida</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">🐒</div><div class="preview-name">Primeape</div>
+                  <div class="liga-badge gl" style="margin-right:6px;">GL</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">🐒</div><div class="preview-name">Primeape</div>
+                  <div class="liga-badge ul" style="margin-right:6px;">UL</div>
+                  <div class="preview-status dup">Ya existe</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">🐒</div><div class="preview-name">Primeape</div>
+                  <div class="liga-badge ml" style="margin-right:6px;">ML</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">🦍</div><div class="preview-name">Annihilape</div>
+                  <div class="liga-badge gl" style="margin-right:6px;">GL</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">🦍</div><div class="preview-name">Annihilape</div>
+                  <div class="liga-badge ul" style="margin-right:6px;">UL</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">🦍</div><div class="preview-name">Annihilape</div>
+                  <div class="liga-badge ml" style="margin-right:6px;">ML</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+              </div>
+            </div>
+            <div class="confirm-actions">
+              <button class="btn ghost">← Editar</button>
+              <button class="btn primary">Agregar a inventario</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="annotation">
+        <div class="annotation-title">Logica del preview</div>
+        Cada fila = un par pokemon + liga.<br>
+        <strong>Ya existe</strong> = ese par ya esta en inventario, sera omitido.<br>
+        <strong>Nuevo</strong> = se agregara al confirmar.<br>
+        El boton siempre dice "Agregar a inventario" — los duplicados simplemente no se escriben.
+      </div>
+    </div>
+
+    <!-- F2-3 -->
+    <div class="col">
+      <div class="col-label">Importar lista
+        <span>Pegar separado por comas</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll tall">
+          <div class="topbar"><div class="logo">PG<span>S</span></div><div class="topbar-page">Mi Inventario</div><div class="topbar-right"><div class="modal-close" style="margin-left:0;">✕</div></div></div>
+          <div class="screen-modal">
+            <div class="modal-handle-row"><div class="modal-handle"></div></div>
+            <div class="modal-title-row"><div class="modal-title">Agregar al inventario</div></div>
+            <div class="modal-body">
+              <div class="modal-tabs">
+                <div class="modal-tab">Busqueda</div>
+                <div class="modal-tab active">Importar lista</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="field-label">Pegar lista de pokemon</div>
+                <div class="import-area">primeape, annihilape, lickitung, umbreon</div>
+                <div class="import-hint">Separa los nombres por comas. Se resuelven automaticamente contra la Pokedex.</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div class="field-label">Reconocidos (4)</div>
+                <div class="selected-chips">
+                  <div class="sel-chip"><span class="sel-chip-name">Primeape</span><span class="sel-chip-x">✕</span></div>
+                  <div class="sel-chip"><span class="sel-chip-name">Annihilape</span><span class="sel-chip-x">✕</span></div>
+                  <div class="sel-chip"><span class="sel-chip-name">Lickitung</span><span class="sel-chip-x">✕</span></div>
+                  <div class="sel-chip"><span class="sel-chip-name">Umbreon</span><span class="sel-chip-x">✕</span></div>
+                </div>
+              </div>
+              <div>
+                <div class="field-label" style="margin-bottom:6px;">Ligas (minimo 1)</div>
+                <div class="liga-chips">
+                  <div class="liga-chip gl on">GL</div><div class="liga-chip ul on">UL</div><div class="liga-chip ml">ML</div>
+                </div>
+              </div>
+              <div style="font-size:.7rem;color:var(--muted);background:var(--surface2);
+                border:1px solid var(--border);border-radius:8px;padding:8px 11px;line-height:1.4;">
+                Se generaran <strong style="color:var(--text);">8 entradas</strong> (4 pokemon × 2 ligas).
+              </div>
+            </div>
+            <div class="confirm-actions">
+              <button class="btn ghost">Cancelar</button>
+              <button class="btn primary">Ver preview →</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =============================== -->
+<!-- SECCION B: INTEGRACION GENERATOR -->
+<!-- =============================== -->
+<div class="section">
+  <div class="section-eyebrow b">B — Integracion embebida en PVP Generator</div>
+  <div class="section-desc">Inventario como sub-tab dentro de PVP. Indicadores reactivos (Signal) en seleccion y en feeds. Confirmacion completa al agregar.</div>
+  <div class="phones-row">
+
+    <!-- B1: Lista con tags -->
+    <div class="col">
+      <div class="col-label">Seleccion con indicadores
+        <span>Tag inline segun inventario</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll">
+          <div class="topbar">
+            <div class="logo">PG<span>S</span></div>
+            <div class="topbar-page">PVP Generator</div>
+            <div class="topbar-right"><div class="icon-btn inv">📦 Inventario</div></div>
+          </div>
+          <div class="content">
+            <div class="field-label">Busqueda manual</div>
+            <div class="search-bar"><span style="font-size:.85rem;color:var(--muted);">🔍</span><span class="search-val">prim</span></div>
+            <div class="pkmn-list">
+              <div class="pkmn-row">
+                <div class="owned-tag"><div class="owned-dot"></div>GL · UL</div>
+                <div class="pkmn-sprite">🐒</div>
+                <div class="pkmn-info">
+                  <div class="pkmn-name">Primeape</div>
+                  <div class="pkmn-leagues"><div class="liga-badge gl">GL</div><div class="liga-badge ul">UL</div></div>
+                </div>
+                <div class="ac-check" style="width:20px;height:20px;border-radius:5px;"></div>
+              </div>
+              <div class="pkmn-row">
+                <div class="pkmn-sprite">🐊</div>
+                <div class="pkmn-info">
+                  <div class="pkmn-name">Feraligatr</div>
+                  <div class="pkmn-leagues"><div class="liga-badge gl">GL</div></div>
+                </div>
+                <div class="ac-check on" style="width:20px;height:20px;border-radius:5px;">✓</div>
+              </div>
+              <div class="pkmn-row">
+                <div class="owned-tag"><div class="owned-dot"></div>GL</div>
+                <div class="pkmn-sprite">👅</div>
+                <div class="pkmn-info">
+                  <div class="pkmn-name">Lickitung</div>
+                  <div class="pkmn-leagues"><div class="liga-badge gl">GL</div><div class="liga-badge ul">UL</div></div>
+                </div>
+                <div class="ac-check on" style="width:20px;height:20px;border-radius:5px;">✓</div>
+              </div>
+              <div class="pkmn-row">
+                <div class="pkmn-sprite">🌙</div>
+                <div class="pkmn-info">
+                  <div class="pkmn-name">Umbreon</div>
+                  <div class="pkmn-leagues"><div class="liga-badge gl">GL</div></div>
+                </div>
+                <div class="ac-check" style="width:20px;height:20px;border-radius:5px;"></div>
+              </div>
+            </div>
+          </div>
+          <div style="height:12px;"></div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">⭐</div><div class="bnav-label">Favs</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label">Feeds</div></div>
+            <div class="bnav-item"><div class="bnav-icon">⚔</div><div class="bnav-label">Raids</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📍</div><div class="bnav-label">Misiones</div></div>
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B2: Modal duplicados generator -->
+    <div class="col">
+      <div class="col-label">Confirmacion al agregar a feeds
+        <span>Omitir o agregar todos</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll" style="position:relative;">
+          <div style="opacity:.28;pointer-events:none;">
+            <div class="topbar"><div class="logo">PG<span>S</span></div><div class="topbar-page">PVP Generator</div></div>
+            <div class="content">
+              <div class="pkmn-list">
+                <div class="pkmn-row"><div class="pkmn-sprite">👅</div><div class="pkmn-info"><div class="pkmn-name">Lickitung</div></div></div>
+                <div class="pkmn-row"><div class="pkmn-sprite">🐊</div><div class="pkmn-info"><div class="pkmn-name">Feraligatr</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-overlay">
+            <div class="modal-sheet">
+              <div class="modal-handle-row"><div class="modal-handle"></div></div>
+              <div class="modal-title-row">
+                <div style="font-size:.88rem;">📦</div>
+                <div class="modal-title">Ya los tienes</div>
+                <div class="modal-close">✕</div>
+              </div>
+              <div class="modal-body">
+                <div style="font-size:.77rem;color:var(--muted);line-height:1.5;">
+                  <strong style="color:var(--warn);">1 de 2</strong> pokemon seleccionados ya esta en tu inventario PVP para esa liga.
+                </div>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                  <div class="field-label">En tu inventario</div>
+                  <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);
+                    border:1px solid var(--border);border-left:3px solid var(--warn);
+                    border-radius:9px;padding:9px 12px;">
+                    <div style="font-size:1.05rem;">👅</div>
+                    <div style="flex:1;"><div style="font-size:.78rem;font-weight:600;">Lickitung</div>
+                      <div style="display:flex;gap:4px;margin-top:3px;"><div class="liga-badge gl">GL</div></div></div>
+                    <div style="font-family:var(--mono);font-size:.44rem;font-weight:700;color:var(--warn);">YA TIENES</div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                  <div class="field-label">Sin duplicado</div>
+                  <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);
+                    border:1px solid var(--border);border-left:3px solid var(--accent);
+                    border-radius:9px;padding:9px 12px;">
+                    <div style="font-size:1.05rem;">🐊</div>
+                    <div style="flex:1;"><div style="font-size:.78rem;font-weight:600;">Feraligatr</div>
+                      <div style="display:flex;gap:4px;margin-top:3px;"><div class="liga-badge gl">GL</div></div></div>
+                    <div style="font-family:var(--mono);font-size:.44rem;font-weight:700;color:var(--accent);">NUEVO</div>
+                  </div>
+                </div>
+              </div>
+              <div class="confirm-actions">
+                <button class="btn ghost">Omitir duplicados</button>
+                <button class="btn primary" style="background:var(--warn);color:#000;">Agregar todos</button>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-nav" style="position:relative;z-index:1;">
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="annotation">
+        <div class="annotation-title">Nota</div>
+        El inventario es <strong>solo lectura</strong> aqui. La confirmacion solo afecta que se agrega al feed, no al inventario.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =============================== -->
+<!-- SECCION C: AJUSTES FINALES      -->
+<!-- =============================== -->
+<div class="section">
+  <div class="section-eyebrow b">C — Ajustes finales aprobados</div>
+  <div class="section-desc">Sub-tabs PVP, badge INV reactivo en feeds, confirmacion completa visible, cadena evolutiva en preview de inventario.</div>
+  <div class="phones-row">
+
+    <!-- C1: PVP con sub-tabs -->
+    <div class="col">
+      <div class="col-label">C-1 Sub-tabs dentro de PVP
+        <span>Generator + Inventario, nav global sin cambios</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll">
+          <div class="topbar">
+            <div class="logo">PG<span>S</span></div>
+            <div class="topbar-page">PVP</div>
+          </div>
+          <div style="display:flex;background:var(--surface);border-bottom:1px solid var(--border);padding:0 14px;">
+            <div style="flex:1;padding:10px 0;text-align:center;border-bottom:2px solid var(--accent);
+              font-family:var(--mono);font-size:.52rem;font-weight:700;letter-spacing:.1em;
+              text-transform:uppercase;color:var(--accent);cursor:pointer;">Generator</div>
+            <div style="flex:1;padding:10px 0;text-align:center;border-bottom:2px solid transparent;
+              font-family:var(--mono);font-size:.52rem;font-weight:700;letter-spacing:.1em;
+              text-transform:uppercase;color:var(--muted);cursor:pointer;">Inventario</div>
+          </div>
+          <div class="content">
+            <div class="field-label">Busqueda manual</div>
+            <div class="search-bar"><span style="font-size:.85rem;color:var(--muted);">🔍</span><span class="search-val">licki</span></div>
+            <div class="pkmn-list">
+              <div class="pkmn-row">
+                <div class="owned-tag"><div class="owned-dot"></div>GL</div>
+                <div class="pkmn-sprite">👅</div>
+                <div class="pkmn-info">
+                  <div class="pkmn-name">Lickitung</div>
+                  <div class="pkmn-leagues"><div class="liga-badge gl">GL</div><div class="liga-badge ul">UL</div></div>
+                </div>
+                <div class="ac-check on" style="width:20px;height:20px;border-radius:5px;">✓</div>
+              </div>
+              <div class="pkmn-row">
+                <div class="pkmn-sprite">😛</div>
+                <div class="pkmn-info">
+                  <div class="pkmn-name">Lickilicky</div>
+                  <div class="pkmn-leagues"><div class="liga-badge ul">UL</div></div>
+                </div>
+                <div class="ac-check on" style="width:20px;height:20px;border-radius:5px;">✓</div>
+              </div>
+            </div>
+            <div class="field-label" style="margin-top:4px;">Feeds generados</div>
+            <div class="pkmn-list">
+              <div style="display:flex;align-items:center;gap:8px;background:var(--surface2);
+                border:1px solid var(--border);border-radius:10px;padding:9px 12px;">
+                <div style="width:28px;height:20px;border-radius:5px;background:rgba(0,229,160,.15);
+                  border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;
+                  font-family:var(--mono);font-size:.44rem;font-weight:700;color:var(--accent);flex-shrink:0;">GL</div>
+                <div style="flex:1;font-size:.78rem;font-weight:600;color:var(--text);">licki GL 1 - U/B <span style="color:var(--accent2);">#01</span></div>
+                <div style="display:flex;align-items:center;gap:3px;background:rgba(0,153,255,.1);
+                  border:1px solid rgba(0,153,255,.25);border-radius:6px;padding:2px 6px;flex-shrink:0;">
+                  <div style="width:5px;height:5px;border-radius:50%;background:var(--accent2);"></div>
+                  <div style="font-family:var(--mono);font-size:.42rem;font-weight:700;color:var(--accent2);">INV</div>
+                </div>
+                <div style="font-size:.8rem;color:var(--muted);margin-left:4px;">🔍</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;background:var(--surface2);
+                border:1px solid var(--border);border-radius:10px;padding:9px 12px;">
+                <div style="width:28px;height:20px;border-radius:5px;background:rgba(0,153,255,.15);
+                  border:1px solid var(--accent2);display:flex;align-items:center;justify-content:center;
+                  font-family:var(--mono);font-size:.44rem;font-weight:700;color:var(--accent2);flex-shrink:0;">UL</div>
+                <div style="flex:1;font-size:.78rem;font-weight:600;color:var(--text);">licki UL 1 - U/B <span style="color:var(--accent2);">#02</span></div>
+                <div style="font-size:.8rem;color:var(--muted);">🔍</div>
+              </div>
+            </div>
+          </div>
+          <div style="height:12px;"></div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">⭐</div><div class="bnav-label">Favs</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label">Feeds</div></div>
+            <div class="bnav-item"><div class="bnav-icon">⚔</div><div class="bnav-label">Raids</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📍</div><div class="bnav-label">Misiones</div></div>
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="annotation">
+        <div class="annotation-title">Sub-tabs + badge INV</div>
+        Nav global: 5 tabs sin cambios. Dentro de PVP: tabs <strong>Generator</strong> e <strong>Inventario</strong>.<br>
+        Badge <strong style="color:var(--accent2);">INV</strong> en feed = ese pokemon ya esta en inventario para esa liga. Reactivo via Signal.
+      </div>
+    </div>
+
+    <!-- C2: Confirmacion visible -->
+    <div class="col">
+      <div class="col-label">C-2 Confirmacion al agregar a feeds
+        <span>Ya los tienes — omitir o agregar todos</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll tall">
+          <div class="topbar">
+            <div class="logo">PG<span>S</span></div>
+            <div class="topbar-page">PVP Generator</div>
+            <div class="topbar-right"><div class="modal-close" style="margin-left:0;">✕</div></div>
+          </div>
+          <div class="screen-modal">
+            <div class="modal-handle-row"><div class="modal-handle"></div></div>
+            <div class="modal-title-row">
+              <div style="font-size:.88rem;">📦</div>
+              <div class="modal-title">Ya los tienes</div>
+            </div>
+            <div class="modal-body">
+              <div style="font-size:.77rem;color:var(--muted);line-height:1.5;">
+                <strong style="color:var(--warn);">1 de 2</strong> pokemon seleccionados ya esta en tu inventario PVP para esa liga.
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div class="field-label">En tu inventario</div>
+                <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);
+                  border:1px solid var(--border);border-left:3px solid var(--warn);
+                  border-radius:9px;padding:9px 12px;">
+                  <div style="font-size:1.05rem;">👅</div>
+                  <div style="flex:1;">
+                    <div style="font-size:.78rem;font-weight:600;">Lickitung</div>
+                    <div style="display:flex;gap:4px;margin-top:3px;"><div class="liga-badge gl">GL</div></div>
+                  </div>
+                  <div style="font-family:var(--mono);font-size:.44rem;font-weight:700;color:var(--warn);letter-spacing:.06em;">YA TIENES</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div class="field-label">Sin duplicado</div>
+                <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);
+                  border:1px solid var(--border);border-left:3px solid var(--accent);
+                  border-radius:9px;padding:9px 12px;">
+                  <div style="font-size:1.05rem;">🐊</div>
+                  <div style="flex:1;">
+                    <div style="font-size:.78rem;font-weight:600;">Feraligatr</div>
+                    <div style="display:flex;gap:4px;margin-top:3px;"><div class="liga-badge gl">GL</div></div>
+                  </div>
+                  <div style="font-family:var(--mono);font-size:.44rem;font-weight:700;color:var(--accent);letter-spacing:.06em;">NUEVO</div>
+                </div>
+              </div>
+            </div>
+            <div class="confirm-actions">
+              <button class="btn ghost">Omitir duplicados</button>
+              <button class="btn primary" style="background:var(--warn);color:#000;">Agregar todos</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">⭐</div><div class="bnav-label">Favs</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label">Feeds</div></div>
+            <div class="bnav-item"><div class="bnav-icon">⚔</div><div class="bnav-label">Raids</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📍</div><div class="bnav-label">Misiones</div></div>
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C3: Preview inventario con cadena evo -->
+    <div class="col">
+      <div class="col-label">C-3 Preview inventario + cadena evo
+        <span>Checkbox cadena, filas expandidas</span>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-scroll tall">
+          <div class="topbar">
+            <div class="logo">PG<span>S</span></div>
+            <div class="topbar-page">Mi Inventario</div>
+            <div class="topbar-right"><div class="modal-close" style="margin-left:0;">✕</div></div>
+          </div>
+          <div class="screen-modal">
+            <div class="modal-handle-row"><div class="modal-handle"></div></div>
+            <div class="modal-title-row"><div class="modal-title">Preview</div></div>
+            <div class="modal-body">
+              <div style="font-size:.75rem;color:var(--muted);line-height:1.5;">
+                3 nuevas + <strong style="color:var(--warn);">1 duplicado</strong> omitido.
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;background:var(--surface2);
+                border:1px solid var(--border);border-radius:10px;padding:11px 12px;">
+                <div style="width:18px;height:18px;border-radius:4px;background:var(--accent);
+                  border:1.5px solid var(--accent);display:flex;align-items:center;
+                  justify-content:center;font-size:.6rem;color:#000;flex-shrink:0;margin-top:1px;">✓</div>
+                <div>
+                  <div style="font-size:.8rem;font-weight:600;color:var(--text);">Incluir cadena evolutiva</div>
+                  <div style="font-size:.68rem;color:var(--muted);margin-top:2px;line-height:1.4;">
+                    Agrega todas las evoluciones al inventario automaticamente
+                  </div>
+                </div>
+              </div>
+              <div class="preview-card">
+                <div class="preview-header">
+                  <div class="preview-header-label">Resultado (4)</div>
+                  <div class="preview-count">3 nuevas · 1 omitida</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">👅</div>
+                  <div class="preview-name">Lickitung</div>
+                  <div class="liga-badge gl" style="margin-right:6px;">GL</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+                <div class="preview-row" style="background:rgba(0,229,160,.04);">
+                  <div class="preview-sprite">😛</div>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+                    <div style="font-size:.78rem;font-weight:600;color:var(--text);">Lickilicky</div>
+                    <div style="font-family:var(--mono);font-size:.42rem;color:var(--accent);letter-spacing:.06em;">cadena evo</div>
+                  </div>
+                  <div class="liga-badge gl" style="margin-right:6px;">GL</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+                <div class="preview-row">
+                  <div class="preview-sprite">👅</div>
+                  <div class="preview-name">Lickitung</div>
+                  <div class="liga-badge ul" style="margin-right:6px;">UL</div>
+                  <div class="preview-status dup">Ya existe</div>
+                </div>
+                <div class="preview-row" style="background:rgba(0,229,160,.04);">
+                  <div class="preview-sprite">😛</div>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+                    <div style="font-size:.78rem;font-weight:600;color:var(--text);">Lickilicky</div>
+                    <div style="font-family:var(--mono);font-size:.42rem;color:var(--accent);letter-spacing:.06em;">cadena evo</div>
+                  </div>
+                  <div class="liga-badge ul" style="margin-right:6px;">UL</div>
+                  <div class="preview-status new">Nuevo</div>
+                </div>
+              </div>
+            </div>
+            <div class="confirm-actions">
+              <button class="btn ghost">← Editar</button>
+              <button class="btn primary">Agregar a inventario</button>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="bnav-item"><div class="bnav-icon">⭐</div><div class="bnav-label">Favs</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label">Feeds</div></div>
+            <div class="bnav-item"><div class="bnav-icon">⚔</div><div class="bnav-label">Raids</div></div>
+            <div class="bnav-item"><div class="bnav-icon">📍</div><div class="bnav-label">Misiones</div></div>
+            <div class="bnav-item active"><div class="bnav-icon">🥊</div><div class="bnav-label">PVP</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="annotation">
+        <div class="annotation-title">Cadena evolutiva</div>
+        Filas con <strong style="color:var(--accent);">cadena evo</strong> se insertan bajo el pokemon base. Duplicados evaluados por fila individualmente. Reutiliza logica US-037.
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,74 +1,186 @@
 <section class="results-section">
+
   <div class="selection-toolbar">
-    <button class="btn btn-small" (click)="selectAll()" [disabled]="getSelectedCount() === mockData.length">
-      ☑️ Seleccionar todos
-    </button>
-    <button class="btn btn-small" (click)="deselectAll()" [disabled]="getSelectedCount() === 0">
-      ☐ Deseleccionar todos
-    </button>
     <span class="selection-counter">{{ getSelectedCount() }} seleccionado(s)</span>
   </div>
 
-  <div class="table-wrapper">
-    <table class="results-table">
-      <thead>
-        <tr>
-          <th class="checkbox-col">✓</th>
-          <th>Rank</th>
-          <th>Pokémon</th>
-          <th>LV</th>
-          <th class="iv-header" title="IV de Ataque rank 1 PvP">Atk IV</th>
-          <th class="iv-header" title="IV de Defensa rank 1 PvP">Def IV</th>
-          <th class="iv-header" title="IV de HP rank 1 PvP">HP IV</th>
-          <th class="cp-header" title="CP resultante del rank 1">CP</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let pokemon of mockData" [class.selected]="isPokemonSelected(pokemon.id)">
-          <td class="checkbox-col">
-            <input
-              type="checkbox"
-              class="row-checkbox"
-              [checked]="isPokemonSelected(pokemon.id)"
-              (change)="togglePokemon(pokemon.id)"
-            />
-          </td>
-          <td class="rank-cell">
-            <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
-          </td>
-          <td class="pokemon-cell">{{ pokemon.pokemon }}</td>
-          <td class="level-cell">{{ pokemon.level }}</td>
-          <td class="iv-rank-cell">
-            <span *ngIf="pokemon.ivsLoading; else atkIvVal" class="iv-loading">...</span>
-            <ng-template #atkIvVal>
-              <span *ngIf="pokemon.atkIV !== undefined; else noIv">{{ pokemon.atkIV }}</span>
-              <ng-template #noIv><span class="iv-na">N/A</span></ng-template>
-            </ng-template>
-          </td>
-          <td class="iv-rank-cell">
-            <span *ngIf="pokemon.ivsLoading; else defIvVal" class="iv-loading">...</span>
-            <ng-template #defIvVal>
-              <span *ngIf="pokemon.defIV !== undefined; else noIvDef">{{ pokemon.defIV }}</span>
-              <ng-template #noIvDef><span class="iv-na">N/A</span></ng-template>
-            </ng-template>
-          </td>
-          <td class="iv-rank-cell">
-            <span *ngIf="pokemon.ivsLoading; else hpIvVal" class="iv-loading">...</span>
-            <ng-template #hpIvVal>
-              <span *ngIf="pokemon.hpIV !== undefined; else noIvHp">{{ pokemon.hpIV }}</span>
-              <ng-template #noIvHp><span class="iv-na">N/A</span></ng-template>
-            </ng-template>
-          </td>
-          <td class="cp-cell">
-            <span *ngIf="pokemon.ivsLoading; else cpVal" class="iv-loading">...</span>
-            <ng-template #cpVal>{{ pokemon.cp }}</ng-template>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  @for (block of groupedBlocks(); track block.key) {
+    @if (block.label) {
+      <div class="group-block-header" (click)="toggleCollapse(block.key)">
+        <span class="group-block-label">{{ block.label }}</span>
+        <div class="group-block-meta">
+          <span class="group-block-count">{{ block.rows.length }} items</span>
+          <span class="group-block-chevron" [class.collapsed]="isCollapsed(block.key)">&#9660;</span>
+        </div>
+      </div>
+    }
+    @if (!isCollapsed(block.key)) {
+      @if (isMobile()) {
+        <!-- MOBILE: cards expandibles -->
+        <div class="card-list-mobile">
+          @for (pokemon of block.rows; track pokemon.id) {
+            <div class="poke-card"
+              [class.card-selected]="isPokemonSelected(pokemon.id)"
+              [class.league-gl]="currentLeague === 'great'"
+              [class.league-ul]="currentLeague === 'ultra'"
+              [class.league-ml]="currentLeague === 'master'">
+              <div class="card-main" (click)="toggleCard(pokemon.id)">
+                <input
+                  type="checkbox"
+                  class="row-checkbox"
+                  [checked]="isPokemonSelected(pokemon.id)"
+                  (click)="$event.stopPropagation()"
+                  (change)="togglePokemon(pokemon.id)"
+                />
+                <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
+                <div class="card-info">
+                  <span class="card-name">{{ pokemon.pokemon }}</span>
+                  <span class="card-sub">CP {{ pokemon.ivsLoading ? '...' : pokemon.cp }} &middot; LV {{ pokemon.level }}</span>
+                </div>
+                <div class="card-right">
+                  <div class="iv-row">
+                    <span class="iv-pill atk">{{ pokemon.atkIV ?? '?' }}</span>
+                    <span class="iv-pill def">{{ pokemon.defIV ?? '?' }}</span>
+                    <span class="iv-pill hp">{{ pokemon.hpIV ?? '?' }}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span class="card-lv">LV {{ pokemon.level }}</span>
+                    <span class="card-chevron" [class.expanded]="isExpanded(pokemon.id)">&#9660;</span>
+                  </div>
+                </div>
+              </div>
+              @if (isExpanded(pokemon.id)) {
+                <div class="card-detail">
+                  <div class="detail-stats">
+                    <div class="dstat">
+                      <div class="dstat-label">CP</div>
+                      <div class="dstat-val">{{ pokemon.ivsLoading ? '...' : pokemon.cp }}</div>
+                    </div>
+                    <div class="dstat">
+                      <div class="dstat-label">Nivel</div>
+                      <div class="dstat-val">{{ pokemon.level }}</div>
+                    </div>
+                    <div class="dstat">
+                      <div class="dstat-label">Rank</div>
+                      <div class="dstat-val">
+                        <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="iv-row" style="margin-bottom:8px">
+                    <span class="iv-pill atk">ATK {{ pokemon.ivsLoading ? '...' : (pokemon.atkIV ?? 'N/A') }}</span>
+                    <span class="iv-pill def">DEF {{ pokemon.ivsLoading ? '...' : (pokemon.defIV ?? 'N/A') }}</span>
+                    <span class="iv-pill hp">HP {{ pokemon.ivsLoading ? '...' : (pokemon.hpIV ?? 'N/A') }}</span>
+                  </div>
+                  @if (getFeedNames(pokemon).length > 0) {
+                    <span class="detail-feeds-label">Feeds</span>
+                    <div class="feed-tags">
+                      @for (name of getFeedNames(pokemon); track name) {
+                        <span class="feed-tag">{{ name }}</span>
+                      }
+                    </div>
+                  }
+                  <div class="detail-actions">
+                    <button class="da-btn ghost" (click)="$event.stopPropagation()">Detalle</button>
+                    <button class="da-btn primary" (click)="$event.stopPropagation(); togglePokemon(pokemon.id)">
+                      {{ isPokemonSelected(pokemon.id) ? 'Quitar' : 'Agregar' }}
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- DESKTOP: tabla normal -->
+        <div class="table-wrapper">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th class="checkbox-col">
+                  <input
+                    type="checkbox"
+                    class="row-checkbox"
+                    [checked]="getSelectedCount() === block.rows.length && block.rows.length > 0"
+                    [indeterminate]="getSelectedCount() > 0 && getSelectedCount() < block.rows.length"
+                    (change)="toggleBlock(block.rows, $any($event.target).checked)"
+                  />
+                </th>
+                <th>Rank</th>
+                <th>Pokemon</th>
+                <th>Feeds</th>
+                <th>LV</th>
+                <th class="iv-header" title="IV de Ataque rank 1 PvP">Atk IV</th>
+                <th class="iv-header" title="IV de Defensa rank 1 PvP">Def IV</th>
+                <th class="iv-header" title="IV de HP rank 1 PvP">HP IV</th>
+                <th class="cp-header" title="CP resultante del rank 1">CP</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pokemon of block.rows; track pokemon.id) {
+                <tr [class.selected]="isPokemonSelected(pokemon.id)">
+                  <td class="checkbox-col">
+                    <input
+                      type="checkbox"
+                      class="row-checkbox"
+                      [checked]="isPokemonSelected(pokemon.id)"
+                      (change)="togglePokemon(pokemon.id)"
+                    />
+                  </td>
+                  <td class="rank-cell">
+                    <span class="rank-badge" [ngClass]="getRankClass(pokemon.rank)">{{ pokemon.rank }}</span>
+                  </td>
+                  <td class="pokemon-cell">{{ pokemon.pokemon }}</td>
+                  <td class="feed-names-cell">
+                    @for (name of getFeedNames(pokemon); track name) {
+                      <span class="feed-name-tag">{{ name }}</span>
+                    }
+                  </td>
+                  <td class="level-cell">{{ pokemon.level }}</td>
+                  <td class="iv-rank-cell">
+                    @if (pokemon.ivsLoading) {
+                      <span class="iv-loading">...</span>
+                    } @else if (pokemon.atkIV !== undefined) {
+                      {{ pokemon.atkIV }}
+                    } @else {
+                      <span class="iv-na">N/A</span>
+                    }
+                  </td>
+                  <td class="iv-rank-cell">
+                    @if (pokemon.ivsLoading) {
+                      <span class="iv-loading">...</span>
+                    } @else if (pokemon.defIV !== undefined) {
+                      {{ pokemon.defIV }}
+                    } @else {
+                      <span class="iv-na">N/A</span>
+                    }
+                  </td>
+                  <td class="iv-rank-cell">
+                    @if (pokemon.ivsLoading) {
+                      <span class="iv-loading">...</span>
+                    } @else if (pokemon.hpIV !== undefined) {
+                      {{ pokemon.hpIV }}
+                    } @else {
+                      <span class="iv-na">N/A</span>
+                    }
+                  </td>
+                  <td class="cp-cell">
+                    @if (pokemon.ivsLoading) {
+                      <span class="iv-loading">...</span>
+                    } @else {
+                      {{ pokemon.cp }}
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
 
   <div class="table-footer">
-    Mostrando {{ mockData.length }} de {{ mockData.length }} resultados
+    Mostrando {{ mockData().length }} de {{ mockData().length }} resultados
   </div>
 </section>

@@ -1,0 +1,475 @@
+<title>Feed Name Format</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap">
+
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2128;
+    --border: #2a2d35;
+    --accent: #00e5a0;
+    --accent2: #0099ff;
+    --warn: #ff6b35;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --danger: #ef4444;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --accent-soft: rgba(0,229,160,0.10);
+    --accent2-soft: rgba(0,153,255,0.10);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface2: #e8eaed;
+      --border: #d0d4db;
+      --text: #1a1d23;
+      --muted: #6b7280;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface2: #e8eaed;
+    --border: #d0d4db;
+    --text: #1a1d23;
+    --muted: #6b7280;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 56px;
+    gap: 32px;
+    font-size: 14px;
+  }
+
+  .state-divider { width: 375px; max-width: 100%; display: flex; align-items: center; gap: 10px; }
+  .state-divider hr { flex: 1; border: none; border-top: 1px dashed var(--border); }
+  .state-divider span {
+    font-family: var(--mono); font-size: 9px; color: var(--muted);
+    letter-spacing: 1px; white-space: nowrap; text-transform: uppercase;
+  }
+
+  .annotation {
+    font-family: var(--mono); font-size: 10px; color: var(--warn);
+    display: flex; align-items: flex-start; gap: 5px; line-height: 1.5;
+    width: 375px; max-width: 100%;
+  }
+  .annotation::before { content: '->'; flex-shrink: 0; }
+
+  .phone {
+    width: 375px; max-width: 100%; background: var(--surface);
+    border-radius: 12px; border: 1px solid var(--border);
+    overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 12px; gap: 8px; height: 56px;
+  }
+  .logo { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; flex: 1; }
+  .topbar-badge {
+    font-family: var(--mono); font-size: 10px; padding: 3px 8px;
+    border-radius: 4px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+  }
+
+  .content { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* ── feeds-to-add bar ── */
+  .feeds-bar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .bar-label { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .chip {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 4px; background: var(--surface2);
+    border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .chip.accent2 { background: var(--accent2-soft); border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── group-bar ── */
+  .group-bar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .group-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .group-chip {
+    font-family: var(--mono); font-size: 10px; padding: 2px 8px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--surface2); color: var(--muted); cursor: pointer;
+  }
+  .group-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  /* ── FORMAT SELECTOR — nuevo ── */
+  .format-panel {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+  }
+  .format-header {
+    padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .format-header-label {
+    font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted); flex: 1;
+  }
+  .format-preview-live {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+  }
+
+  .format-options { display: flex; flex-direction: column; }
+  .format-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; cursor: pointer; border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+  .format-opt:last-child { border-bottom: none; }
+  .format-opt:hover { background: rgba(255,255,255,0.03); }
+  .format-opt.selected { background: var(--accent-soft); }
+
+  .radio-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1.5px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.12s;
+  }
+  .format-opt.selected .radio-dot { border-color: var(--accent); }
+  .radio-dot::after {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); opacity: 0; transition: opacity 0.12s;
+  }
+  .format-opt.selected .radio-dot::after { opacity: 1; }
+
+  .opt-name {
+    font-size: 12px; font-weight: 600; color: var(--text); width: 68px; flex-shrink: 0;
+  }
+  .opt-example {
+    font-family: var(--mono); font-size: 11px; color: var(--muted); flex: 1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .format-opt.selected .opt-example { color: var(--accent); }
+  .opt-id {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    color: var(--accent2); flex-shrink: 0;
+  }
+
+  /* ── league section ── */
+  .league-section { display: flex; flex-direction: column; gap: 0; }
+  .league-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 6px 6px 0 0;
+  }
+  .league-dot {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-gl { background: #00e5a0; }
+  .dot-ul { background: #0099ff; }
+  .dot-ml { background: #8b5cf6; }
+  .league-count { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+  .feed-list { display: flex; flex-direction: column; }
+  .feed-item {
+    display: grid; grid-template-columns: 28px 1fr auto auto auto;
+    align-items: center; gap: 6px;
+    padding: 8px 10px; border: 1px solid var(--border); border-top: none;
+    font-size: 12px;
+  }
+  .feed-item:last-child { border-radius: 0 0 6px 6px; }
+
+  .league-badge {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 2px 5px; border-radius: 3px; text-align: center;
+  }
+  .badge-gl { background: rgba(0,229,160,0.15); color: var(--accent); border: 1px solid rgba(0,229,160,0.3); }
+  .badge-ul { background: rgba(0,153,255,0.15); color: var(--accent2); border: 1px solid rgba(0,153,255,0.3); }
+
+  .feed-name { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed-id { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--accent2); flex-shrink: 0; }
+  .feed-iv { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .feed-action { display: flex; gap: 4px; }
+  .icon-btn {
+    width: 26px; height: 26px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted); font-size: 11px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── table header ── */
+  .table-header {
+    display: grid; grid-template-columns: 28px 1fr auto auto auto;
+    gap: 6px; padding: 5px 10px;
+    font-family: var(--mono); font-size: 9px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ── action bar ── */
+  .action-bar {
+    display: flex; gap: 8px; align-items: center; padding: 10px 0 2px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); font-size: 13px; cursor: pointer;
+    font-family: var(--sans); min-height: 40px;
+  }
+  .btn-accent { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  .btn-summary { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+</style>
+
+<!-- ── ESTADO 1: formato Completo (default) ── -->
+<div class="state-divider">
+  <hr><span>Estado default — formato Completo</span><hr>
+</div>
+
+<div class="phone">
+  <div class="topbar">
+    <span class="logo">PVP Generator</span>
+    <span class="topbar-badge">V8.0</span>
+  </div>
+  <div class="content">
+
+    <!-- feeds bar -->
+    <div class="feeds-bar">
+      <span class="bar-label">Feeds a agregar</span>
+      <span class="chip accent">12</span>
+      <span class="chip accent2">POKEMON x</span>
+      <span class="chip">RANK</span>
+      <span class="chip">KM</span>
+      <span class="chip">IVs</span>
+    </div>
+
+    <!-- FORMAT SELECTOR -->
+    <div class="format-panel">
+      <div class="format-header">
+        <span class="format-header-label">Formato de nombre</span>
+        <span class="format-preview-live">Corv GL 20 - UNLIM - MAX #01</span>
+      </div>
+      <div class="format-options" id="opts1">
+        <div class="format-opt" data-fmt="corto" data-example="Corv GL" onclick="selectFmt(this,'opts1','prev1')">
+          <div class="radio-dot"></div>
+          <span class="opt-name">Corto</span>
+          <span class="opt-example">Corv GL</span>
+          <span class="opt-id">#01</span>
+        </div>
+        <div class="format-opt" data-fmt="rank" data-example="Corv GL 20" onclick="selectFmt(this,'opts1','prev1')">
+          <div class="radio-dot"></div>
+          <span class="opt-name">Con rank</span>
+          <span class="opt-example">Corv GL 20</span>
+          <span class="opt-id">#01</span>
+        </div>
+        <div class="format-opt" data-fmt="km" data-example="Corv GL 10km" onclick="selectFmt(this,'opts1','prev1')">
+          <div class="radio-dot"></div>
+          <span class="opt-name">Con km</span>
+          <span class="opt-example">Corv GL 10km</span>
+          <span class="opt-id">#01</span>
+        </div>
+        <div class="format-opt selected" data-fmt="full" data-example="Corv GL 20 - UNLIM - MAX" onclick="selectFmt(this,'opts1','prev1')">
+          <div class="radio-dot"></div>
+          <span class="opt-name">Completo</span>
+          <span class="opt-example">Corv GL 20 - UNLIM - MAX</span>
+          <span class="opt-id">#01</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- group bar -->
+    <div class="group-bar">
+      <span class="group-label">Agrupar:</span>
+      <span class="group-chip on">LIGA</span>
+      <span class="group-chip">DIST.</span>
+      <span class="group-chip">POKEMON</span>
+      <span class="group-chip">NIVEL</span>
+    </div>
+
+    <!-- table header -->
+    <div class="table-header">
+      <span>LIGA</span><span>FEED</span><span style="grid-column:3/6;text-align:right">IVS &nbsp;&nbsp; ACCION</span>
+    </div>
+
+    <!-- GL section -->
+    <div class="league-section">
+      <div class="league-header">
+        <span class="league-dot"><span class="dot dot-gl"></span>GL</span>
+        <span class="league-count">7 items</span>
+      </div>
+      <div class="feed-list" id="list1">
+        <div class="feed-item">
+          <span class="league-badge badge-gl">GL</span>
+          <span class="feed-name" id="n1a">x2 GL 151 - UNLIM - MAX</span>
+          <span class="feed-id">#01</span>
+          <span class="feed-iv">2/15</span>
+          <div class="feed-action"><span class="icon-btn">&#128269;</span><span class="icon-btn">&#10005;</span></div>
+        </div>
+        <div class="feed-item">
+          <span class="league-badge badge-gl">GL</span>
+          <span class="feed-name" id="n1b">Corv GL 20 - UNLIM - MAX</span>
+          <span class="feed-id">#02</span>
+          <span class="feed-iv">0/13</span>
+          <div class="feed-action"><span class="icon-btn">&#128269;</span><span class="icon-btn">&#10005;</span></div>
+        </div>
+        <div class="feed-item">
+          <span class="league-badge badge-gl">GL</span>
+          <span class="feed-name" id="n1c">Lick GL 1 - UNLIM - MAX</span>
+          <span class="feed-id">#03</span>
+          <span class="feed-iv">0/15</span>
+          <div class="feed-action"><span class="icon-btn">&#128269;</span><span class="icon-btn">&#10005;</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UL section -->
+    <div class="league-section">
+      <div class="league-header">
+        <span class="league-dot"><span class="dot dot-ul"></span>UL</span>
+        <span class="league-count">4 items</span>
+      </div>
+      <div class="feed-list">
+        <div class="feed-item">
+          <span class="league-badge badge-ul">UL</span>
+          <span class="feed-name">Lick UL 2 - UNLIM - MAX</span>
+          <span class="feed-id">#04</span>
+          <span class="feed-iv">0/14</span>
+          <div class="feed-action"><span class="icon-btn">&#128269;</span><span class="icon-btn">&#10005;</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-accent">Agregar a Feeds</button>
+      <button class="btn">Limpiar lista</button>
+      <span class="btn-summary">12 feeds listos</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="annotation">El #01 es el ID secuencial global — unico, siempre visible, en azul para distinguirlo del nombre</div>
+
+<!-- ── ESTADO 2: formato Corto ── -->
+<div class="state-divider">
+  <hr><span>Estado — formato Corto seleccionado</span><hr>
+</div>
+
+<div class="phone">
+  <div class="topbar">
+    <span class="logo">PVP Generator</span>
+    <span class="topbar-badge">V8.0</span>
+  </div>
+  <div class="content">
+
+    <div class="feeds-bar">
+      <span class="bar-label">Feeds a agregar</span>
+      <span class="chip accent">12</span>
+      <span class="chip accent2">POKEMON x</span>
+      <span class="chip">RANK</span>
+      <span class="chip">KM</span>
+      <span class="chip">IVs</span>
+    </div>
+
+    <div class="format-panel">
+      <div class="format-header">
+        <span class="format-header-label">Formato de nombre</span>
+        <span class="format-preview-live" id="prev2">Corv GL #01</span>
+      </div>
+      <div class="format-options" id="opts2">
+        <div class="format-opt selected" data-fmt="corto" data-example="Corv GL" onclick="selectFmt(this,'opts2','prev2')">
+          <div class="radio-dot"></div>
+          <span class="opt-name">Corto</span>
+          <span class="opt-example">Corv GL</span>
+          <span class="opt-id">#01</span>
+        </div>
+        <div class="format-opt" data-fmt="rank" data-example="Corv GL 20" onclick="selectFmt(this,'opts2','prev2')">
+          <div class="radio-dot"></div>
+          <span class="opt-name">Con rank</span>
+          <span class="opt-example">Corv GL 20</span>
+          <span class="opt-id">#01</span>
+        </div>
+        <div class="format-opt" data-fmt="km" data-example="Corv GL 10km" onclick="selectFmt(this,'opts2','prev2')">
+          <div class="radio-dot"></div>
+          <span class="opt-name">Con km</span>
+          <span class="opt-example">Corv GL 10km</span>
+          <span class="opt-id">#01</span>
+        </div>
+        <div class="format-opt" data-fmt="full" data-example="Corv GL 20 - UNLIM - MAX" onclick="selectFmt(this,'opts2','prev2')">
+          <div class="radio-dot"></div>
+          <span class="opt-name">Completo</span>
+          <span class="opt-example">Corv GL 20 - UNLIM - MAX</span>
+          <span class="opt-id">#01</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="group-bar">
+      <span class="group-label">Agrupar:</span>
+      <span class="group-chip on">LIGA</span>
+      <span class="group-chip">DIST.</span>
+      <span class="group-chip">POKEMON</span>
+      <span class="group-chip">NIVEL</span>
+    </div>
+
+    <div class="table-header">
+      <span>LIGA</span><span>FEED</span><span style="grid-column:3/6;text-align:right">IVS &nbsp;&nbsp; ACCION</span>
+    </div>
+
+    <div class="league-section">
+      <div class="league-header">
+        <span class="league-dot"><span class="dot dot-gl"></span>GL</span>
+        <span class="league-count">7 items</span>
+      </div>
+      <div class="feed-list">
+        <div class="feed-item">
+          <span class="league-badge badge-gl">GL</span>
+          <span class="feed-name">x2 GL</span>
+          <span class="feed-id">#01</span>
+          <span class="feed-iv">2/15</span>
+          <div class="feed-action"><span class="icon-btn">&#128269;</span><span class="icon-btn">&#10005;</span></div>
+        </div>
+        <div class="feed-item">
+          <span class="league-badge badge-gl">GL</span>
+          <span class="feed-name">Corv GL</span>
+          <span class="feed-id">#02</span>
+          <span class="feed-iv">0/13</span>
+          <div class="feed-action"><span class="icon-btn">&#128269;</span><span class="icon-btn">&#10005;</span></div>
+        </div>
+        <div class="feed-item">
+          <span class="league-badge badge-gl">GL</span>
+          <span class="feed-name">Lick GL</span>
+          <span class="feed-id">#03</span>
+          <span class="feed-iv">0/15</span>
+          <div class="feed-action"><span class="icon-btn">&#128269;</span><span class="icon-btn">&#10005;</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-accent">Agregar a Feeds</button>
+      <button class="btn">Limpiar lista</button>
+      <span class="btn-summary">12 feeds listos</span>
+    </div>
+  </div>
+</div>
+
+<div class="annotation">Formato Corto: nombre minimo + ID. Util cuando el usuario tiene muchos feeds de la misma liga</div>
+
+<script>
+  function selectFmt(el, optsId, prevId) {
+    document.querySelectorAll('#' + optsId + ' .format-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    const example = el.dataset.example;
+    const prev = document.getElementById(prevId);
+    if (prev) prev.textContent = example + ' #01';
+  }
+</script>

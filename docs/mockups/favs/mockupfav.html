@@ -1,0 +1,460 @@
+<title>Farm Spots — Mockup Final PGSharp Manager</title>
+<style>
+:root {
+  --bg:       #0f1117;
+  --surface:  #181c27;
+  --border:   #252b3b;
+  --text:     #e2e8f0;
+  --muted:    #6b7280;
+  --accent:   #6366f1;
+  --accent2:  #34d399;
+  --danger:   #f87171;
+  --warn:     #fbbf24;
+  --mono:     'Courier New', monospace;
+  --sans:     system-ui, -apple-system, sans-serif;
+  --radius:   10px;
+  --fav-star: #fbbf24;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f0f2f8; --surface: #ffffff; --border: #d1d5e0; --text: #1e2235; --muted: #6b7280; }
+}
+:root[data-theme="light"] { --bg: #f0f2f8; --surface: #ffffff; --border: #d1d5e0; --text: #1e2235; --muted: #6b7280; }
+:root[data-theme="dark"]  { --bg: #0f1117; --surface: #181c27; --border: #252b3b; --text: #e2e8f0; --muted: #6b7280; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 20px 0;
+}
+.sidebar-logo { padding: 0 20px 20px; font-weight: 700; font-size: 15px; letter-spacing: -.3px; border-bottom: 1px solid var(--border); color: var(--accent); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; cursor: pointer; color: var(--muted); font-size: 13px;
+  border-left: 3px solid transparent; transition: background .15s, color .15s;
+}
+.nav-item.active { color: var(--text); background: color-mix(in srgb, var(--accent2) 10%, transparent); border-left-color: var(--accent2); }
+.nav-item:hover:not(.active) { background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.main { flex: 1; padding: 28px 32px; overflow-x: hidden; }
+.page-header { margin-bottom: 20px; }
+.page-title { font-size: 20px; font-weight: 700; letter-spacing: -.4px; }
+.page-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+
+.stat-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 20px; min-width: 110px; }
+.stat-val { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent2); }
+.stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+
+.toolbar { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; flex-wrap: wrap; }
+.search-wrap { position: relative; flex: 1; min-width: 180px; }
+.search-wrap input {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 10px 8px 32px; color: var(--text); font-size: 13px; outline: none;
+}
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+
+.filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { padding: 4px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: transparent; transition: all .15s; }
+.pill.active { background: var(--accent2); border-color: var(--accent2); color: #0f1117; font-weight: 600; }
+.pill:hover:not(.active) { border-color: var(--accent2); color: var(--accent2); }
+
+.btn { padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--text); transition: all .15s; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-accent { background: var(--accent2); border-color: var(--accent2); color: #0f1117; font-weight: 600; }
+.btn-accent:hover { background: color-mix(in srgb, var(--accent2) 85%, white); border-color: var(--accent2); color: #0f1117; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); }
+.btn-fav { background: color-mix(in srgb, var(--fav-star) 15%, transparent); border-color: var(--fav-star); color: var(--fav-star); font-weight: 600; }
+.btn-fav:hover { background: color-mix(in srgb, var(--fav-star) 25%, transparent); }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th { text-align: left; padding: 8px 12px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.tbl tr.selected td { background: color-mix(in srgb, var(--accent2) 7%, transparent); }
+.tbl tr.selected { outline: 1px solid color-mix(in srgb, var(--accent2) 30%, transparent); }
+
+/* fav indicator */
+.fav-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: color-mix(in srgb, var(--fav-star) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fav-star) 40%, transparent);
+  color: var(--fav-star); font-size: 10px; font-weight: 700;
+  padding: 1px 7px; border-radius: 4px; letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.fav-badge-empty {
+  display: inline-flex; width: 20px;
+}
+
+.mono { font-family: var(--mono); font-size: 11px; color: var(--accent2); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .03em; }
+.tag-gray  { background: color-mix(in srgb, var(--muted) 20%, transparent); color: var(--muted); }
+.tag-green { background: color-mix(in srgb, var(--accent2) 20%, transparent); color: var(--accent2); }
+.tag-warn  { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+
+.rating { display: flex; gap: 3px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.dot.on { background: var(--accent2); }
+
+.section-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* bulk action bar */
+.bulk-bar {
+  display: flex; align-items: center; gap: 12px;
+  background: color-mix(in srgb, var(--accent2) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent);
+  border-radius: 8px; padding: 10px 16px; margin-bottom: 12px;
+  animation: slideDown .2s ease;
+}
+@keyframes slideDown { from { opacity:0; transform: translateY(-6px); } to { opacity:1; transform: translateY(0); } }
+.bulk-count { font-size: 13px; font-weight: 600; color: var(--accent2); }
+.bulk-label { font-size: 13px; color: var(--muted); }
+.bulk-spacer { flex: 1; }
+
+/* checkbox */
+input[type=checkbox] {
+  width: 15px; height: 15px; accent-color: var(--accent2); cursor: pointer;
+}
+
+/* modal */
+.modal-overlay { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; max-width: 460px; box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+.modal-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+.form-row { display: flex; gap: 12px; margin-bottom: 12px; }
+.form-row > div { flex: 1; }
+label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 10px; color: var(--text); font-size: 13px;
+}
+input[type=range] { width: 100%; margin-top: 8px; accent-color: var(--accent2); }
+.range-val { font-size: 12px; color: var(--accent2); font-weight: 600; margin-top: 4px; }
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.modal-hint { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.btn-row { display: flex; gap: 8px; }
+
+/* annotations */
+.note {
+  display: inline-block; background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--accent); font-size: 11px; border-radius: 5px;
+  padding: 2px 8px; margin-left: 8px; vertical-align: middle;
+}
+.mockup-section { margin-bottom: 48px; }
+.mockup-title {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--accent); font-weight: 700; margin-bottom: 14px;
+  padding: 6px 12px; background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 6px; display: inline-block;
+}
+</style>
+
+<div class="shell">
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">PGSharp Manager</div>
+    <div style="padding:12px 0">
+      <div class="nav-item"><span class="nav-icon">📥</span> Importar</div>
+      <div class="nav-item"><span class="nav-icon">🐾</span> Pokemon</div>
+      <div class="nav-item"><span class="nav-icon">⚔️</span> Raids</div>
+      <div class="nav-item"><span class="nav-icon">🎯</span> Quests</div>
+      <div class="nav-item active"><span class="nav-icon">🌿</span> Farm Spots</div>
+      <div class="nav-item"><span class="nav-icon">⭐</span> Favoritos</div>
+      <div class="nav-item"><span class="nav-icon">📤</span> Exportar</div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- ══ VISTA 1: Estado inicial — sin seleccion ══ -->
+    <div class="mockup-section">
+      <div class="mockup-title">Estado normal — sin seleccion</div>
+
+      <div class="page-header">
+        <div class="page-title">Farm Spots</div>
+        <div class="page-sub">Mejores lugares para farmear — gyms, nidos, raids y pokeparadas.</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val">24</div><div class="stat-lbl">Total spots</div></div>
+        <div class="stat"><div class="stat-val">8</div><div class="stat-lbl">Paises</div></div>
+        <div class="stat"><div class="stat-val">18</div><div class="stat-lbl">Curated</div></div>
+        <div class="stat"><div class="stat-val">6</div><div class="stat-lbl">Mis spots</div></div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Buscar por nombre o pais...">
+          </div>
+          <div class="filter-pills">
+            <div class="pill active">Todos</div>
+            <div class="pill">Gyms</div>
+            <div class="pill">Nidos</div>
+            <div class="pill">Raids</div>
+            <div class="pill">Stops</div>
+          </div>
+          <button class="btn btn-accent">+ Agregar spot</button>
+          <button class="btn">📋 Importar JSON</button>
+        </div>
+
+        <div class="section-label">Curated — spots recomendados</div>
+
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th><input type="checkbox"></th>
+                <th>Fav</th>
+                <th>Nombre</th>
+                <th>Pais</th>
+                <th>Coords</th>
+                <th>Stops</th>
+                <th>Gyms</th>
+                <th>Spawns</th>
+                <th>Comunidad</th>
+                <th>Hora pico</th>
+                <th>Hora local</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="fav-badge">★ fav</span></td>
+                <td><strong>Chapultepec CDMX</strong><div style="display:flex;gap:4px;margin-top:3px"><span class="tag tag-green">nido</span><span class="tag tag-gray">gyms</span></div></td>
+                <td>🇲🇽 Mexico</td>
+                <td><span class="mono">19.4269, -99.1927</span></td>
+                <td style="font-variant-numeric:tabular-nums">47</td>
+                <td style="font-variant-numeric:tabular-nums">12</td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div></td>
+                <td><span class="tag tag-warn">17:00–21:00</span></td>
+                <td><span class="mono" style="color:var(--text)">18:42</span></td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-sm">✏️</button><button class="btn btn-sm btn-danger">🗑️</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="fav-badge-empty"></span></td>
+                <td><strong>Parque Olimpico SP</strong><div style="display:flex;gap:4px;margin-top:3px"><span class="tag tag-green">raids</span><span class="tag tag-gray">stops</span></div></td>
+                <td>🇧🇷 Brasil</td>
+                <td><span class="mono">-23.5505, -46.6333</span></td>
+                <td style="font-variant-numeric:tabular-nums">83</td>
+                <td style="font-variant-numeric:tabular-nums">21</td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><span class="tag tag-warn">18:00–22:00</span></td>
+                <td><span class="mono" style="color:var(--text)">19:42</span></td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-sm">✏️</button><button class="btn btn-sm btn-danger">🗑️</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="fav-badge">★ fav</span></td>
+                <td><strong>Central Park NYC</strong><div style="display:flex;gap:4px;margin-top:3px"><span class="tag tag-green">nido</span><span class="tag tag-gray">gyms</span><span class="tag tag-gray">raids</span></div></td>
+                <td>🇺🇸 USA</td>
+                <td><span class="mono">40.7851, -73.9683</span></td>
+                <td style="font-variant-numeric:tabular-nums">102</td>
+                <td style="font-variant-numeric:tabular-nums">35</td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><span class="tag tag-warn">16:00–20:00</span></td>
+                <td><span class="mono" style="color:var(--text)">12:42</span></td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-sm">✏️</button><button class="btn btn-sm btn-danger">🗑️</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="fav-badge-empty"></span></td>
+                <td><strong>Shinjuku Gyoen</strong><div style="display:flex;gap:4px;margin-top:3px"><span class="tag tag-green">nido</span></div></td>
+                <td>🇯🇵 Japon</td>
+                <td><span class="mono">35.6852, 139.7100</span></td>
+                <td style="font-variant-numeric:tabular-nums">61</td>
+                <td style="font-variant-numeric:tabular-nums">8</td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div></td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div></td>
+                <td><span class="tag tag-warn">17:00–20:00</span></td>
+                <td><span class="mono" style="color:var(--text)">01:42</span></td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-sm">✏️</button><button class="btn btn-sm btn-danger">🗑️</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VISTA 2: Con seleccion activa — bulk bar ══ -->
+    <div class="mockup-section">
+      <div class="mockup-title">Estado con seleccion activa — bulk action bar</div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Buscar por nombre o pais...">
+          </div>
+          <div class="filter-pills">
+            <div class="pill active">Todos</div>
+            <div class="pill">Gyms</div>
+            <div class="pill">Nidos</div>
+            <div class="pill">Raids</div>
+            <div class="pill">Stops</div>
+          </div>
+          <button class="btn btn-accent">+ Agregar spot</button>
+          <button class="btn">📋 Importar JSON</button>
+        </div>
+
+        <!-- bulk bar aparece al seleccionar -->
+        <div class="bulk-bar">
+          <span class="bulk-count">2 spots seleccionados</span>
+          <span class="bulk-label">— elige una accion:</span>
+          <div class="bulk-spacer"></div>
+          <button class="btn btn-fav">⭐ Agregar a Favoritos</button>
+          <button class="btn btn-danger btn-sm">🗑️ Eliminar</button>
+          <button class="btn btn-sm" style="color:var(--muted)">✕ Cancelar</button>
+        </div>
+
+        <div class="section-label">Curated — spots recomendados</div>
+
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th><input type="checkbox" checked></th>
+                <th>Fav</th>
+                <th>Nombre</th>
+                <th>Pais</th>
+                <th>Coords</th>
+                <th>Stops</th>
+                <th>Gyms</th>
+                <th>Spawns</th>
+                <th>Comunidad</th>
+                <th>Hora pico</th>
+                <th>Hora local</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="selected">
+                <td><input type="checkbox" checked></td>
+                <td><span class="fav-badge">★ fav</span></td>
+                <td><strong>Chapultepec CDMX</strong><div style="display:flex;gap:4px;margin-top:3px"><span class="tag tag-green">nido</span><span class="tag tag-gray">gyms</span></div></td>
+                <td>🇲🇽 Mexico</td>
+                <td><span class="mono">19.4269, -99.1927</span></td>
+                <td style="font-variant-numeric:tabular-nums">47</td>
+                <td style="font-variant-numeric:tabular-nums">12</td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div></td>
+                <td><span class="tag tag-warn">17:00–21:00</span></td>
+                <td><span class="mono" style="color:var(--text)">18:42</span></td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-sm">✏️</button><button class="btn btn-sm btn-danger">🗑️</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="fav-badge-empty"></span></td>
+                <td><strong>Parque Olimpico SP</strong><div style="display:flex;gap:4px;margin-top:3px"><span class="tag tag-green">raids</span><span class="tag tag-gray">stops</span></div></td>
+                <td>🇧🇷 Brasil</td>
+                <td><span class="mono">-23.5505, -46.6333</span></td>
+                <td style="font-variant-numeric:tabular-nums">83</td>
+                <td style="font-variant-numeric:tabular-nums">21</td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><span class="tag tag-warn">18:00–22:00</span></td>
+                <td><span class="mono" style="color:var(--text)">19:42</span></td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-sm">✏️</button><button class="btn btn-sm btn-danger">🗑️</button></div></td>
+              </tr>
+              <tr class="selected">
+                <td><input type="checkbox" checked></td>
+                <td><span class="fav-badge-empty"></span></td>
+                <td><strong>Central Park NYC</strong><div style="display:flex;gap:4px;margin-top:3px"><span class="tag tag-green">nido</span><span class="tag tag-gray">gyms</span><span class="tag tag-gray">raids</span></div></td>
+                <td>🇺🇸 USA</td>
+                <td><span class="mono">40.7851, -73.9683</span></td>
+                <td style="font-variant-numeric:tabular-nums">102</td>
+                <td style="font-variant-numeric:tabular-nums">35</td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+                <td><span class="tag tag-warn">16:00–20:00</span></td>
+                <td><span class="mono" style="color:var(--text)">12:42</span></td>
+                <td><div style="display:flex;gap:6px"><button class="btn btn-sm">✏️</button><button class="btn btn-sm btn-danger">🗑️</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VISTA 3: Modal agregar/editar spot ══ -->
+    <div class="mockup-section">
+      <div class="mockup-title">Modal — Agregar / Editar Farm Spot</div>
+
+      <div class="modal-overlay">
+        <div class="modal-title">Nuevo Farm Spot</div>
+
+        <div class="form-row">
+          <div><label>Nombre</label><input type="text" placeholder="ej: Parque Lincoln CDMX"></div>
+          <div><label>Pais</label><input type="text" placeholder="ej: Mexico"></div>
+        </div>
+        <div class="form-row">
+          <div><label>Latitud</label><input type="number" placeholder="19.4269"></div>
+          <div><label>Longitud</label><input type="number" placeholder="-99.1927"></div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Zona horaria</label>
+            <select><option>America/Mexico_City</option><option>America/New_York</option></select>
+          </div>
+          <div><label>Hora pico</label><input type="text" placeholder="ej: 17:00-21:00"></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="modal-hint">Metadata visible solo en la app — no se exporta a PGSharp</div>
+
+        <div class="form-row">
+          <div><label>Pokeparadas</label><input type="number" placeholder="0"></div>
+          <div><label>Gyms</label><input type="number" placeholder="0"></div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Spawn rate</label>
+            <input type="range" min="1" max="5" value="3">
+            <div class="range-val">3 / 5</div>
+          </div>
+          <div>
+            <label>Comunidad</label>
+            <input type="range" min="1" max="5" value="2">
+            <div class="range-val">2 / 5</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Tipo(s)</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+              <label style="display:flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text)"><input type="checkbox" style="width:13px;height:13px"> Nido</label>
+              <label style="display:flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text)"><input type="checkbox" style="width:13px;height:13px"> Gyms</label>
+              <label style="display:flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text)"><input type="checkbox" style="width:13px;height:13px"> Raids</label>
+              <label style="display:flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text)"><input type="checkbox" style="width:13px;height:13px"> Stops</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:4px">
+          <button class="btn btn-accent">Guardar</button>
+          <button class="btn">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

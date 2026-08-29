@@ -29,7 +29,7 @@ const RAID_LEVELS = [
       @if (state.raids().length === 0) {
         <div class="empty"><div class="empty-icon">&#9876;</div><div>Sin raids configurados</div></div>
       } @else {
-        <table class="tbl">
+        <div class="tbl-wrap"><table class="tbl">
           <thead><tr><th>Nombre</th><th>Niveles</th><th>Boost</th><th>Ex Gym</th><th>Distancia</th><th></th></tr></thead>
           <tbody>
             @for (r of state.raids(); track $index) {
@@ -52,7 +52,7 @@ const RAID_LEVELS = [
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       }
     </div>
 

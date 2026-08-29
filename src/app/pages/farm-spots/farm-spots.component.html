@@ -1,0 +1,220 @@
+<div class="page-header">
+  <div class="page-title">Farm Spots</div>
+  <div class="page-sub">Mejores lugares para farmear &mdash; gyms, nidos, raids y pokeparadas.</div>
+</div>
+
+<!-- Stats -->
+<div class="stat-row">
+  <div class="stat"><div class="stat-val">{{ totalSpots() }}</div><div class="stat-lbl">Total spots</div></div>
+  <div class="stat"><div class="stat-val">{{ totalCountries() }}</div><div class="stat-lbl">Paises</div></div>
+  <div class="stat"><div class="stat-val">{{ totalImported() }}</div><div class="stat-lbl">Del .dat</div></div>
+  <div class="stat"><div class="stat-val">{{ totalCurated() }}</div><div class="stat-lbl">Recomendados</div></div>
+  <div class="stat"><div class="stat-val">{{ totalCustom() }}</div><div class="stat-lbl">Mis spots</div></div>
+</div>
+
+<div class="card">
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" placeholder="Buscar por nombre o pais..." [ngModel]="search()" (ngModelChange)="search.set($event)">
+    </div>
+    <div class="sort-chips">
+      @for (chip of sortChips; track chip.value) {
+        <button class="sort-chip" [class.active]="sortBy() === chip.value" (click)="setSort(chip.value)">
+          {{ chip.label }}
+          @if (sortBy() === chip.value) { <span class="sort-arrow">{{ sortDir() === 'asc' ? '&#8593;' : '&#8595;' }}</span> }
+        </button>
+      }
+    </div>
+    <button class="btn btn-sm" (click)="toggleAllExpanded()">
+      {{ allExpanded() ? '&#9650; Colapsar todo' : '&#9660; Expandir todo' }}
+    </button>
+    <button class="btn btn-accent" (click)="openAdd()">+ Agregar spot</button>
+    <button class="btn" (click)="showImport.set(true)">&#128203; Importar JSON</button>
+  </div>
+
+  <!-- Bulk bar -->
+  @if (selCount() > 0) {
+    <div class="bulk-bar">
+      <span class="bulk-count">{{ selCount() }} spot(s) seleccionados</span>
+      <span class="bulk-label">&mdash; elige una accion:</span>
+      <div class="bulk-spacer"></div>
+      <button class="btn btn-fav" (click)="bulkAddToFavs()">&#11088; Agregar a Favoritos</button>
+      <button class="btn btn-warn" (click)="showConfirmReplace.set(true)">&#8635; Reemplazar Favoritos</button>
+      <button class="btn btn-danger btn-sm" (click)="bulkDelete()">&#128465; Eliminar</button>
+      <button class="btn btn-sm muted" (click)="selected.set(emptySet())">&#10005; Cancelar</button>
+    </div>
+    @if (showConfirmReplace()) {
+      <div class="confirm-bar">
+        <span class="confirm-msg">&#9888; Esto reemplazara todos los Favoritos actuales con los {{ selCount() }} spots seleccionados. ¿Continuar?</span>
+        <button class="btn btn-danger btn-sm" (click)="bulkReplaceFavs()">Confirmar</button>
+        <button class="btn btn-sm" (click)="showConfirmReplace.set(false)">Cancelar</button>
+      </div>
+    }
+  }
+
+  <!-- Lista unificada — el sort controla el orden global, los labels de seccion son visuales -->
+  @if (filtered().length > 0) {
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="col-star" (click)="toggleAllStars()" title="Seleccionar todos">
+              <span class="star" [class.on]="allStarred()">{{ allStarred() ? '&#9733;' : '&#9734;' }}</span>
+            </th>
+            <th class="th-sort" [class.th-sort-active]="sortBy() === 'name'" (click)="setSort('name')">
+              Nombre <span class="sort-arrow">{{ headerSortDir('name') === 'asc' ? '&#8593;' : headerSortDir('name') === 'desc' ? '&#8595;' : '' }}</span>
+            </th>
+            <th>Coords</th>
+            <th class="th-sort" [class.th-sort-active]="sortBy() === 'tz'" (click)="setSort('tz')">
+              Hora <span class="sort-arrow">{{ headerSortDir('tz') === 'asc' ? '&#8593;' : headerSortDir('tz') === 'desc' ? '&#8595;' : '' }}</span>
+            </th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of filtered(); track row.i; let idx = $index) {
+            @if (isFirstOfSource(idx)) {
+              <tr class="section-row">
+                <td colspan="5"><div [class]="sectionClass(row.sp.source)">{{ sectionLabel(row.sp.source) }}</div></td>
+              </tr>
+            }
+            <tr class="data-row" [class.selected]="selected().has(row.i)" (click)="toggleRow(row.i)">
+              <td class="col-star" (click)="$event.stopPropagation(); toggleStar(row.i)">
+                <span class="star" [class.on]="selected().has(row.i)">{{ selected().has(row.i) ? '&#9733;' : '&#9734;' }}</span>
+              </td>
+              <td><strong>{{ row.sp.name }}</strong></td>
+              <td><span class="mono">{{ row.sp.lat }}, {{ row.sp.lng }}</span></td>
+              <td><span class="mono local">{{ localDateTime(row.sp.tz) }}</span></td>
+              <td class="actions-cell" (click)="$event.stopPropagation()">
+                <div class="actions">
+                  <button class="btn btn-sm" (click)="openEdit(row.i)" title="Editar">&#9998;</button>
+                  @if (row.sp.source !== 'curated') {
+                    <button class="btn btn-sm btn-danger" (click)="deleteSpot(row.i)" title="Eliminar">&#128465;</button>
+                  }
+                </div>
+              </td>
+            </tr>
+            @if (isExpanded(row.i)) {
+              <tr class="detail-row">
+                <td colspan="5">
+                  <div class="detail-content">
+                    @if (row.sp.source === 'imported') {
+                      <span class="muted-text">Sin informacion adicional para spots importados del .dat.</span>
+                    } @else {
+                      <div class="detail-field">
+                        <span class="detail-lbl">Tipo(s)</span>
+                        <span class="detail-val">
+                          @if (row.sp.meta.types.length > 0) {
+                            @for (t of row.sp.meta.types; track t) {
+                              <span class="tag" [class.tag-green]="t === 'nido' || t === 'raids'" [class.tag-gray]="t === 'gyms' || t === 'stops'">{{ t }}</span>
+                            }
+                          } @else {
+                            <span class="muted-text">-</span>
+                          }
+                        </span>
+                      </div>
+                      <div class="detail-field"><span class="detail-lbl">Pais</span><span class="detail-val">{{ row.sp.meta.country || '-' }}</span></div>
+                      <div class="detail-field"><span class="detail-lbl">Pokeparadas</span><span class="detail-val">{{ row.sp.meta.stops }}</span></div>
+                      <div class="detail-field"><span class="detail-lbl">Gyms</span><span class="detail-val">{{ row.sp.meta.gyms }}</span></div>
+                      <div class="detail-field">
+                        <span class="detail-lbl">Spawn</span>
+                        <span class="detail-val"><div class="rating">@for (d of dots(row.sp.meta.spawnRate); track $index) {<div class="dot" [class.on]="d"></div>}</div></span>
+                      </div>
+                      <div class="detail-field">
+                        <span class="detail-lbl">Comunidad</span>
+                        <span class="detail-val"><div class="rating">@for (d of dots(row.sp.meta.community); track $index) {<div class="dot" [class.on]="d"></div>}</div></span>
+                      </div>
+                      <div class="detail-field"><span class="detail-lbl">Hora pico</span><span class="detail-val">{{ row.sp.meta.peakHours || '-' }}</span></div>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (filtered().length === 0) {
+    <div class="empty">No se encontraron spots para la busqueda actual.</div>
+  }
+</div>
+
+<!-- Modal agregar/editar -->
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="showModal.set(false)">
+    <div class="modal-overlay" (click)="$event.stopPropagation()">
+      <div class="modal-title">{{ editIdx() !== null ? 'Editar' : 'Nuevo' }} Farm Spot</div>
+
+      <div class="form-row">
+        <div><label>Nombre</label><input type="text" [(ngModel)]="form.name" placeholder="ej: Parque Lincoln CDMX"></div>
+        <div><label>Pais</label><input type="text" [(ngModel)]="form.meta.country" placeholder="ej: Mexico"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Latitud</label><input type="number" [(ngModel)]="form.lat" placeholder="19.4269" step="0.0001"></div>
+        <div><label>Longitud</label><input type="number" [(ngModel)]="form.lng" placeholder="-99.1927" step="0.0001"></div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Zona horaria</label>
+          <input type="text" [(ngModel)]="form.tz" placeholder="America/Mexico_City">
+        </div>
+        <div><label>Hora pico</label><input type="text" [(ngModel)]="form.peakHours" placeholder="ej: 17:00-21:00"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="modal-hint">Metadata visible solo en la app &mdash; no se exporta a PGSharp</div>
+
+      <div class="form-row">
+        <div><label>Pokeparadas</label><input type="number" [(ngModel)]="form.meta.stops" min="0"></div>
+        <div><label>Gyms</label><input type="number" [(ngModel)]="form.meta.gyms" min="0"></div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Spawn rate</label>
+          <input type="range" min="1" max="5" [(ngModel)]="form.meta.spawnRate">
+          <div class="range-val">{{ form.meta.spawnRate }} / 5</div>
+        </div>
+        <div>
+          <label>Comunidad</label>
+          <input type="range" min="1" max="5" [(ngModel)]="form.meta.community">
+          <div class="range-val">{{ form.meta.community }} / 5</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Tipo(s)</label>
+          <div class="type-checks">
+            <label class="check-label"><input type="checkbox" [checked]="hasType('nido')" (change)="toggleType('nido')"> Nido</label>
+            <label class="check-label"><input type="checkbox" [checked]="hasType('gyms')" (change)="toggleType('gyms')"> Gyms</label>
+            <label class="check-label"><input type="checkbox" [checked]="hasType('raids')" (change)="toggleType('raids')"> Raids</label>
+            <label class="check-label"><input type="checkbox" [checked]="hasType('stops')" (change)="toggleType('stops')"> Stops</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-accent" (click)="saveModal()" [disabled]="!form.name">Guardar</button>
+        <button class="btn" (click)="showModal.set(false)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal importar JSON -->
+@if (showImport()) {
+  <div class="modal-backdrop" (click)="showImport.set(false)">
+    <div class="modal-overlay" (click)="$event.stopPropagation()">
+      <div class="modal-title">Importar Farm Spots JSON</div>
+      <div class="modal-hint">Pega un array de FarmSpot en formato JSON. Los spots se agregan como "custom".</div>
+      <textarea rows="8" [ngModel]="importJson()" (ngModelChange)="importJson.set($event)" placeholder='[{"name":"...","lat":0,"lng":0,"tz":"...","source":"custom","isFav":false,"meta":{...}}]'></textarea>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-accent" (click)="doImport()">Importar</button>
+        <button class="btn" (click)="showImport.set(false)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}

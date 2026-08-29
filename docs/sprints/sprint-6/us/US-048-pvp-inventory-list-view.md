@@ -1,0 +1,51 @@
+# US-048 -- PVP Inventory List View
+
+**Sprint:** 6
+**Story Points:** 2
+**Priority:** High
+**Status:** Pending
+**Dependencies:** US-046 (servicio inventario)
+
+---
+
+## User Story
+
+> As a user, I want to see all my PVP pokemon grouped by league with stats and a filter, so that I can quickly review and manage my inventory.
+
+---
+
+## Problem
+
+Una vez cargado el inventario, el usuario necesita una vista clara para consultar, filtrar y eliminar entradas sin tener que re-abrir el flujo de alta.
+
+---
+
+## Acceptance Criteria
+
+- [ ] Stats row: contadores GL / UL / ML / Total reactivos via Signal
+- [ ] Lista agrupada por liga: seccion GL primero, luego UL, luego ML
+- [ ] Cada seccion tiene header con dot de color de liga + nombre + contador de pokemon
+- [ ] Cada fila muestra sprite emoji, nombre, numero dex, boton eliminar (x)
+- [ ] Filtro de liga (chips GL/UL/ML multiselect) oculta/muestra secciones
+- [ ] Busqueda por nombre filtra inline dentro de la lista visible
+- [ ] Eliminar un par `dex_liga` lo remueve de localStorage y actualiza contadores en tiempo real
+- [ ] Si el inventario queda vacio tras eliminar, se muestra el empty-state de US-046
+
+---
+
+## Files to Modify
+
+| File | Action |
+|------|--------|
+| `src/app/pages/pvp-generator/pvp-inventory.component.html` | Seccion lista: stats + filtros + grupos |
+| `src/app/pages/pvp-generator/pvp-inventory.component.ts` | Computed signals para stats y lista filtrada |
+| `src/app/services/pvp-generator/pvp-inventory.service.ts` | Metodo `remove(dex_liga)`, signal `inventory$` |
+| `src/app/pages/pvp-generator/shared.css` | `.league-section`, `.league-header`, `.pkmn-row` si no existen |
+
+---
+
+## Notes
+
+- `.league-dot.gl/ul/ml` y `.league-name.gl/ul/ml` ya definidos en el mockup -- verificar si existen en shared.css antes de agregar
+- Orden fijo de secciones: GL > UL > ML (independiente de cuantas entradas tenga cada una)
+- Referencia visual: mockup 03-inventory-mockup.html, seccion A-6

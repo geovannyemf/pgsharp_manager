@@ -199,6 +199,7 @@ IMPORTACIÓN EN PGSHARP
 |---------|---------------|
 | 0 feeds después de reimport | FIX-8: offset acumulado incorrecto en múltiples reemplazos |
 | "Unknown error" en PGSharp | FIX-7: bytes de longitud big-endian no actualizados |
+| "Unknown error" en PGSharp (busqueda manual) | FIX-9: `findKeyIndexInBytesWithExclusion` encontraba `hlfavor` dentro del JSON de raids (falso positivo). Fix: verificar `buf[idx + keyLen] === 0x74` antes de aceptar match |
 | Archivo exportado más corto de lo esperado | FIX-4: reemplazos en orden incorrecto (adelante→atrás) |
 | Feeds contienen quests (ej: "Venuzaur 10km") | FIX-1/5: word-boundary check activo en findKeyIndex |
 | Export solo tiene 1 sección, las demás vacías | FIX-6: colisión "hlfeeds" dentro de "hlfeedsraid" |

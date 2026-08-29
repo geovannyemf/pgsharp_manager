@@ -40,3 +40,27 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Android keystore -- nunca commitear
+*.jks
+*.keystore
+keystore.properties
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
+
+# Codebase memory index (generado localmente)
+.codebase-memory/
+
+# Claude voices config (privado por usuario)
+.claude/.advisor
+.claude/.eli5-kid
+.claude/.terse
+
+# Claude session state (local, no versionar)
+.claude/session-state.md
+CLAUDE.md
+
+# Archivos de datos externos
+public/*.dat

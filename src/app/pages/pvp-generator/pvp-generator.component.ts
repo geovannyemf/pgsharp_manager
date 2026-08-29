@@ -1,4 +1,4 @@
-import { Component, ViewChild, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, ViewChildren, QueryList, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from './header.component';
@@ -7,16 +7,15 @@ import { OptionsFormComponent } from './options-form.component';
 import { ProgressIndicatorComponent } from './progress-indicator.component';
 import { ResultsTableComponent } from './results-table.component';
 import { JsonOutputComponent } from './json-output.component';
+import { ManualSearchComponent } from './manual-search.component';
 import { NotifService } from '../../services/notif.service';
 import { StateService } from '../../services/state.service';
 import { PvpRankingService } from '../../services/pvp-generator/pvp-ranking.service';
 import { PvpExporterService } from '../../services/pvp-generator/pvp-exporter.service';
-import { PvpRanking, FeedData } from '../../models/pvp-generator/pvp-ranking.model';
-
-interface LogEntry {
-  message: string;
-  type: 'ok' | 'error';
-}
+import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
+import { PvpRanking, FeedData, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
+import { buildFeedRows, FeedSource, NivelMode, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
+import { LeagueStatus } from './progress-indicator.component';
 
 @Component({
   selector: 'app-pvp-generator',
@@ -32,36 +31,60 @@ interface LogEntry {
     ProgressIndicatorComponent,
     ResultsTableComponent,
     JsonOutputComponent,
+    ManualSearchComponent,
   ],
 })
-export class PvpGeneratorComponent {
-  @ViewChild(ResultsTableComponent) resultsTable!: ResultsTableComponent;
+export class PvpGeneratorComponent implements OnInit {
+  @ViewChildren(ResultsTableComponent) resultsTables!: QueryList<ResultsTableComponent>;
   @ViewChild(ProgressIndicatorComponent) progress!: ProgressIndicatorComponent;
   @ViewChild(JsonOutputComponent) jsonOutput!: JsonOutputComponent;
 
   private readonly notif = inject(NotifService);
   private readonly state = inject(StateService);
   private readonly rankingService = inject(PvpRankingService);
+  private readonly levelService = inject(PvpLevelService);
   readonly exporterService = inject(PvpExporterService);
 
-  // State
+  activeTab = signal<'generator' | 'manual'>('generator');
   selectedLeagues = signal<Set<string>>(new Set());
   currentLeague = signal<string>('great');
   resultsByLeague = signal<Map<string, PvpRanking[]>>(new Map());
   currentTableRankings = signal<PvpRanking[]>([]);
   currentJsonData = signal<FeedData[]>([]);
   isLoading = signal(false);
-  progressLog = signal<LogEntry[]>([]);
-  progressPercent = signal(0);
-
-  leagues = [
-    { id: 'great', label: 'Great League', icon: '🏆', color: '#ff3d6b' },
-    { id: 'ultra', label: 'Ultra League', icon: '💎', color: '#00e5ff' },
-    { id: 'master', label: 'Master League', icon: '👑', color: '#c6a500' },
-    { id: 'electric', label: 'Electric Cup', icon: '⚡', color: '#ffe135' },
-    { id: 'fantasy', label: 'Fantasy Cup', icon: '🦋', color: '#b388ff' },
-    { id: 'spring', label: 'Spring Cup', icon: '🌸', color: '#69f0ae' },
+  leagueStatuses = signal<Map<string, LeagueStatus>>(new Map());
+  processingCups = signal<CupDefinition[]>([]);
+  cups = signal<CupDefinition[]>([]);
+  nivelesModes = signal<Set<NivelMode>>(new Set(['base']));
+  feedDistances = signal<Set<number>>(new Set([0]));
+  groupByIvs = signal<boolean>(true);
+  selectedFormat = signal<FeedFormat>('full');
+  private feedCounter = 1;
+  readonly formatOptions: { value: FeedFormat; label: string }[] = [
+    { value: 'short', label: 'Corto' },
+    { value: 'rank',  label: 'Con rank' },
+    { value: 'km',    label: 'Con km' },
+    { value: 'full',  label: 'Completo' },
   ];
+
+  readonly leagueEntries = computed(() => {
+    const cupsMap = new Map(this.cups().map(c => [c.name, c]));
+    return Array.from(this.resultsByLeague().entries()).map(([key, rows]) => ({
+      key,
+      rows,
+      title: cupsMap.get(key)?.title ?? key,
+      emoji: cupsMap.get(key)?.emoji ?? '',
+    }));
+  });
+
+  async ngOnInit() {
+    try {
+      const cups = await this.levelService.getCups();
+      this.cups.set(cups);
+    } catch {
+      this.notif.show('Error cargando ligas desde PVPoke', false);
+    }
+  }
 
   toggleLeague(leagueId: string) {
     const selected = new Set(this.selectedLeagues());
@@ -77,26 +100,33 @@ export class PvpGeneratorComponent {
     return this.selectedLeagues().has(leagueId);
   }
 
+  onFetchOptions(opts: { topN: number; niveles: Set<NivelMode>; distances: Set<number>; groupByIvs: boolean }) {
+    this.nivelesModes.set(opts.niveles);
+    this.feedDistances.set(opts.distances);
+    this.groupByIvs.set(opts.groupByIvs);
+    this.fetchRankings(opts.topN);
+  }
+
   async fetchRankings(topN: number = 10) {
-    const selected = Array.from(this.selectedLeagues());
-    if (selected.length === 0) {
+    const selectedIds = this.selectedLeagues();
+    const selectedCups = this.cups().filter(c => selectedIds.has(c.name));
+    if (selectedCups.length === 0) {
       this.notif.show('Selecciona al menos una liga', false);
       return;
     }
 
     this.isLoading.set(true);
-    this.progressLog.set([]);
-    this.progressPercent.set(0);
+    this.processingCups.set(selectedCups);
+    this.leagueStatuses.set(new Map(selectedCups.map(c => [c.name, 'pending'])));
 
     try {
       const results = await this.rankingService.fetchMultipleLeagues(
-        selected,
+        selectedCups,
         topN,
-        (message: string, type: 'ok' | 'error') => {
-          const logs = [...this.progressLog()];
-          logs.push({ message, type });
-          this.progressLog.set(logs);
-          this.progressPercent.set((logs.length / selected.length) * 100);
+        (cupName: string, status: LeagueStatus) => {
+          const m = new Map(this.leagueStatuses());
+          m.set(cupName, status);
+          this.leagueStatuses.set(m);
         }
       );
 
@@ -112,75 +142,73 @@ export class PvpGeneratorComponent {
           this.currentTableRankings.set(tableData);
 
           // Clear selections
-          if (this.resultsTable) {
-            this.resultsTable.selectedPokemon.clear();
-          }
+          this.resultsTables?.forEach(t => t.selectedPokemon.clear());
         }
 
         // Generate JSON output (reactive via signal)
         const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results);
         this.currentJsonData.set(feedsJson);
 
-        this.notif.show(`✅ ${selected.length} ligas cargadas correctamente`);
+        this.notif.show(`✅ ${selectedCups.length} ligas cargadas correctamente`);
       }
     } catch (error) {
       this.notif.show('Error al obtener rankings', false);
     } finally {
-      this.isLoading.set(false);
+      setTimeout(() => this.isLoading.set(false), 1500);
     }
   }
 
-  onRankingsEnriched(enriched: PvpRanking[]) {
-    const league = this.currentLeague();
+  onRankingsEnriched(leagueKey: string, enriched: PvpRanking[]) {
     const updated = new Map(this.resultsByLeague());
-    updated.set(league, enriched);
+    updated.set(leagueKey, enriched);
     this.resultsByLeague.set(updated);
     const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(updated);
     this.currentJsonData.set(feedsJson);
   }
 
   onAddToFeeds() {
-    const selectedCount = this.resultsTable.getSelectedCount();
+    const allSelected = new Set<string>();
+    this.resultsTables?.forEach(t => t.selectedPokemon.forEach(id => allSelected.add(id)));
+    const selectedCount = allSelected.size;
     if (selectedCount === 0) {
       this.notif.show('Selecciona al menos un pokémon', false);
       return;
     }
 
-    const selectedIds = this.resultsTable.selectedPokemon;
-    const results = this.resultsByLeague();
-    const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results, selectedIds);
+    const results = new Map<string, PvpRanking[]>();
+    this.resultsTables?.forEach(t => results.set(t.currentLeague, t.mockData()));
+    const niveles = Array.from(this.nivelesModes());
+    const distances = Array.from(this.feedDistances());
+    const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results, allSelected);
 
-    // Add to StateService feeds with defaults
-    feedsJson.forEach((feedData: any) => {
-      const feed = {
-        name: feedData.name,
-        pokemons: feedData.pokemons || [],
-        checkAll: false,
-        level: feedData.level,
-        lvmax: feedData.lvmax,
-        minIV: 0,
-        maxIV: 100,
-        onlyShiny: false,
-        attrMode: 1,
-        minatk: feedData.minAtk ?? 0,
-        maxatk: feedData.maxAtk ?? 15,
-        mindef: feedData.minDef ?? 0,
-        maxdef: feedData.maxDef ?? 15,
-        minsta: feedData.minSta ?? 0,
-        maxsta: feedData.maxSta ?? 15,
-        gender: 0,
-        form: 0,
-        size: 0,
-        notif: feedData.notif || true,
-        distance: 0,
-        priority: 0,
-        shiny: false,
-        sortValue: 0,
-        sortDirection: 0,
-      };
-      this.state.addFeed(feed);
-    });
+    const sources: FeedSource[] = feedsJson.map(f => ({
+      pokemonName: f.pokemonName ?? '',
+      league: f.league ?? '',
+      rank: f.rank ?? 0,
+      pokemons: f.pokemons as number[],
+      minAtk: f.minAtk ?? 0,
+      minDef: f.minDef ?? 0,
+      minSta: f.minSta ?? 0,
+      lvmax: f.lvmax as number,
+      notif: f.notif,
+    }));
 
-    this.notif.show(`✅ ${selectedCount} pokémon agregados a Feeds`);
+    const rows = buildFeedRows(sources, niveles, distances, this.groupByIvs(), this.selectedFormat(), this.feedCounter);
+    this.feedCounter += rows.length;
+    for (const row of rows) {
+      this.state.addFeed({
+        name: row.label, pokemons: row.pokemons, checkAll: false,
+        level: row.level, lvmax: row.lvmax,
+        minIV: 0, maxIV: 100, onlyShiny: false, attrMode: 1,
+        minatk: row.minatk, maxatk: row.maxatk,
+        mindef: row.mindef, maxdef: row.maxdef,
+        minsta: row.minsta, maxsta: row.maxsta,
+        gender: 0, form: 0, size: 0,
+        notif: row.notif, distance: row.distance,
+        priority: 0, shiny: false, sortValue: 0, sortDirection: 0,
+      });
+    }
+
+    this.notif.show(`✅ ${rows.length} feeds agregados a Feeds`);
   }
 }

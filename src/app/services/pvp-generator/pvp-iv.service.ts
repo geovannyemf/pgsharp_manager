@@ -86,7 +86,8 @@ export class PvpIvService {
             hpIV
           );
 
-          if (result && (!best || result.statProduct > best.statProduct)) {
+          if (result && (!best || result.statProduct > best.statProduct ||
+            (result.statProduct === best.statProduct && result.cp > best.cp))) {
             best = result;
           }
         }

@@ -1,10 +1,127 @@
 <section class="options-section">
+  @if (isMobile()) {
+    <div class="options-strip">
+      <div class="field-group">
+        <label>Top N pokemon</label>
+        <input type="number" [(ngModel)]="topN" min="1" max="50" />
+      </div>
+      <div class="opt-row">
+        <span class="opt-label">Dist</span>
+        <div class="league-chips">
+          @for (km of distanceOptions; track km) {
+            <span class="pill pill-dist" [class.pill-on]="distances.has(km)" (click)="toggleDistance(km)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              {{ km === 0 ? 'Unlim' : km + 'km' }}
+              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          }
+        </div>
+      </div>
+      <div class="opt-row">
+        <span class="opt-label">Nivel</span>
+        <div class="league-chips">
+          <span class="pill pill-nivel" [class.pill-on]="niveles.has('base')" (click)="toggleNivel('base')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Base
+            <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="pill pill-nivel" [class.pill-on]="niveles.has('mid')" (click)="toggleNivel('mid')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Medio
+            <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="pill pill-nivel" [class.pill-on]="niveles.has('max')" (click)="toggleNivel('max')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            Max
+            <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="group-ivs-card" [class.on]="groupByIvs" (click)="groupByIvs = !groupByIvs">
+        <div class="group-ivs-top">
+          <div class="group-ivs-text">
+            <div class="group-ivs-title">
+              Agrupar IVs
+              <span class="group-ivs-badge" [class.off]="!groupByIvs">{{ groupByIvs ? 'On' : 'Off' }}</span>
+            </div>
+          </div>
+          <div class="toggle-track" [class.on]="groupByIvs">
+            <div class="toggle-thumb"></div>
+          </div>
+        </div>
+        @if (groupByIvs) {
+          <div class="group-ivs-desc">
+            Pokemon con los mismos IVs se combinan en un feed. Nivel: <em>minimo compartido</em>.
+          </div>
+        }
+      </div>
+      <button class="btn btn-primary" [disabled]="isLoading" (click)="onFetch()">&#9889; Buscar Pokemon Disponibles</button>
+    </div>
+  } @else {
   <div class="options-row">
     <div class="field-group">
       <label>Top N pokémon</label>
       <input type="number" [(ngModel)]="topN" min="1" max="50" />
     </div>
 
-    <button class="btn btn-primary" [disabled]="isLoading" (click)="onFetch()">⚡ Obtener rankings</button>
+    <div class="config-panel">
+      <div class="config-row">
+        <span class="config-row-label">Dist.</span>
+        <div class="league-chips">
+          @for (km of distanceOptions; track km) {
+            <span class="pill pill-dist" [class.pill-on]="distances.has(km)" (click)="toggleDistance(km)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              {{ km === 0 ? 'Unlim' : km + 'km' }}
+              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          }
+        </div>
+      </div>
+      <div class="config-divider"></div>
+      <div class="config-row">
+        <span class="config-row-label" style="color:rgba(167,139,250,0.6)">Nivel</span>
+        <div class="league-chips">
+          <span class="pill pill-nivel" [class.pill-on]="niveles.has('base')" (click)="toggleNivel('base')" title="Nivel 1 hasta el maximo calculado para la liga">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Base
+            <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="pill pill-nivel" [class.pill-on]="niveles.has('mid')" (click)="toggleNivel('mid')" title="Nivel 1 hasta la mitad del nivel maximo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Medio
+            <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="pill pill-nivel" [class.pill-on]="niveles.has('max')" (click)="toggleNivel('max')" title="Solo el nivel exacto maximo (lv35 tope salvaje para ML)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            Max
+            <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="config-divider"></div>
+      <div class="config-row">
+        <div class="group-ivs-card" [class.on]="groupByIvs" (click)="groupByIvs = !groupByIvs">
+          <div class="group-ivs-top">
+            <div class="group-ivs-text">
+              <div class="group-ivs-title">
+                Agrupar IVs
+                <span class="group-ivs-badge" [class.off]="!groupByIvs">{{ groupByIvs ? 'On' : 'Off' }}</span>
+              </div>
+            </div>
+            <div class="toggle-track" [class.on]="groupByIvs">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          @if (groupByIvs) {
+            <div class="group-ivs-desc">
+              Pokemon con los mismos IVs se combinan en un feed. Nivel: <em>minimo compartido</em>.
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" [disabled]="isLoading" (click)="onFetch()">&#9889; Obtener rankings</button>
   </div>
+  } <!-- end @else desktop -->
 </section>

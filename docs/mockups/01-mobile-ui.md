@@ -165,5 +165,5 @@ Clases nuevas -- nombres canonicos definidos en `01-mobile-ui.html`. Agregar a `
 
 ## Pendiente
 
-- [ ] Implementacion -- generar US con `/dev update-doc new us`
+- [x] Implementacion -- US-032..040 cubren todas las pantallas del alcance
 - [ ] Validar en dispositivo fisico: bottom-nav no tape card-detail expandida en pantallas < 5.5"

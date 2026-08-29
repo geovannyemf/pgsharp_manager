@@ -1,0 +1,1662 @@
+<title>PGSharp Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=Oxanium:wght@600;800&display=swap">
+
+<style>
+/* ── Tokens ── */
+:root {
+  --bg:       #f0f1f3;
+  --surface:  #ffffff;
+  --surface2: #e8eaee;
+  --border:   #d0d4dc;
+  --accent:   #00b87a;
+  --accent2:  #0077cc;
+  --warn:     #e05a20;
+  --danger:   #dc2626;
+  --text:     #0e0f11;
+  --muted:    #5a6070;
+  --pvp-accent: #e03060;
+  --sidebar-w: 220px;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --oxanium: 'Oxanium', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:       #0e0f11;
+    --surface:  #16181c;
+    --surface2: #1e2128;
+    --border:   #2a2d35;
+    --accent:   #00e5a0;
+    --accent2:  #0099ff;
+    --warn:     #ff6b35;
+    --danger:   #ef4444;
+    --text:     #e8eaf0;
+    --muted:    #6b7280;
+    --pvp-accent: #ff3d6b;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:       #0e0f11;
+  --surface:  #16181c;
+  --surface2: #1e2128;
+  --border:   #2a2d35;
+  --accent:   #00e5a0;
+  --accent2:  #0099ff;
+  --warn:     #ff6b35;
+  --danger:   #ef4444;
+  --text:     #e8eaf0;
+  --muted:    #6b7280;
+  --pvp-accent: #ff3d6b;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Shell ── */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: 52px 1fr;
+  height: 100vh;
+}
+
+/* ── Topbar ── */
+.topbar {
+  grid-column: 1/-1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.logo span { color: var(--muted); font-weight: 400; }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-toggle {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+  text-transform: uppercase;
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+
+.gen-date {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: .5px;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 0 24px;
+}
+
+.nav-group { padding: 16px 16px 4px; }
+.nav-group-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: color .12s, background .12s, border-color .12s;
+  border-radius: 0 4px 4px 0;
+  cursor: pointer;
+}
+.nav-link:hover { color: var(--text); background: var(--surface2); }
+.nav-link.active { color: var(--accent); background: rgba(0,229,160,.07); border-left-color: var(--accent); }
+:root[data-theme="light"] .nav-link.active { background: rgba(0,184,122,.08); }
+
+.nav-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Search ── */
+.search-box {
+  padding: 12px 16px 8px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 10;
+}
+.search-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 7px 10px 7px 28px;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color .15s;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-wrap { position: relative; }
+.search-icon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* ── Main ── */
+.main {
+  overflow-y: auto;
+  padding: 32px 40px 60px;
+  scroll-behavior: smooth;
+}
+
+/* ── Section ── */
+.section {
+  margin-bottom: 56px;
+}
+
+.section-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+  text-wrap: balance;
+}
+
+.section-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+
+.subsection {
+  margin-top: 32px;
+}
+
+.subsection-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.subsection-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Color swatches ── */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.swatch {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.swatch-color {
+  height: 60px;
+}
+.swatch-info {
+  padding: 8px 10px;
+  background: var(--surface);
+}
+.swatch-name {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.swatch-var {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* ── Type scale ── */
+.type-scale { display: flex; flex-direction: column; gap: 20px; }
+.type-row {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.type-row:last-child { border-bottom: none; }
+.type-meta {
+  width: 120px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.type-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.type-spec {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--border);
+}
+.type-sample { flex: 1; min-width: 0; }
+
+/* ── Spacing viz ── */
+.spacing-grid { display: flex; flex-direction: column; gap: 10px; }
+.spacing-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.spacing-bar {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 3px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.spacing-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.spacing-val {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* ── Radius viz ── */
+.radius-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.radius-box {
+  background: var(--surface2);
+  border: 2px solid var(--accent);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+}
+.radius-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 6px;
+}
+.radius-item { display: flex; flex-direction: column; align-items: center; }
+
+/* ── Shadow viz ── */
+.shadow-grid { display: flex; flex-wrap: wrap; gap: 20px; }
+.shadow-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  min-width: 160px;
+}
+.shadow-name {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.shadow-val {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text);
+  word-break: break-all;
+}
+
+/* ── Components preview ── */
+.comp-preview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.comp-preview + .comp-table { margin-top: 0; }
+
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 12px;
+  margin-bottom: 24px;
+}
+.comp-table th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.comp-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  color: var(--text);
+  vertical-align: top;
+}
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table code {
+  font-family: var(--mono);
+  font-size: 10px;
+  background: var(--surface2);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--accent2);
+}
+
+/* ── Component: btn ── */
+.btn-demo { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: var(--sans);
+  font-weight: 500;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-accent { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.btn-accent:hover { filter: brightness(1.1); }
+.btn-danger { border-color: var(--danger); color: var(--danger); background: transparent; }
+.btn-danger:hover { background: rgba(239,68,68,.1); }
+.btn-warn { border-color: var(--warn); color: var(--warn); background: transparent; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* ── Component: card ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+}
+
+/* ── Component: badge / tag ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.badge.active { background: rgba(0,229,160,.15); color: var(--accent); }
+:root[data-theme="light"] .badge.active { background: rgba(0,184,122,.12); }
+
+.tag-demo { display: flex; gap: 8px; flex-wrap: wrap; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.tag-green { background: rgba(0,229,160,.1); color: var(--accent); }
+.tag-blue  { background: rgba(0,153,255,.1); color: var(--accent2); }
+.tag-orange{ background: rgba(255,107,53,.1); color: var(--warn); }
+.tag-red   { background: rgba(239,68,68,.1); color: var(--danger); }
+.tag-gray  { background: var(--surface2); color: var(--muted); }
+:root[data-theme="light"] .tag-green { background: rgba(0,184,122,.12); }
+:root[data-theme="light"] .tag-blue  { background: rgba(0,119,204,.1); }
+
+/* ── Component: toggle ── */
+.toggle-wrap { display: flex; align-items: center; gap: 10px; }
+.toggle-track {
+  width: 40px; height: 22px;
+  background: var(--border);
+  border-radius: 22px;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+  flex-shrink: 0;
+}
+.toggle-track.on { background: var(--accent); }
+.toggle-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  background: var(--muted);
+  border-radius: 50%;
+  transition: transform .2s, background .2s;
+}
+.toggle-track.on .toggle-thumb { transform: translateX(18px); background: #000; }
+.toggle-lbl { font-size: 13px; color: var(--text); }
+
+/* ── Component: stat ── */
+.stat-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  min-width: 110px;
+}
+.stat-val { font-size: 24px; font-weight: 700; color: var(--accent); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 1.2px; font-family: var(--mono); }
+
+/* ── Component: notif ── */
+.notif-demo { display: flex; flex-direction: column; gap: 8px; }
+.notif {
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 340px;
+}
+.notif.ok { background: rgba(0,229,160,.12); border: 1px solid var(--accent); color: var(--accent); }
+.notif.err { background: rgba(239,68,68,.12); border: 1px solid var(--danger); color: var(--danger); }
+:root[data-theme="light"] .notif.ok { background: rgba(0,184,122,.1); }
+
+/* ── Component: progress ── */
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 3px;
+  transition: width .3s ease;
+}
+
+/* ── Component: table ── */
+.tbl-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tbl th {
+  text-align: left;
+  font-size: 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  white-space: nowrap;
+}
+.tbl td {
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  color: var(--text);
+}
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tbody tr:hover td { background: var(--surface2); }
+
+/* ── Component: chip (league) ── */
+.chip-demo { display: flex; gap: 10px; flex-wrap: wrap; }
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  transition: border-color .15s, background .15s;
+  user-select: none;
+}
+.chip.selected-great  { border-color: #ff3d6b; background: rgba(255,61,107,.08); color: #ff3d6b; box-shadow: 0 0 0 1px #ff3d6b; }
+.chip.selected-ultra  { border-color: #00e5ff; background: rgba(0,229,255,.08);  color: #00e5ff; box-shadow: 0 0 0 1px #00e5ff; }
+.chip.selected-master { border-color: #c6a500; background: rgba(198,165,0,.08);  color: #c6a500; box-shadow: 0 0 0 1px #c6a500; }
+.chip.selected-little { border-color: #f5c518; background: rgba(245,197,24,.08); color: #f5c518; box-shadow: 0 0 0 1px #f5c518; }
+
+/* ── Component: poke-card ── */
+.poke-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.poke-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--card-lc, var(--muted));
+  border-radius: 10px 0 0 10px;
+}
+.poke-card.league-gl { --card-lc: #ff3d6b; }
+.poke-card.league-ul { --card-lc: #00e5ff; }
+.poke-card.league-ml { --card-lc: #c6a500; }
+.card-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.card-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.card-sub  { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.card-info { flex: 1; }
+.iv-row { display: flex; gap: 4px; flex-shrink: 0; }
+.iv-pill {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  line-height: 1.4;
+}
+.iv-pill.atk { background: rgba(255,61,107,.15); color: #ff3d6b; }
+.iv-pill.def { background: rgba(0,229,255,.15);  color: #00e5ff; }
+.iv-pill.hp  { background: rgba(0,230,118,.15);  color: #00e676; }
+
+/* ── Component: rank badge ── */
+.rank-demo { display: flex; gap: 10px; align-items: center; }
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: var(--mono);
+}
+.rank-1  { background: #c6a500; color: #000; box-shadow: 0 0 8px rgba(198,165,0,.4); }
+.rank-2  { background: #b0b0b0; color: #000; }
+.rank-3  { background: #d97706; color: #fff; }
+.rank-other { background: #4b5563; color: #e8eaf6; }
+
+/* ── Component: modal ── */
+.modal-demo {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 440px;
+}
+.modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.modal-close { color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+
+/* ── Component: feed-item ── */
+.feeds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 360px;
+}
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+}
+.feed-league-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: #fff;
+  flex-shrink: 0;
+}
+.fld-gl { background: #4caf50; }
+.fld-ul { background: #9c27b0; }
+.fld-ml { background: #f44336; }
+.feed-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.feed-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.feed-info { flex: 1; }
+.feed-count {
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 10px;
+  font-family: var(--mono);
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+/* ── Component: input ── */
+.form-demo { display: flex; flex-direction: column; gap: 12px; max-width: 320px; }
+.form-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; display: block; }
+.form-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color .15s;
+}
+.form-input:focus { border-color: var(--accent); }
+
+/* ── Component: search ── */
+.search-demo { position: relative; max-width: 280px; }
+.search-demo-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 9px 12px 9px 34px;
+  outline: none;
+  transition: border-color .15s;
+}
+.search-demo-input:focus { border-color: var(--accent); }
+.search-demo-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+
+/* ── PVP override section ── */
+.pvp-override-demo {
+  background: #111420;
+  border: 1px solid #2a2f4a;
+  border-radius: 12px;
+  padding: 24px;
+}
+.pvp-tab-bar {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #2a2f4a;
+  margin-bottom: 20px;
+}
+.pvp-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 9px 18px;
+  font-size: 13px;
+  color: #5c6385;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  margin-bottom: -1px;
+  transition: color .15s;
+}
+.pvp-tab.active { color: #ff3d6b; border-bottom-color: #ff3d6b; }
+
+/* ── Sel icon ── */
+.sel-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+  user-select: none;
+}
+.sel-icon:hover { border-color: var(--danger); color: var(--danger); }
+.sel-icon.sel-active { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* ── Motion pills ── */
+.motion-demo { display: flex; flex-direction: column; gap: 8px; }
+.motion-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.motion-label { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 120px; flex-shrink: 0; }
+.motion-bar-wrap { flex: 1; height: 4px; background: var(--border); border-radius: 2px; position: relative; overflow: hidden; }
+.motion-bar {
+  position: absolute;
+  left: -100%;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+  animation: slide 2s ease-in-out infinite;
+}
+.motion-bar.slow { animation-duration: 3s; }
+.motion-bar.fast { animation-duration: .6s; }
+@keyframes slide {
+  0%   { left: -30%; width: 30%; }
+  50%  { left: 85%; width: 30%; }
+  100% { left: 85%; width: 30%; opacity: 0; }
+}
+
+/* ── Hidden by search ── */
+.hidden { display: none !important; }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 24px 20px 48px; }
+}
+</style>
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">PGSharp <span>/ Design System</span></div>
+    <div class="topbar-right">
+      <span class="gen-date">2026-08-28</span>
+      <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="search-box">
+      <div class="search-wrap">
+        <span class="search-icon">&#9906;</span>
+        <input class="search-input" type="text" placeholder="Buscar..." oninput="filterNav(this.value)" aria-label="Buscar token o componente">
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Tokens</span>
+      <a class="nav-link" onclick="scrollTo('colors')">
+        <span class="nav-dot" style="background:#00e5a0"></span> Colores
+      </a>
+      <a class="nav-link" onclick="scrollTo('type')">
+        <span class="nav-dot" style="background:#0099ff"></span> Tipografia
+      </a>
+      <a class="nav-link" onclick="scrollTo('spacing')">
+        <span class="nav-dot" style="background:#6b7280"></span> Espaciado
+      </a>
+      <a class="nav-link" onclick="scrollTo('borders')">
+        <span class="nav-dot" style="background:#2a2d35;border:1px solid #6b7280"></span> Bordes
+      </a>
+      <a class="nav-link" onclick="scrollTo('shadows')">
+        <span class="nav-dot" style="background:#1e2128;box-shadow:0 2px 6px rgba(0,229,160,.4)"></span> Sombras
+      </a>
+      <a class="nav-link" onclick="scrollTo('motion')">
+        <span class="nav-dot" style="background:linear-gradient(135deg,#00e5a0,#0099ff)"></span> Motion
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Componentes</span>
+      <a class="nav-link" onclick="scrollTo('buttons')">Botones</a>
+      <a class="nav-link" onclick="scrollTo('inputs')">Inputs / Forms</a>
+      <a class="nav-link" onclick="scrollTo('cards')">Cards</a>
+      <a class="nav-link" onclick="scrollTo('nav')">Navegacion</a>
+      <a class="nav-link" onclick="scrollTo('badges')">Badges / Tags</a>
+      <a class="nav-link" onclick="scrollTo('stats')">Stats</a>
+      <a class="nav-link" onclick="scrollTo('feedback')">Feedback</a>
+      <a class="nav-link" onclick="scrollTo('tables')">Tablas</a>
+      <a class="nav-link" onclick="scrollTo('chips')">Chips / Ligas</a>
+      <a class="nav-link" onclick="scrollTo('pokecards')">Poke Cards</a>
+      <a class="nav-link" onclick="scrollTo('modals')">Modales</a>
+      <a class="nav-link" onclick="scrollTo('feeds')">Feeds Mobile</a>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Modulo PVP</span>
+      <a class="nav-link" onclick="scrollTo('pvp')">Override Tokens</a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="main" onscroll="updateActiveNav()">
+
+    <!-- COLORS -->
+    <div class="section" id="colors" data-search="colores color paleta accent surface border danger warn muted">
+      <div class="section-eyebrow">Tokens</div>
+      <div class="section-title">Colores</div>
+      <div class="section-sub">Variables CSS globales definidas en <code style="font-family:var(--mono);font-size:11px;background:var(--surface2);padding:1px 6px;border-radius:3px;color:var(--accent2)">src/styles.css :root</code></div>
+
+      <div class="subsection">
+        <div class="subsection-title">Paleta principal (app)</div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-color" style="background:#0e0f11"></div><div class="swatch-info"><div class="swatch-name">Background</div><div class="swatch-var">--bg &bull; #0e0f11</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#16181c"></div><div class="swatch-info"><div class="swatch-name">Surface</div><div class="swatch-var">--surface &bull; #16181c</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#1e2128"></div><div class="swatch-info"><div class="swatch-name">Surface 2</div><div class="swatch-var">--surface2 &bull; #1e2128</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#2a2d35"></div><div class="swatch-info"><div class="swatch-name">Border</div><div class="swatch-var">--border &bull; #2a2d35</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#00e5a0"></div><div class="swatch-info"><div class="swatch-name">Accent</div><div class="swatch-var">--accent &bull; #00e5a0</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#0099ff"></div><div class="swatch-info"><div class="swatch-name">Accent 2</div><div class="swatch-var">--accent2 &bull; #0099ff</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#ff6b35"></div><div class="swatch-info"><div class="swatch-name">Warn</div><div class="swatch-var">--warn &bull; #ff6b35</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#ef4444"></div><div class="swatch-info"><div class="swatch-name">Danger</div><div class="swatch-var">--danger &bull; #ef4444</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#e8eaf0"></div><div class="swatch-info"><div class="swatch-name">Text</div><div class="swatch-var">--text &bull; #e8eaf0</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#6b7280"></div><div class="swatch-info"><div class="swatch-name">Muted</div><div class="swatch-var">--muted &bull; #6b7280</div></div></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Colores de liga (hardcoded)</div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-color" style="background:#f5c518"></div><div class="swatch-info"><div class="swatch-name">Little Cup</div><div class="swatch-var">#f5c518 &bull; dot / chip</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#ff3d6b"></div><div class="swatch-info"><div class="swatch-name">Great League</div><div class="swatch-var">#ff3d6b &bull; dot / chip</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#00e5ff"></div><div class="swatch-info"><div class="swatch-name">Ultra League</div><div class="swatch-var">#00e5ff &bull; dot / chip</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#c6a500"></div><div class="swatch-info"><div class="swatch-name">Master League</div><div class="swatch-var">#c6a500 &bull; dot / chip</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#4caf50"></div><div class="swatch-info"><div class="swatch-name">Feed GL dot</div><div class="swatch-var">#4caf50 &bull; mobile dot</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#9c27b0"></div><div class="swatch-info"><div class="swatch-name">Feed UL dot</div><div class="swatch-var">#9c27b0 &bull; mobile dot</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#f44336"></div><div class="swatch-info"><div class="swatch-name">Feed ML dot</div><div class="swatch-var">#f44336 &bull; mobile dot</div></div></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Colores IV (stats)</div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-color" style="background:#ff3d6b"></div><div class="swatch-info"><div class="swatch-name">ATK</div><div class="swatch-var">#ff3d6b &bull; iv-pill.atk</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#00e5ff"></div><div class="swatch-info"><div class="swatch-name">DEF</div><div class="swatch-var">#00e5ff &bull; iv-pill.def</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#00e676"></div><div class="swatch-info"><div class="swatch-name">HP</div><div class="swatch-var">#00e676 &bull; iv-pill.hp</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TYPE -->
+    <div class="section" id="type" data-search="tipografia fuente font dm sans space mono oxanium size peso weight">
+      <div class="section-eyebrow">Tokens</div>
+      <div class="section-title">Tipografia</div>
+      <div class="section-sub">Dos familias core self-hosted + Oxanium para el modulo PVP</div>
+
+      <div class="subsection">
+        <div class="subsection-title">Familias</div>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:8px;">
+          <div class="comp-preview">
+            <div style="font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">--mono / Space Mono &bull; 400, 700</div>
+            <div style="font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--text)">PGSHARP 0099ff</div>
+            <div style="font-family:'Space Mono',monospace;font-size:14px;color:var(--muted);margin-top:4px">Codigos, badges, valores numericos, labels uppercase</div>
+          </div>
+          <div class="comp-preview">
+            <div style="font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">--sans / DM Sans &bull; 300, 400, 500, 600</div>
+            <div style="font-family:'DM Sans',sans-serif;font-size:22px;font-weight:600;color:var(--text)">Cuerpo principal de texto</div>
+            <div style="font-family:'DM Sans',sans-serif;font-size:14px;color:var(--muted);margin-top:4px">Nav items, botones, formularios, contenido general de la app</div>
+          </div>
+          <div class="comp-preview">
+            <div style="font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Oxanium &bull; 600, 800 &mdash; solo modulo PVP</div>
+            <div style="font-family:'Oxanium',sans-serif;font-size:22px;font-weight:800;color:#ff3d6b">PVP GENERATOR</div>
+            <div style="font-family:'Oxanium',sans-serif;font-size:14px;font-weight:600;color:#5c6385;margin-top:4px">Headings y botones del generador PVP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Escala de tamanios</div>
+        <div class="type-scale">
+          <div class="type-row">
+            <div class="type-meta"><span class="type-label">Stat Value</span><span class="type-spec">24px 700</span></div>
+            <div class="type-sample" style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--accent);font-variant-numeric:tabular-nums">1,247</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><span class="type-label">Page Title</span><span class="type-spec">22px 600</span></div>
+            <div class="type-sample" style="font-size:22px;font-weight:600;color:var(--text)">Farm Spots</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><span class="type-label">Card Body</span><span class="type-spec">14px 400</span></div>
+            <div class="type-sample" style="font-size:14px;color:var(--text)">Contenido principal de cards y texto de cuerpo en toda la app.</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><span class="type-label">Nav / Btn</span><span class="type-spec">13px 500</span></div>
+            <div class="type-sample" style="font-size:13px;font-weight:500;color:var(--text)">Raids &bull; Misiones &bull; Favs &bull; PVP</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><span class="type-label">Table body</span><span class="type-spec">13px 400</span></div>
+            <div class="type-sample" style="font-size:13px;color:var(--text);font-variant-numeric:tabular-nums">Dragonite &bull; 42.5 &bull; 2528 CP</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><span class="type-label">Badge</span><span class="type-spec">11px 600 mono</span></div>
+            <div class="type-sample" style="font-size:11px;font-weight:600;font-family:var(--mono);color:var(--accent2);letter-spacing:.5px">GL &bull; UL &bull; ML</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><span class="type-label">Table Header</span><span class="type-spec">11px 400 mono UC</span></div>
+            <div class="type-sample" style="font-size:11px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:1.2px">Nombre &bull; Liga &bull; IV &bull; CP</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><span class="type-label">Label</span><span class="type-spec">10px mono UC</span></div>
+            <div class="type-sample" style="font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:1.5px">Fuente &bull; Sincronizado &bull; Total</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPACING -->
+    <div class="section" id="spacing" data-search="espaciado spacing padding margin gap">
+      <div class="section-eyebrow">Tokens</div>
+      <div class="section-title">Espaciado</div>
+      <div class="section-sub">Valores reales usados en el codebase (sin escala abstracta)</div>
+
+      <div class="spacing-grid">
+        <div class="spacing-row"><div class="spacing-bar" style="width:4px"></div><div class="spacing-val">4px</div><div class="spacing-label">gap chips, padding mini</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:6px"></div><div class="spacing-val">6px</div><div class="spacing-label">gap botones sm, form gap</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:8px"></div><div class="spacing-val">8px</div><div class="spacing-label">gap botones, nav padding, btn-sm</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:10px"></div><div class="spacing-val">10px</div><div class="spacing-label">nav-item padding, feed-item padding</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:12px"></div><div class="spacing-val">12px</div><div class="spacing-label">form gap, stat padding, btn padding</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:16px"></div><div class="spacing-val">16px</div><div class="spacing-label">gap entre cards, sidebar padding, modal gap</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:20px"></div><div class="spacing-val">20px</div><div class="spacing-label">card padding, topbar gap</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:24px"></div><div class="spacing-val">24px</div><div class="spacing-label">padding main, modal padding</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:32px"></div><div class="spacing-val">32px</div><div class="spacing-label">section header padding</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:40px"></div><div class="spacing-val">40px</div><div class="spacing-label">padding main PVP, topbar horizontal</div></div>
+        <div class="spacing-row"><div class="spacing-bar" style="width:56px"></div><div class="spacing-val">56px</div><div class="spacing-label">--bottom-nav-h / topbar height</div></div>
+      </div>
+    </div>
+
+    <!-- BORDERS -->
+    <div class="section" id="borders" data-search="borde radio radius rounded border">
+      <div class="section-eyebrow">Tokens</div>
+      <div class="section-title">Bordes y Radios</div>
+      <div class="section-sub">Escala de border-radius usada en componentes reales</div>
+
+      <div class="radius-grid">
+        <div class="radius-item">
+          <div class="radius-box" style="width:48px;height:48px;border-radius:3px"></div>
+          <div class="radius-label">3px<br>progress bar</div>
+        </div>
+        <div class="radius-item">
+          <div class="radius-box" style="width:56px;height:56px;border-radius:4px"></div>
+          <div class="radius-label">4px<br>tag / pill</div>
+        </div>
+        <div class="radius-item">
+          <div class="radius-box" style="width:64px;height:64px;border-radius:6px"></div>
+          <div class="radius-label">6px<br>btn small</div>
+        </div>
+        <div class="radius-item">
+          <div class="radius-box" style="width:72px;height:72px;border-radius:8px"></div>
+          <div class="radius-label">8px<br>input / btn</div>
+        </div>
+        <div class="radius-item">
+          <div class="radius-box" style="width:80px;height:80px;border-radius:10px"></div>
+          <div class="radius-label">10px<br>poke-card / notif</div>
+        </div>
+        <div class="radius-item">
+          <div class="radius-box" style="width:88px;height:88px;border-radius:12px"></div>
+          <div class="radius-label">12px<br>card</div>
+        </div>
+        <div class="radius-item">
+          <div class="radius-box" style="width:88px;height:88px;border-radius:16px"></div>
+          <div class="radius-label">16px<br>modal</div>
+        </div>
+        <div class="radius-item">
+          <div class="radius-box" style="width:72px;height:36px;border-radius:100px"></div>
+          <div class="radius-label">100px<br>chip / pill</div>
+        </div>
+        <div class="radius-item">
+          <div class="radius-box" style="width:44px;height:44px;border-radius:50%"></div>
+          <div class="radius-label">50%<br>rank / dot</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHADOWS -->
+    <div class="section" id="shadows" data-search="sombra shadow glow box-shadow">
+      <div class="section-eyebrow">Tokens</div>
+      <div class="section-title">Sombras</div>
+      <div class="section-sub">Sombras y glows usados en el codebase</div>
+
+      <div class="shadow-grid">
+        <div class="shadow-card" style="box-shadow:0 0 24px rgba(255,61,107,0.5)">
+          <div class="shadow-name">Logo icon PVP</div>
+          <div class="shadow-val">0 0 24px rgba(255,61,107,.5)</div>
+        </div>
+        <div class="shadow-card" style="box-shadow:0 0 8px rgba(198,165,0,0.4)">
+          <div class="shadow-name">Rank #1</div>
+          <div class="shadow-val">0 0 8px rgba(198,165,0,.4)</div>
+        </div>
+        <div class="shadow-card" style="box-shadow:0 0 6px rgba(245,197,24,.4)">
+          <div class="shadow-name">Little dot</div>
+          <div class="shadow-val">0 0 6px rgba(245,197,24,.4)</div>
+        </div>
+        <div class="shadow-card" style="box-shadow:0 0 6px rgba(255,61,107,.4)">
+          <div class="shadow-name">Great dot</div>
+          <div class="shadow-val">0 0 6px rgba(255,61,107,.4)</div>
+        </div>
+        <div class="shadow-card" style="box-shadow:0 0 6px rgba(0,229,255,.4)">
+          <div class="shadow-name">Ultra dot</div>
+          <div class="shadow-val">0 0 6px rgba(0,229,255,.4)</div>
+        </div>
+        <div class="shadow-card" style="box-shadow:0 8px 32px rgba(0,0,0,.4)">
+          <div class="shadow-name">Modal overlay</div>
+          <div class="shadow-val">0 8px 32px rgba(0,0,0,.4)</div>
+        </div>
+        <div class="shadow-card" style="box-shadow:0 0 0 1px #ff3d6b">
+          <div class="shadow-name">Chip selected</div>
+          <div class="shadow-val">0 0 0 1px &lt;liga-color&gt;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOTION -->
+    <div class="section" id="motion" data-search="motion animacion transition animation ease">
+      <div class="section-eyebrow">Tokens</div>
+      <div class="section-title">Motion</div>
+      <div class="section-sub">Duraciones y curvas de animacion del sistema</div>
+
+      <div class="motion-demo">
+        <div class="motion-row"><div class="motion-label">Fast &bull; .15s</div><div class="motion-bar-wrap"><div class="motion-bar fast"></div></div></div>
+        <div class="motion-row"><div class="motion-label">Base &bull; .2s</div><div class="motion-bar-wrap"><div class="motion-bar"></div></div></div>
+        <div class="motion-row"><div class="motion-label">Notif &bull; .3s</div><div class="motion-bar-wrap"><div class="motion-bar slow"></div></div></div>
+      </div>
+
+      <div style="margin-top:20px">
+        <table class="comp-table">
+          <thead><tr><th>Contexto</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Interacciones (nav, btn, chip)</td><td><code>all .15s</code></td></tr>
+            <tr><td>Toggle, modal slide</td><td><code>.2s ease</code></td></tr>
+            <tr><td>Progress bar fill</td><td><code>width .3s ease</code></td></tr>
+            <tr><td>Notif show/hide</td><td><code>all .3s</code></td></tr>
+            <tr><td>Spin (status loading)</td><td><code>spin 1s linear infinite</code></td></tr>
+            <tr><td>Slide down (confirm bar)</td><td><code>opacity + translateY .2s ease</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="section" id="buttons" data-search="boton button btn accent danger warn sm">
+      <div class="section-eyebrow">Componentes &bull; Acciones</div>
+      <div class="section-title">Botones</div>
+      <div class="section-sub">Variantes del sistema global. Clase base <code style="font-family:var(--mono);font-size:11px;background:var(--surface2);padding:1px 6px;border-radius:3px;color:var(--accent2)">.btn</code></div>
+
+      <div class="comp-preview">
+        <div class="btn-demo">
+          <button class="btn">Default</button>
+          <button class="btn btn-accent">Accent</button>
+          <button class="btn btn-danger">Danger</button>
+          <button class="btn btn-warn">Warn</button>
+          <button class="btn btn-sm">Small</button>
+          <button class="btn" disabled style="opacity:.5;cursor:not-allowed">Disabled</button>
+        </div>
+      </div>
+      <table class="comp-table">
+        <thead><tr><th>Clase</th><th>Fondo</th><th>Color</th><th>Borde</th></tr></thead>
+        <tbody>
+          <tr><td><code>.btn</code></td><td>--surface2</td><td>--text</td><td>--border</td></tr>
+          <tr><td><code>.btn-accent</code></td><td>--accent</td><td>#000</td><td>--accent</td></tr>
+          <tr><td><code>.btn-danger</code></td><td>transparent</td><td>--danger</td><td>--danger</td></tr>
+          <tr><td><code>.btn-warn</code></td><td>transparent</td><td>--warn</td><td>--warn</td></tr>
+          <tr><td><code>.btn-sm</code></td><td>--</td><td>--</td><td>padding 5px 10px</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- INPUTS -->
+    <div class="section" id="inputs" data-search="input form label toggle range search buscar">
+      <div class="section-eyebrow">Componentes &bull; Inputs</div>
+      <div class="section-title">Inputs / Forms</div>
+      <div class="section-sub">Campos de texto, toggles, range y busqueda</div>
+
+      <div class="subsection">
+        <div class="subsection-title">Text input</div>
+        <div class="comp-preview">
+          <div class="form-demo">
+            <div>
+              <label class="form-label">Liga objetivo</label>
+              <input class="form-input" type="text" placeholder="Ej. Great League" value="">
+            </div>
+            <div>
+              <label class="form-label">CP maximo</label>
+              <input class="form-input" type="number" placeholder="1500" value="">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Toggle</div>
+        <div class="comp-preview">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="toggle-wrap"><div class="toggle-track" onclick="this.classList.toggle('on');this.querySelector('.toggle-thumb').style.transform=this.classList.contains('on')?'translateX(18px)':''"><div class="toggle-thumb"></div></div><span class="toggle-lbl">Activar filtro de distancia</span></div>
+            <div class="toggle-wrap"><div class="toggle-track on"><div class="toggle-thumb" style="transform:translateX(18px);background:#000"></div></div><span class="toggle-lbl">Agrupar por liga</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Search</div>
+        <div class="comp-preview">
+          <div class="search-demo">
+            <span class="search-demo-icon">&#9906;</span>
+            <input class="search-demo-input" type="text" placeholder="Buscar pokemon...">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARDS -->
+    <div class="section" id="cards" data-search="card tarjeta contenedor">
+      <div class="section-eyebrow">Componentes &bull; Contenedores</div>
+      <div class="section-title">Cards</div>
+      <div class="section-sub">Contenedor base y variante poke-card mobile</div>
+
+      <div class="comp-preview">
+        <div class="card" style="max-width:360px">
+          <div class="card-title">Configuracion de feeds</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.6">Selecciona las ligas y nombres de feed que quieres generar para tus feeds de PGSharp.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div class="section" id="nav" data-search="navegacion nav sidebar bottom nav-item active">
+      <div class="section-eyebrow">Componentes &bull; Navegacion</div>
+      <div class="section-title">Navegacion</div>
+      <div class="section-sub">Sidebar desktop y bottom-nav mobile</div>
+
+      <div class="comp-preview">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 0;max-width:220px;">
+          <div style="padding:8px 16px 4px;font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Principal</div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--muted);font-size:13px;border-left:3px solid transparent">Favoritos <span style="margin-left:auto;background:var(--surface2);color:var(--muted);font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px">12</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--accent);background:rgba(0,229,160,.07);font-size:13px;border-left:3px solid var(--accent)">Raids <span style="margin-left:auto;background:rgba(0,229,160,.15);color:var(--accent);font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px" class="badge active">5</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--muted);font-size:13px;border-left:3px solid transparent">PVP Generator</div>
+        </div>
+      </div>
+
+      <table class="comp-table">
+        <thead><tr><th>Estado</th><th>Color</th><th>Fondo</th><th>Border-left</th></tr></thead>
+        <tbody>
+          <tr><td>Default</td><td>--muted</td><td>transparent</td><td>3px transparent</td></tr>
+          <tr><td>Hover</td><td>--text</td><td>--surface2</td><td>--</td></tr>
+          <tr><td>Active</td><td>--accent</td><td>rgba(0,229,160,.07)</td><td>--accent</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BADGES / TAGS -->
+    <div class="section" id="badges" data-search="badge tag etiqueta chip label">
+      <div class="section-eyebrow">Componentes &bull; Datos</div>
+      <div class="section-title">Badges / Tags</div>
+      <div class="section-sub">Etiquetas semanticas para estados y categorias</div>
+
+      <div class="comp-preview">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">.badge</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="badge">Inactivo</span>
+              <span class="badge active">Activo</span>
+              <span class="badge">42 feeds</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">.tag</div>
+            <div class="tag-demo">
+              <span class="tag tag-green">Great League</span>
+              <span class="tag tag-blue">Ultra League</span>
+              <span class="tag tag-orange">Farm Spot</span>
+              <span class="tag tag-red">Danger</span>
+              <span class="tag tag-gray">Sin liga</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">.sel-icon</div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <span class="sel-icon">&#10005;</span>
+              <span class="sel-icon sel-active">&#10005;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="section" id="stats" data-search="stat estadistica metrica kpi numero valor">
+      <div class="section-eyebrow">Componentes &bull; Datos</div>
+      <div class="section-title">Stats</div>
+      <div class="section-sub">Tarjetas de metricas rapidas</div>
+
+      <div class="comp-preview">
+        <div class="stat-row">
+          <div class="stat"><div class="stat-val">1,247</div><div class="stat-lbl">Pokemons</div></div>
+          <div class="stat"><div class="stat-val" style="color:var(--accent2)">38</div><div class="stat-lbl">Feeds</div></div>
+          <div class="stat"><div class="stat-val" style="color:var(--warn)">5</div><div class="stat-lbl">Raids</div></div>
+          <div class="stat"><div class="stat-val" style="color:var(--danger)">2</div><div class="stat-lbl">Errores</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="section" id="feedback" data-search="notif toast alert progress loading spinner feedback">
+      <div class="section-eyebrow">Componentes &bull; Feedback</div>
+      <div class="section-title">Feedback</div>
+      <div class="section-sub">Notificaciones, progreso y estados de carga</div>
+
+      <div class="subsection">
+        <div class="subsection-title">Notificaciones</div>
+        <div class="comp-preview">
+          <div class="notif-demo">
+            <div class="notif ok">Feeds generados correctamente</div>
+            <div class="notif err">Error al importar el JSON</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Progress bar</div>
+        <div class="comp-preview" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:65%"></div></div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--muted)">65% &mdash; Procesando Great League...</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">League status</div>
+        <div class="comp-preview">
+          <div style="display:flex;flex-direction:column;gap:6px;max-width:340px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--border)">
+              <span style="font-size:1rem;width:1.2em;text-align:center;color:var(--accent)">&#10003;</span>
+              <span style="color:var(--text)">Great League</span>
+              <span style="margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--muted)">OK</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--accent)">
+              <span style="font-size:1rem;width:1.2em;text-align:center;color:var(--accent);display:inline-block;animation:spin 1s linear infinite">&#9685;</span>
+              <span style="color:var(--text)">Ultra League</span>
+              <span style="margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--accent)">Cargando</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--border);opacity:.45">
+              <span style="font-size:1rem;width:1.2em;text-align:center">&#9711;</span>
+              <span style="color:var(--text)">Master League</span>
+              <span style="margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--muted)">Pendiente</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLES -->
+    <div class="section" id="tables" data-search="tabla table tbl datos lista">
+      <div class="section-eyebrow">Componentes &bull; Datos</div>
+      <div class="section-title">Tablas</div>
+      <div class="section-sub">Clase <code style="font-family:var(--mono);font-size:11px;background:var(--surface2);padding:1px 6px;border-radius:3px;color:var(--accent2)">.tbl</code> con scroll horizontal en contenedor <code style="font-family:var(--mono);font-size:11px;background:var(--surface2);padding:1px 6px;border-radius:3px;color:var(--accent2)">.tbl-wrap</code></div>
+
+      <div class="comp-preview" style="padding:0;overflow:hidden">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Pokemon</th>
+                <th>Liga</th>
+                <th>ATK / DEF / HP</th>
+                <th>CP</th>
+                <th>Nivel</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Medicham</td>
+                <td><span class="tag tag-green" style="font-size:10px">GL</span></td>
+                <td style="font-family:var(--mono);font-variant-numeric:tabular-nums"><span style="color:#ff3d6b">5</span> / <span style="color:#00e5ff">15</span> / <span style="color:#00e676">13</span></td>
+                <td style="font-family:var(--mono);font-variant-numeric:tabular-nums">1499</td>
+                <td style="font-family:var(--mono)">40.0</td>
+              </tr>
+              <tr>
+                <td>Swampert</td>
+                <td><span class="tag tag-green" style="font-size:10px">GL</span></td>
+                <td style="font-family:var(--mono);font-variant-numeric:tabular-nums"><span style="color:#ff3d6b">0</span> / <span style="color:#00e5ff">14</span> / <span style="color:#00e676">15</span></td>
+                <td style="font-family:var(--mono);font-variant-numeric:tabular-nums">1496</td>
+                <td style="font-family:var(--mono)">21.5</td>
+              </tr>
+              <tr>
+                <td>Dragonite</td>
+                <td><span class="tag tag-red" style="font-size:10px">ML</span></td>
+                <td style="font-family:var(--mono);font-variant-numeric:tabular-nums"><span style="color:#ff3d6b">15</span> / <span style="color:#00e5ff">15</span> / <span style="color:#00e676">15</span></td>
+                <td style="font-family:var(--mono);font-variant-numeric:tabular-nums">3769</td>
+                <td style="font-family:var(--mono)">50.0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHIPS -->
+    <div class="section" id="chips" data-search="chip liga league selector desktop grid mobile">
+      <div class="section-eyebrow">Componentes &bull; Datos</div>
+      <div class="section-title">Chips de Liga</div>
+      <div class="section-sub">Selector desktop (horizontal) y grid mobile</div>
+
+      <div class="subsection">
+        <div class="subsection-title">Desktop chips</div>
+        <div class="comp-preview">
+          <div class="chip-demo">
+            <div class="chip selected-great">&#128154; Great League</div>
+            <div class="chip selected-ultra">&#128153; Ultra League</div>
+            <div class="chip">&#128152; Master League</div>
+            <div class="chip selected-little">&#9734; Little Cup</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Mobile grid (3 col)</div>
+        <div class="comp-preview">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:300px">
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:8px 4px;border-radius:8px;border:1px solid #ff3d6b;background:rgba(255,61,107,.10);cursor:pointer;position:relative">
+              <span style="font-size:1.1rem">&#128154;</span>
+              <span style="font-size:10px;font-weight:600;color:#e8eaf0;margin-top:2px">Great</span>
+              <span style="position:absolute;top:4px;right:6px;font-size:10px;font-weight:700;color:#ff3d6b">&#10003;</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:8px 4px;border-radius:8px;border:1px solid #2a2d35;background:#1e2128;cursor:pointer">
+              <span style="font-size:1.1rem">&#128153;</span>
+              <span style="font-size:10px;font-weight:600;color:#e8eaf0;margin-top:2px">Ultra</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:8px 4px;border-radius:8px;border:1px solid #2a2d35;background:#1e2128;cursor:pointer;opacity:.35">
+              <span style="font-size:1.1rem">&#128152;</span>
+              <span style="font-size:10px;font-weight:600;color:#e8eaf0;margin-top:2px">Master</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POKECARDS -->
+    <div class="section" id="pokecards" data-search="poke card mobile iv rank badge resultado resultado">
+      <div class="section-eyebrow">Componentes &bull; Mobile</div>
+      <div class="section-title">Poke Cards</div>
+      <div class="section-sub">Cards de resultados PVP en mobile. Franja lateral indica liga.</div>
+
+      <div class="comp-preview">
+        <div style="display:flex;flex-direction:column;gap:6px;max-width:360px">
+          <div class="poke-card league-gl">
+            <div class="card-main">
+              <div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#4b5563;color:#e8eaf6;font-family:var(--mono);font-size:13px;font-weight:700;flex-shrink:0">1</div>
+              <div class="card-info">
+                <div class="card-name">Medicham</div>
+                <div class="card-sub">GL &bull; Lv 40.0</div>
+              </div>
+              <div class="iv-row">
+                <span class="iv-pill atk">5</span>
+                <span class="iv-pill def">15</span>
+                <span class="iv-pill hp">13</span>
+              </div>
+            </div>
+          </div>
+          <div class="poke-card league-ul">
+            <div class="card-main">
+              <div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#b0b0b0;color:#000;font-family:var(--mono);font-size:13px;font-weight:700;flex-shrink:0">2</div>
+              <div class="card-info">
+                <div class="card-name">Swampert</div>
+                <div class="card-sub">UL &bull; Lv 50.0</div>
+              </div>
+              <div class="iv-row">
+                <span class="iv-pill atk">0</span>
+                <span class="iv-pill def">14</span>
+                <span class="iv-pill hp">15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Rank badges</div>
+        <div class="comp-preview">
+          <div class="rank-demo">
+            <div class="rank-badge rank-1">1</div>
+            <div class="rank-badge rank-2">2</div>
+            <div class="rank-badge rank-3">3</div>
+            <div class="rank-badge rank-other">42</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="section" id="modals" data-search="modal dialogo overlay">
+      <div class="section-eyebrow">Componentes &bull; Contenedores</div>
+      <div class="section-title">Modales</div>
+      <div class="section-sub">Overlay `rgba(0,0,0,.7)` + contenedor radius 16px</div>
+
+      <div class="comp-preview" style="background:rgba(0,0,0,.08)">
+        <div class="modal-demo">
+          <div class="modal-title">
+            Agregar pokemon
+            <span class="modal-close">&times;</span>
+          </div>
+          <div style="margin-bottom:14px">
+            <label class="form-label">Nombre</label>
+            <input class="form-input" type="text" placeholder="Ej. Medicham">
+          </div>
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button class="btn" style="flex:1">Cancelar</button>
+            <button class="btn btn-accent" style="flex:1">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDS MOBILE -->
+    <div class="section" id="feeds" data-search="feed lista mobile liga dot gl ul ml">
+      <div class="section-eyebrow">Componentes &bull; Mobile</div>
+      <div class="section-title">Feeds Mobile</div>
+      <div class="section-sub">Lista de feeds con dot de liga. Background <code style="font-family:var(--mono);font-size:11px;background:var(--surface2);padding:1px 6px;border-radius:3px;color:var(--accent2)">--border</code> crea separador de 1px.</div>
+
+      <div class="comp-preview">
+        <div class="feeds-list">
+          <div class="feed-item">
+            <div class="feed-league-dot fld-gl">GL</div>
+            <div class="feed-info">
+              <div class="feed-name">GREAT-Medicham-GL</div>
+              <div class="feed-meta">Great League &bull; 24 pkmn</div>
+            </div>
+            <span class="feed-count">24</span>
+          </div>
+          <div class="feed-item">
+            <div class="feed-league-dot fld-ul">UL</div>
+            <div class="feed-info">
+              <div class="feed-name">ULTRA-Swampert-UL</div>
+              <div class="feed-meta">Ultra League &bull; 18 pkmn</div>
+            </div>
+            <span class="feed-count">18</span>
+          </div>
+          <div class="feed-item">
+            <div class="feed-league-dot fld-ml">ML</div>
+            <div class="feed-info">
+              <div class="feed-name">MASTER-Dragonite-ML</div>
+              <div class="feed-meta">Master League &bull; 9 pkmn</div>
+            </div>
+            <span class="feed-count">9</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PVP OVERRIDE -->
+    <div class="section" id="pvp" data-search="pvp generator modulo override magenta accent oxanium">
+      <div class="section-eyebrow">Modulo PVP</div>
+      <div class="section-title">Override de Tokens</div>
+      <div class="section-sub">El modulo PVP Generator redefine la paleta via <code style="font-family:var(--mono);font-size:11px;background:var(--surface2);padding:1px 6px;border-radius:3px;color:var(--accent2)">shared.css :root</code>. Accent cambia de cyan-verde a magenta.</div>
+
+      <div class="pvp-override-demo">
+        <div class="pvp-tab-bar">
+          <button class="pvp-tab active">Ligas</button>
+          <button class="pvp-tab">Opciones</button>
+          <button class="pvp-tab">Resultados</button>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+          <div class="swatch" style="width:130px"><div class="swatch-color" style="background:#ff3d6b"></div><div class="swatch-info" style="background:#181c2e"><div class="swatch-name" style="color:#e8eaf6">--accent</div><div class="swatch-var">#ff3d6b &bull; PVP override</div></div></div>
+          <div class="swatch" style="width:130px"><div class="swatch-color" style="background:#00e5ff"></div><div class="swatch-info" style="background:#181c2e"><div class="swatch-name" style="color:#e8eaf6">--accent2</div><div class="swatch-var">#00e5ff &bull; PVP override</div></div></div>
+          <div class="swatch" style="width:130px"><div class="swatch-color" style="background:#c6a500"></div><div class="swatch-info" style="background:#181c2e"><div class="swatch-name" style="color:#e8eaf6">--accent3</div><div class="swatch-var">#c6a500 &bull; PVP only</div></div></div>
+          <div class="swatch" style="width:130px"><div class="swatch-color" style="background:#00e676"></div><div class="swatch-info" style="background:#181c2e"><div class="swatch-name" style="color:#e8eaf6">--success</div><div class="swatch-var">#00e676 &bull; PVP only</div></div></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:100px;border:1px solid #ff3d6b;background:rgba(255,61,107,.08);color:#ff3d6b;font-size:12px;font-weight:600;box-shadow:0 0 0 1px #ff3d6b">&#128154; Great League</div>
+          <div style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:100px;border:1px solid #2a2f4a;background:#181c2e;color:#e8eaf6;font-size:12px;font-weight:600">&#128153; Ultra League</div>
+        </div>
+
+        <div style="display:flex;gap:6px;align-items:center;background:#0a0c14;border:1px solid rgba(0,229,160,.22);border-radius:8px;padding:10px 14px">
+          <div style="width:10px;height:10px;border-radius:50%;background:#ff3d6b;box-shadow:0 0 6px rgba(255,61,107,.4)"></div>
+          <span style="font-size:10px;font-weight:600;color:#ff3d6b;letter-spacing:.05em;text-transform:uppercase;font-family:'Space Mono',monospace">Great</span>
+          <span style="font-size:9px;color:#5c6385;font-family:'Space Mono',monospace">&#8804;1500 CP</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.getAttribute('data-theme');
+  root.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+}
+
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function updateActiveNav() {
+  const sections = document.querySelectorAll('.section[id]');
+  const links = document.querySelectorAll('.nav-link');
+  const main = document.getElementById('main');
+  const scrollTop = main.scrollTop + 80;
+
+  let active = null;
+  sections.forEach(s => {
+    if (s.offsetTop <= scrollTop) active = s.id;
+  });
+
+  links.forEach(l => {
+    const onclick = l.getAttribute('onclick') || '';
+    const matches = onclick.includes(`'${active}'`);
+    l.classList.toggle('active', matches);
+  });
+}
+
+function filterNav(q) {
+  const term = q.toLowerCase().trim();
+  const sections = document.querySelectorAll('.section[id]');
+  sections.forEach(s => {
+    const search = (s.getAttribute('data-search') || '') + ' ' + (s.querySelector('.section-title')?.textContent || '');
+    s.classList.toggle('hidden', term.length > 0 && !search.toLowerCase().includes(term));
+  });
+}
+</script>

@@ -1,0 +1,547 @@
+# PGSharp Manager -- Design System
+> Fuente de verdad. Generado desde el codigo real. No inventar tokens.
+> Ultima actualizacion: 2026-08-28
+
+---
+
+## 1. Tokens de Color
+
+### Paleta global (`src/styles.css`)
+
+| Variable        | Valor     | Rol semantico              |
+|-----------------|-----------|---------------------------|
+| `--bg`          | `#0e0f11` | Fondo base de la app      |
+| `--surface`     | `#16181c` | Superficie de cards/nav   |
+| `--surface2`    | `#1e2128` | Superficie elevada        |
+| `--border`      | `#2a2d35` | Bordes y separadores      |
+| `--accent`      | `#00e5a0` | Accion primaria (cyan-verde) |
+| `--accent2`     | `#0099ff` | Accion secundaria (azul)  |
+| `--warn`        | `#ff6b35` | Advertencia (naranja)     |
+| `--text`        | `#e8eaf0` | Texto principal           |
+| `--muted`       | `#6b7280` | Texto secundario/labels   |
+| `--danger`      | `#ef4444` | Error / destructivo       |
+
+### Tokens del modulo PVP Generator (`shared.css`)
+
+| Variable       | Valor     | Uso                          |
+|----------------|-----------|------------------------------|
+| `--bg`         | `#0a0c14` | Fondo (override mas oscuro)  |
+| `--surface`    | `#111420` | Superficie                   |
+| `--surface2`   | `#181c2e` | Superficie elevada           |
+| `--border`     | `#2a2f4a` | Bordes (tono azulado)        |
+| `--text`       | `#e8eaf6` | Texto                        |
+| `--muted`      | `#5c6385` | Texto muted                  |
+| `--accent`     | `#ff3d6b` | Acento PVP (rosa/magenta)    |
+| `--accent2`    | `#00e5ff` | Acento 2 PVP (cyan)          |
+| `--accent3`    | `#c6a500` | Acento 3 PVP (oro)           |
+| `--success`    | `#00e676` | Exito                        |
+| `--error`      | `#ff3d6b` | Error                        |
+| `--warn`       | `#ff9100` | Advertencia                  |
+
+### Colores de liga (hardcoded en componentes)
+
+| Liga    | Color     | Uso                              |
+|---------|-----------|----------------------------------|
+| Little  | `#f5c518` | Dot, chip, label Little Cup      |
+| Great   | `#ff3d6b` | Dot, chip, label Great League    |
+| Ultra   | `#00e5ff` | Dot, chip, label Ultra League    |
+| Master  | `#c6a500` | Dot, chip, label Master League   |
+| GL dot  | `#4caf50` | Feed league dot (mobile)         |
+| UL dot  | `#9c27b0` | Feed league dot (mobile)         |
+| ML dot  | `#f44336` | Feed league dot (mobile)         |
+
+### Colores de IV (resultados tabla)
+
+| Stat | Color     | Fondo alpha                     |
+|------|-----------|----------------------------------|
+| ATK  | `#ff3d6b` | `rgba(255,61,107,0.15-0.20)`    |
+| DEF  | `#00e5ff` | `rgba(0,229,255,0.15-0.20)`     |
+| HP   | `#00e676` | `rgba(0,230,118,0.15-0.20)`     |
+
+### Colores de rank badge
+
+| Rank  | Fondo     | Texto  |
+|-------|-----------|--------|
+| #1    | `#c6a500` | `#000` |
+| #2    | `#b0b0b0` | `#000` |
+| #3    | `#d97706` | `#fff` |
+| Otros | `#4b5563` | `#e8eaf6` |
+
+---
+
+## 2. Tipografia
+
+### Familias
+
+| Variable  | Fuente          | Tipo       | Pesos       | Uso              |
+|-----------|-----------------|------------|-------------|------------------|
+| `--sans`  | `DM Sans`       | Sans-serif | 300, 600    | Cuerpo de texto  |
+| `--mono`  | `Space Mono`    | Monospace  | 400, 700    | Codigos, badges  |
+| --        | `Oxanium`       | Display    | 600, 800    | Modulo PVP       |
+| --        | `Share Tech Mono` | Monospace | 400        | Tabla de resultados |
+
+> Fuentes self-hosted en `/assets/fonts/` (woff2). Oxanium y Share Tech Mono se cargan desde Google Fonts (solo modulo PVP).
+
+### Escala de tamanos en uso
+
+| Contexto                  | Tamano       |
+|---------------------------|--------------|
+| Base body                 | `14px`       |
+| Page title                | `20-22px`    |
+| PVP header h1             | `1.6rem`     |
+| Card title / section      | `13px`       |
+| Table header              | `11px`       |
+| Badge / tag               | `10-11px`    |
+| Stat value                | `24px`       |
+| Logo                      | `13px`       |
+| Input / btn               | `13px`       |
+| Small label               | `10-12px`    |
+
+### Pesos tipograficos
+
+`300` (light DM Sans) | `400` (normal) | `500` | `600` | `700` | `800` (Oxanium headings)
+
+### Letter-spacing frecuente
+
+| Contexto        | Valor         |
+|-----------------|---------------|
+| Logo            | `2px`         |
+| Section labels  | `1-1.5px`     |
+| Card title      | `1px`         |
+| Uppercase tags  | `0.05-0.15em` |
+
+---
+
+## 3. Espaciado
+
+Escala de valores realmente usados:
+
+| Contexto            | Valor      |
+|---------------------|------------|
+| Gap entre cards     | `16px`     |
+| Gap entre botones   | `8px`      |
+| Padding card        | `18-20px`  |
+| Padding main        | `24px`     |
+| Padding main mobile | `16px`     |
+| Padding topbar      | `0 20px`   |
+| Padding sidebar     | `16px 0`   |
+| Nav item padding    | `10px 16px`|
+| Stat padding        | `14px 18px`|
+| Modal padding       | `24px`     |
+| Form gap            | `12px`     |
+| Input padding       | `9px 12px` |
+| Btn padding         | `8px 16px` |
+| Btn-sm padding      | `5px 10px` |
+| Bottom nav height   | `--bottom-nav-h: 56px` |
+
+---
+
+## 4. Bordes y Radios
+
+| Contexto             | Valor       |
+|----------------------|-------------|
+| Card                 | `12px`      |
+| Modal                | `16px`      |
+| Input / btn          | `8px`       |
+| Tag / badge          | `5px`       |
+| Badge pill           | `20px`      |
+| Chip (league)        | `100px`     |
+| Rank badge           | `50%`       |
+| Toggle               | `22px`      |
+| Notif                | `10px`      |
+| Progress bar         | `3px`       |
+| Table wrapper        | `8px`       |
+| Logo icon            | `12px`      |
+
+---
+
+## 5. Sombras
+
+| Contexto             | Valor                                     |
+|----------------------|-------------------------------------------|
+| Logo icon PVP        | `0 0 24px rgba(255,61,107,0.5)`           |
+| Group dot little     | `0 0 6px rgba(245,197,24,.4)`             |
+| Group dot great      | `0 0 6px rgba(255,61,107,.4)`             |
+| Group dot ultra      | `0 0 6px rgba(0,229,255,.4)`              |
+| Group dot master     | `0 0 6px rgba(198,165,0,.4)`              |
+| Rank #1              | `0 0 8px rgba(198,165,0,0.4)`             |
+| Modal overlay        | `0 8px 32px rgba(0,0,0,.4)`              |
+| Input focus PVP      | `0 0 8px rgba(255,61,107,0.3)`            |
+| Btn primary hover    | `0 0 12px rgba(255,61,107,0.4)`           |
+
+---
+
+## 6. Motion / Transitions
+
+| Contexto           | Valor                      |
+|--------------------|----------------------------|
+| Interacciones base | `all .15s` / `all .2s`     |
+| Transicion suave   | `0.15s ease`               |
+| Toggle             | `.2s`                      |
+| Progress bar fill  | `width 0.3s ease`          |
+| Notif              | `all .3s`                  |
+| Slide down modal   | `opacity+translateY .2s`   |
+| Spin animation     | `spin 1s linear infinite`  |
+
+---
+
+## 7. Layout
+
+### Grid principal
+
+```
+.app {
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: 56px 1fr;
+  height: 100vh;
+}
+```
+
+- **Topbar**: `grid-column: 1/-1` -- span completo, `56px` alto
+- **Sidebar**: `220px` ancho, `background: --surface`
+- **Main**: columna derecha, `overflow-y: auto`, `padding: 24px`
+- **Mobile** (`max-width: 768px`): sidebar oculto, `grid-template-columns: 1fr`
+
+### Breakpoints
+
+| Breakpoint | Valor   | Efecto                                |
+|------------|---------|---------------------------------------|
+| Mobile     | `768px` | Layout 1 columna, sidebar oculto      |
+| Mobile sm  | `600px` | Padding reducido en modulo PVP        |
+
+---
+
+## 8. Componentes
+
+### 8.1 Layout / Navegacion
+
+#### `.topbar`
+```html
+<div class="topbar">
+  <span class="logo">PGSHARP</span>
+  <div class="topbar-actions">...</div>
+</div>
+```
+- Fondo: `--surface`, borde-bottom: `--border`, alto: `56px`, padding: `0 20px`
+
+#### `.sidebar` / `.nav-item`
+```html
+<nav class="sidebar">
+  <div class="nav-section">LABEL</div>
+  <div class="nav-item active">
+    <svg>...</svg>
+    Nombre
+    <span class="badge">N</span>
+  </div>
+</nav>
+```
+- Estado default: color `--muted`, borde-left `3px transparent`
+- Estado hover: color `--text`, fondo `--surface2`
+- Estado active: color `--accent`, fondo `rgba(0,229,160,.07)`, borde-left `--accent`
+
+#### `.bottom-nav` (mobile)
+Navegacion fija inferior. Alto `--bottom-nav-h: 56px`. Solo visible en mobile.
+
+---
+
+### 8.2 Acciones (Botones)
+
+#### `.btn` -- base
+```html
+<button class="btn">Texto</button>
+```
+- Padding: `8px 16px`, radius: `8px`, border: `--border`, fondo: `--surface2`
+- Hover: `border-color: --accent`, `color: --accent`
+
+#### Variantes
+
+| Clase         | Fondo         | Texto  | Borde      |
+|---------------|---------------|--------|------------|
+| `.btn-accent` | `--accent`    | `#000` | `--accent` |
+| `.btn-danger` | transparent   | `--danger` | `--danger` |
+| `.btn-warn`   | transparent   | `--warn`   | `--warn`   |
+| `.btn-sm`     | --            | --     | -- (padding reducido) |
+| `.btn-fav`    | `color-mix(warn 15%)` | `--warn` | `--warn` |
+
+**Mobile**: min-height `44px` en `.btn`, `48px` en strip de opciones.
+
+---
+
+### 8.3 Inputs / Forms
+
+#### Input de texto / number
+```html
+<label>Label</label>
+<input type="text" placeholder="...">
+```
+- Fondo: `--bg`, borde: `--border`, radius: `8px`, padding: `9px 12px`
+- Focus: `border-color: --accent`
+
+#### `.toggle`
+```html
+<div class="toggle-wrap">
+  <label class="toggle">
+    <input type="checkbox">
+    <span class="slider"></span>
+  </label>
+  Texto
+</div>
+```
+- Off: fondo `--border`, thumb color `--muted`
+- On: fondo `--accent`, thumb translado `18px`, thumb color `#000`
+
+#### `.form-row` grids
+- `.form-2` -- 2 columnas iguales
+- `.form-3` -- 3 columnas iguales
+- Mobile: colapsa a 1 columna
+
+#### `.field-group` (modulo PVP)
+Label uppercase `0.7rem`, input Oxanium. Focus con glow `rgba(255,61,107,0.3)`.
+
+#### Range input
+```html
+<div class="range-row">
+  <input type="range">
+  <span class="range-val">50</span>
+</div>
+```
+`accent-color: --accent`, valor en mono cyan.
+
+---
+
+### 8.4 Contenedores
+
+#### `.card`
+```html
+<div class="card">
+  <div class="card-title">TITULO</div>
+  ...contenido...
+</div>
+```
+- Fondo: `--surface`, borde: `--border`, radius: `12px`, padding: `20px`
+
+#### `.modal` / `.modal-bg`
+```html
+<div class="modal-bg open">
+  <div class="modal">
+    <div class="modal-title">
+      Titulo
+      <span class="modal-close">x</span>
+    </div>
+    ...
+  </div>
+</div>
+```
+- Overlay: `rgba(0,0,0,.7)`, z-index `100`
+- Modal: radius `16px`, max-width `560px`, max-height `90vh`
+
+#### `.poke-card` (mobile PVP)
+```html
+<div class="poke-card league-gl">
+  <div class="card-main">
+    <div class="card-info">
+      <span class="card-name">Nombre</span>
+      <span class="card-sub">meta</span>
+    </div>
+    <div class="iv-row">
+      <span class="iv-pill atk">15</span>
+      <span class="iv-pill def">14</span>
+      <span class="iv-pill hp">13</span>
+    </div>
+    <span class="card-chevron">v</span>
+  </div>
+  <!-- expanded: -->
+  <div class="card-detail">...</div>
+</div>
+```
+- Franja lateral `3px` con color de liga via `--card-lc`
+- `.league-gl` = `#ff3d6b`, `.league-ul` = `#00e5ff`, `.league-ml` = `#c6a500`
+
+---
+
+### 8.5 Feedback
+
+#### `.notif`
+```html
+<div class="notif show ok">Operacion exitosa</div>
+<div class="notif show err">Error ocurrido</div>
+```
+- Posicion: fixed bottom-right, z-index `999`
+- `.ok`: fondo `rgba(0,229,160,.15)`, borde `--accent`
+- `.err`: fondo `rgba(239,68,68,.15)`, borde `--danger`
+- Animacion: translateY(80px) -> 0, opacity 0 -> 1
+
+#### `.badge` (nav)
+```html
+<span class="badge">42</span>
+<span class="badge active">3</span>
+```
+- Default: fondo `--surface2`, color `--muted`
+- Active: fondo `rgba(0,229,160,.15)`, color `--accent`
+
+#### Progress bar
+```html
+<div class="progress-bar-bg">
+  <div class="progress-bar-fill" style="width: 60%"></div>
+</div>
+```
+- Fondo: `--surface2`, alto `6px`
+- Fill: gradiente `--accent -> --accent2` (left to right)
+
+#### League status row
+- `.status-pending` opacity `0.45`
+- `.status-loading` borde `--accent`, spin animation
+- `.status-ok` icono color `--success`
+- `.status-error` borde `--error`
+
+---
+
+### 8.6 Datos
+
+#### `.tbl` (tabla global)
+```html
+<table class="tbl">
+  <thead><tr><th>Col</th></tr></thead>
+  <tbody><tr><td>Dato</td></tr></tbody>
+</table>
+```
+- TH: `11px`, uppercase, mono, color `--muted`
+- TD: `13px`, `padding: 10px 12px`
+- Hover row: `--surface2`
+
+#### `.tag`
+```html
+<span class="tag tag-green">Texto</span>
+```
+| Clase        | Fondo                      | Color      |
+|--------------|----------------------------|------------|
+| `.tag-green` | `rgba(0,229,160,.1)`       | `--accent` |
+| `.tag-blue`  | `rgba(0,153,255,.1)`       | `--accent2`|
+| `.tag-orange`| `rgba(255,107,53,.1)`      | `--warn`   |
+| `.tag-red`   | `rgba(239,68,68,.1)`       | `--danger` |
+| `.tag-gray`  | `--surface2`               | `--muted`  |
+
+#### `.stat` card de estadistica
+```html
+<div class="stat-row">
+  <div class="stat">
+    <div class="stat-val">42</div>
+    <div class="stat-lbl">LABEL</div>
+  </div>
+</div>
+```
+- Val: `24px`, `700`, `--accent` (o `--accent2` en farm-spots)
+- Lbl: `11px`, uppercase, `--muted`
+
+#### `.chip` (selector de liga, desktop)
+- Radio `100px`, ancho fijo `160px`, padding `8px 12px`
+- Font: `var(--mono)`, `0.75rem`, weight `600`
+- Off: borde `--border`, bg `--surface2`, color `--text`
+- Selected per liga:
+  - Great: borde/shadow `#ff3d6b`, bg `rgba(255,61,107,.08)`
+  - Ultra: borde/shadow `#00e5ff`, bg `rgba(0,229,255,.08)`
+  - Master: borde/shadow `#c6a500`, bg `rgba(198,165,0,.08)`
+  - Little: borde/shadow `#f5c518`, bg `rgba(245,197,24,.08)`
+- box-shadow selected: `0 0 0 1px <color-liga>`
+- Unavailable: `opacity: 0.35`, `cursor: not-allowed`
+
+#### `.league-chip` (selector de liga, mobile)
+- Grid 3 columnas, min-height `56px`, radius `8px`, padding `8px 4px`
+- Font nombre: `0.6rem`, weight `600`
+- Check mark posicion absolute `top: 4px right: 6px`, `0.6rem`
+- Active per liga (borde + bg rgba .10):
+  - Great: `#ff3d6b` / `rgba(255,61,107,.10)`
+  - Ultra: `#00e5ff` / `rgba(0,229,255,.10)`
+  - Master: `#c6a500` / `rgba(198,165,0,.10)`
+  - Little: `#f5c518` / `rgba(245,197,24,.10)`
+
+#### `.pill` (opcion toggle)
+- Radius `100px`, padding `6px 12px 6px 9px`
+- Font: `var(--mono)`, `11px`, weight `700`, uppercase, `letter-spacing: 0.8px`
+- Off: borde `--border`, bg `--surface2`, color `--muted`
+- On (dist): borde `rgba(59,130,246,.50)`, bg `rgba(59,130,246,.07)`, color `rgba(100,150,240,.85)`
+- On (nivel): borde `rgba(167,139,250,.45)`, bg `rgba(167,139,250,.08)`, color `rgba(167,139,250,.9)`
+
+#### `.toggle-track` (toggle boolean, options-form)
+- Dimensions: `42px × 24px`, radius `24px`
+- Off: bg `--surface2`, borde `--border`
+- On: bg `var(--accent)`, borde `var(--accent)`
+- Thumb: `16px`, radius `50%`, off=`--muted`, on=`#000`, translate `18px`
+- Transition: `.2s`
+
+#### `.iv-pill` (en poke-card mobile)
+```html
+<span class="iv-pill atk">15</span>
+```
+- ATK: fondo `rgba(255,61,107,0.15)`, texto `#ff3d6b`
+- DEF: fondo `rgba(0,229,255,0.15)`, texto `#00e5ff`
+- HP: fondo `rgba(0,230,118,0.15)`, texto `#00e676`
+
+#### `.sel-icon` (multi-select)
+```html
+<span class="sel-icon sel-active">x</span>
+```
+- Default: borde `--border`, color `--muted`
+- Hover: borde `--danger`, color `--danger`
+- Active: fondo `--danger`, borde `--danger`, color `#fff`
+
+---
+
+### 8.7 Busqueda
+
+#### `.search-wrap`
+```html
+<div class="search-wrap">
+  <span class="search-icon">i</span>
+  <input type="text" placeholder="Buscar...">
+</div>
+```
+- Icon posicion absolute left `12px`
+- Input padding-left `36px`
+
+---
+
+### 8.8 Tabs
+
+#### `.pvp-tabs` / `.pvp-tab`
+```html
+<div class="pvp-tabs">
+  <button class="pvp-tab pvp-tab--active">Tab 1</button>
+  <button class="pvp-tab">Tab 2</button>
+</div>
+```
+- Base: borde-bottom `2px transparent`, color `--muted`
+- Active: borde-bottom `--accent`, color `--accent`
+- Mobile: flex `1`, texto centrado
+
+---
+
+### 8.9 Feeds (mobile)
+
+#### `.feeds-list` / `.feed-item`
+```html
+<div class="feeds-list">
+  <div class="feed-item">
+    <div class="feed-league-dot fld-gl"></div>
+    <div class="feed-info">
+      <span class="feed-name">Nombre</span>
+      <span class="feed-meta">meta</span>
+    </div>
+    <span class="feed-count">12</span>
+  </div>
+</div>
+```
+- Lista: gap `1px`, fondo `--border` (crea separadores)
+- GL dot `#4caf50`, UL dot `#9c27b0`, ML dot `#f44336`
+- `::after` content con texto `GL` / `UL` / `ML`
+
+---
+
+## 9. Reglas de Composicion
+
+1. **Tema unico oscuro** -- no hay light mode. Fondo base `#0e0f11`.
+2. **Accent primario** app: `--accent` cyan-verde `#00e5a0`. Modulo PVP override a magenta `#ff3d6b`.
+3. **Mono siempre** en valores numericos, badges, labels uppercase, familias de codigo.
+4. **Border radius** escala: `4px` (pills/tags) -- `8px` (inputs/btns) -- `12px` (cards) -- `16px` (modals) -- `100px` (chips).
+5. **Mobile first** en componentes: `min-height: 44-48px` en elementos tactiles.
+6. **Color de liga siempre hardcoded** -- no variables CSS para los colores por liga.

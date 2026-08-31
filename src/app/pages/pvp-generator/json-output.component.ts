@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, inject } from '@angular/core';
+import { Component, Output, EventEmitter, Input, inject, signal, HostListener } from '@angular/core';
 import { FeedData } from '../../models/pvp-generator/pvp-ranking.model';
 import { NativeFileService } from '../../services/native-file.service';
 
@@ -11,6 +11,7 @@ import { NativeFileService } from '../../services/native-file.service';
 export class JsonOutputComponent {
   private readonly nativeFile = inject(NativeFileService);
   @Output() addToFeeds = new EventEmitter<void>();
+  @Output() importJson = new EventEmitter<void>();
   @Input() set jsonData(data: FeedData[]) {
     this.mockJsonData = data;
     this.jsonString = JSON.stringify(data, null, 2);
@@ -45,5 +46,19 @@ export class JsonOutputComponent {
 
   onAddToFeeds() {
     this.addToFeeds.emit();
+  }
+
+  onImportJson() {
+    this.menuOpen.set(false);
+    this.importJson.emit();
+  }
+
+  menuOpen = signal(false);
+  toggleMenu() { this.menuOpen.update(v => !v); }
+
+  @HostListener('document:click', ['$event'])
+  onDocClick(e: MouseEvent) {
+    const el = e.target as HTMLElement;
+    if (!el.closest('.json-menu-wrap')) this.menuOpen.set(false);
   }
 }

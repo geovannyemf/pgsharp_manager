@@ -1,63 +1,88 @@
-.json-section {
-  padding: 24px 40px;
-}
-
-.json-section h2 {
-  font-size: 1.1rem;
-  margin: 0 0 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text);
-}
-
-.json-textarea {
-  width: 100%;
-  min-height: 300px;
-  background-color: var(--surface2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  margin-bottom: 16px;
-  resize: vertical;
-}
-
-.json-textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 8px rgba(255, 61, 107, 0.2);
-}
-
 .json-toolbar {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 0 16px 16px;
 }
 
-.json-toolbar .btn {
-  padding: 10px 20px;
-  font-size: 0.85rem;
+.json-menu-wrap {
+  position: relative;
 }
 
-@media (max-width: 600px) {
-  .json-section {
-    padding: 20px;
-  }
+.btn-kebab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.btn-kebab:hover, .btn-kebab.open {
+  background: var(--surface2);
+  border-color: var(--border);
+  color: var(--text);
+}
 
-  .json-textarea {
-    min-height: 250px;
-    font-size: 0.75rem;
-  }
+.kebab {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+.kebab span {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
 
-  .json-toolbar {
-    gap: 8px;
-  }
+.json-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 160px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  z-index: 200;
+  overflow: hidden;
+}
 
-  .json-toolbar .btn {
-    flex: 1;
-    padding: 10px 16px;
-  }
+.json-menu-item svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.json-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
+}
+.json-menu-item:hover { background: var(--surface3, #1e2340); }
+.json-menu-item.import { color: var(--accent2); }
+.json-menu-item.import:hover { background: rgba(0,229,255,0.07); }
+
+.json-menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 3px 0;
 }

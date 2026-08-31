@@ -1,17 +1,25 @@
-<section class="json-section">
-  <h2>JSON Output (hlfeeds compatible)</h2>
-
-  <textarea readonly class="json-textarea">{{ jsonString }}</textarea>
-
-  <div class="json-toolbar">
-    <button class="btn btn-secondary" (click)="copyToClipboard()" disabled>
-      📋 Copiar JSON
+<div class="json-toolbar">
+  <button class="btn btn-accent" (click)="onAddToFeeds()">+ Agregar a Feeds</button>
+  <div class="json-menu-wrap">
+    <button class="btn btn-kebab" (click)="toggleMenu()" [class.open]="menuOpen()">
+      <span class="kebab"><span></span><span></span><span></span></span>
     </button>
-    <button class="btn btn-success" (click)="downloadJson()" disabled>
-      💾 Descargar JSON
-    </button>
-    <button class="btn btn-primary" (click)="onAddToFeeds()">
-      ➕ Agregar a Feeds
-    </button>
+    @if (menuOpen()) {
+      <div class="json-menu">
+        <button class="json-menu-item" (click)="copyToClipboard(); menuOpen.set(false)">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></svg>
+          Copiar JSON
+        </button>
+        <button class="json-menu-item" (click)="downloadJson(); menuOpen.set(false)">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+          Descargar JSON
+        </button>
+        <div class="json-menu-divider"></div>
+        <button class="json-menu-item import" (click)="onImportJson()">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/></svg>
+          Importar JSON
+        </button>
+      </div>
+    }
   </div>
-</section>
+</div>

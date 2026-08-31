@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild, ViewChildren, QueryList, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ModalComponent } from '../../shared/modal.component';
 import { HeaderComponent } from './header.component';
 import { LeagueSelectorComponent } from './league-selector.component';
 import { OptionsFormComponent } from './options-form.component';
@@ -32,6 +33,7 @@ import { LeagueStatus } from './progress-indicator.component';
     ResultsTableComponent,
     JsonOutputComponent,
     ManualSearchComponent,
+    ModalComponent,
   ],
 })
 export class PvpGeneratorComponent implements OnInit {
@@ -210,5 +212,19 @@ export class PvpGeneratorComponent implements OnInit {
     }
 
     this.notif.show(`✅ ${rows.length} feeds agregados a Feeds`);
+  }
+
+  pasteOpen = signal(false);
+  pasteText = '';
+
+  openImport() { this.pasteText = ''; this.pasteOpen.set(true); }
+
+  doImport(append: boolean) {
+    let parsed: FeedData[];
+    try { parsed = JSON.parse(this.pasteText.trim()); } catch { this.notif.show('JSON invalido', false); return; }
+    if (!Array.isArray(parsed)) { this.notif.show('Debe ser un array', false); return; }
+    this.currentJsonData.set(append ? [...this.currentJsonData(), ...parsed] : parsed);
+    this.pasteOpen.set(false);
+    this.notif.show(parsed.length + ' registros ' + (append ? 'agregados' : 'importados'));
   }
 }

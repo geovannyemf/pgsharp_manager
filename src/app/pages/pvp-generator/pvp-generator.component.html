@@ -65,8 +65,19 @@
       #jsonOutput
       [jsonData]="currentJsonData()"
       (addToFeeds)="onAddToFeeds()"
+      (importJson)="openImport()"
     ></app-json-output>
   }
+
+  <app-modal [open]="pasteOpen()" title="Importar JSON de rankings" (closed)="pasteOpen.set(false)">
+    <label>Pega el JSON exportado (array de feeds PVP)</label>
+    <textarea [(ngModel)]="pasteText" rows="10" placeholder="[...]" style="font-family:var(--mono);font-size:12px;margin-top:6px"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-accent" (click)="doImport(false)">Reemplazar</button>
+      <button class="btn" (click)="doImport(true)">Agregar a existentes</button>
+      <button class="btn" (click)="pasteOpen.set(false)">Cancelar</button>
+    </div>
+  </app-modal>
 
   <!-- Tab: Busqueda manual -->
   @if (activeTab() === 'manual') {

@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** Pending
+**Status:** In Progress
 **Dependencies:** US-046 (servicio inventario), US-037 (cadena evolutiva)
 
 ---
@@ -22,15 +22,14 @@ Agregar pokemon uno a uno es lento cuando el usuario ya tiene una lista armada. 
 
 ## Acceptance Criteria
 
-- [ ] Tab "Importar lista" es el segundo tab del mismo modal de alta (junto a "Busqueda")
-- [ ] Textarea acepta nombres separados por comas; chips "Reconocidos (N)" aparecen reactivamente mientras se tipea
-- [ ] Chips GL/UL/ML multiselect y counter "N entradas (X × Y)" igual que en tab Busqueda
-- [ ] Preview (pantalla separada dentro del modal) muestra filas `pokemon x liga` con status "Nuevo" (accent) o "Ya existe" (warn)
-- [ ] Resumen de texto en preview: "N nuevas + M duplicados seran omitidos automaticamente" (duplicados en `--warn`)
-- [ ] Checkbox "Incluir cadena evolutiva" expande preview con pre/post evoluciones del mismo grupo
-- [ ] Duplicados (pares ya en inventario) se omiten automaticamente al confirmar
-- [ ] Boton en preview: "← Editar" vuelve al modal de busqueda/importar (no cierra el modal)
-- [ ] Boton "Agregar a inventario" agrega solo los pares con status "Nuevo"
+- [x] Textarea inline (sin modal) acepta nombres separados por comas con autocomplete de ultimo token
+- [x] Nombres reconocidos se resuelven reactivamente contra la Pokedex al tipear
+- [x] Chips GL/UL/ML multiselect; GL por defecto; minimo 1 liga requerido
+- [x] Duplicados (pares ya en inventario) se omiten automaticamente al confirmar
+- [x] Boton "Agregar" agrega solo pares nuevos; duplicados silenciados
+- [ ] Preview de filas `pokemon x liga` con status "Nuevo" / "Ya existe" -- fuera de scope (flujo simplificado)
+- [ ] Resumen N nuevas + M duplicados -- fuera de scope (flujo simplificado)
+- [ ] Checkbox "Incluir cadena evolutiva" -- pendiente (depende de US-037)
 
 ---
 
@@ -38,8 +37,8 @@ Agregar pokemon uno a uno es lento cuando el usuario ya tiene una lista armada. 
 
 | File | Action |
 |------|--------|
-| `src/app/pages/pvp-generator/pvp-inventory.component.ts` | Agregar logica de importacion y preview |
-| `src/app/pages/pvp-generator/pvp-inventory.component.html` | Seccion import: textarea + preview table |
+| `src/app/pages/pvp-inventory/pvp-inventory.component.ts` | Agregar logica de importacion y preview |
+| `src/app/pages/pvp-inventory/pvp-inventory.component.html` | Seccion import: textarea + preview table |
 | `src/app/services/pvp-generator/pvp-inventory.service.ts` | Metodo `bulkAdd(pairs)` que omite duplicados |
 | `src/app/services/pvp-generator/pvp-level.service.ts` | Reusar `getEvolutionChainDexes()` para checkbox evo |
 

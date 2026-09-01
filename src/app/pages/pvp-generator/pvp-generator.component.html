@@ -17,6 +17,13 @@
     >
       Busqueda manual
     </button>
+    <button
+      class="pvp-tab"
+      [class.pvp-tab--active]="activeTab() === 'inventory'"
+      (click)="activeTab.set('inventory')"
+    >
+      Inventario
+    </button>
   </div>
 
   <!-- Tab: Generador -->
@@ -94,4 +101,57 @@
   @if (activeTab() === 'manual') {
     <app-manual-search></app-manual-search>
   }
+
+  <!-- Tab: Inventario PVP -->
+  @if (activeTab() === 'inventory') {
+    <app-pvp-inventory></app-pvp-inventory>
+  }
 </div>
+
+<!-- Modal: Ya los tienes (duplicados en inventario) -->
+@if (dupModalOpen()) {
+  <div class="dup-modal-overlay" (click)="dupModalOpen.set(false)">
+    <div class="dup-modal-sheet" (click)="$event.stopPropagation()">
+      <div class="dup-modal-handle-row"><div class="dup-modal-handle"></div></div>
+      <div class="dup-modal-title-row">
+        <span style="font-size:.88rem;">📦</span>
+        <span class="dup-modal-title">Ya los tienes</span>
+        <div class="dup-modal-close" (click)="dupModalOpen.set(false)">✕</div>
+      </div>
+      <div class="dup-modal-body">
+        <div class="dup-summary">
+          <strong style="color:var(--warn);">{{ dupOwned().length }} de {{ dupOwned().length + dupNew().length }}</strong>
+          pokemon seleccionados ya estan en tu inventario PVP para esa liga.
+        </div>
+        @if (dupOwned().length > 0) {
+          <div>
+            <div class="dup-field-label">En tu inventario</div>
+            @for (item of dupOwned(); track item.name + item.liga) {
+              <div class="dup-item dup-item--warn">
+                <span class="dup-item-name">{{ item.name }}</span>
+                <span class="dup-liga-badge dup-liga-{{ item.liga.toLowerCase() }}">{{ item.liga }}</span>
+                <span class="dup-tag dup-tag--warn">YA TIENES</span>
+              </div>
+            }
+          </div>
+        }
+        @if (dupNew().length > 0) {
+          <div>
+            <div class="dup-field-label">Sin duplicado</div>
+            @for (item of dupNew(); track item.name + item.liga) {
+              <div class="dup-item dup-item--new">
+                <span class="dup-item-name">{{ item.name }}</span>
+                <span class="dup-liga-badge dup-liga-{{ item.liga.toLowerCase() }}">{{ item.liga }}</span>
+                <span class="dup-tag dup-tag--new">NUEVO</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <div class="dup-actions">
+        <button class="dup-btn dup-btn--ghost" (click)="confirmDupSkip()">Omitir duplicados</button>
+        <button class="dup-btn dup-btn--warn" (click)="confirmDupAll()">Agregar todos</button>
+      </div>
+    </div>
+  </div>
+}

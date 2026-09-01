@@ -98,6 +98,145 @@
   background: var(--accent);
 }
 
+/* --- Modal duplicados inventario --- */
+.dup-modal-overlay {
+  background: rgba(10,12,20,.82);
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  backdrop-filter: blur(4px);
+}
+
+.dup-modal-sheet {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid var(--border);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.dup-modal-handle-row { padding: 10px 0 6px; display: flex; justify-content: center; }
+.dup-modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 4px; }
+
+.dup-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dup-modal-title {
+  font-family: 'Space Mono', monospace;
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .06em;
+  flex: 1;
+}
+
+.dup-modal-close {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; color: var(--muted); cursor: pointer;
+}
+
+.dup-modal-body {
+  overflow-y: auto;
+  flex: 1;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dup-summary {
+  font-size: .77rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.dup-field-label {
+  font-family: 'Space Mono', monospace;
+  font-size: .48rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.dup-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  margin-bottom: 5px;
+}
+
+.dup-item--warn { border-left: 3px solid var(--warn); }
+.dup-item--new { border-left: 3px solid var(--accent); }
+
+.dup-item-name { flex: 1; font-size: .78rem; font-weight: 600; color: var(--text); }
+
+.dup-liga-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: .44rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.dup-liga-gl { color: var(--accent); background: rgba(0,229,160,.12); border: 1px solid rgba(0,229,160,.22); }
+.dup-liga-ul { color: var(--accent2); background: rgba(0,153,255,.12); border: 1px solid rgba(0,153,255,.22); }
+.dup-liga-ml { color: #c6a500; background: rgba(198,165,0,.12); border: 1px solid rgba(198,165,0,.22); }
+
+.dup-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: .44rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.dup-tag--warn { color: var(--warn); }
+.dup-tag--new { color: var(--accent); }
+
+.dup-actions {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px 14px;
+}
+
+.dup-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Space Mono', monospace;
+  font-size: .54rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.dup-btn--ghost { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+.dup-btn--warn { background: var(--warn); color: #000; }
+
 @media (max-width: 768px) {
   .pvp-tabs {
     padding: 0 4px;

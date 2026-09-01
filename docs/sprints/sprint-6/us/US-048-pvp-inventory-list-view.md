@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** High
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-046 (servicio inventario)
 
 ---
@@ -22,14 +22,14 @@ Una vez cargado el inventario, el usuario necesita una vista clara para consulta
 
 ## Acceptance Criteria
 
-- [ ] Stats row: contadores GL / UL / ML / Total reactivos via Signal
-- [ ] Lista agrupada por liga: seccion GL primero, luego UL, luego ML
-- [ ] Cada seccion tiene header con dot de color de liga + nombre + contador de pokemon
-- [ ] Cada fila muestra sprite emoji, nombre, numero dex, boton eliminar (x)
-- [ ] Filtro de liga (chips GL/UL/ML multiselect) oculta/muestra secciones
-- [ ] Busqueda por nombre filtra inline dentro de la lista visible
-- [ ] Eliminar un par `dex_liga` lo remueve de localStorage y actualiza contadores en tiempo real
-- [ ] Si el inventario queda vacio tras eliminar, se muestra el empty-state de US-046
+- [x] Stats row: contadores GL / UL / ML / Total reactivos via Signal
+- [x] Lista agrupada por liga: seccion GL primero, luego UL, luego ML
+- [x] Cada seccion tiene header coloreado (fondo semitransparente de la liga, texto en color liga, contador "N item")
+- [x] Tabla con columnas: chip liga / nombre / #dex / boton eliminar; barra lateral izquierda del color de la liga por fila
+- [x] Eliminar un par `dex_liga` lo remueve de localStorage y actualiza contadores en tiempo real
+- [x] Si el inventario queda vacio, se muestra el empty-state
+- [ ] Filtro de liga (chips GL/UL/ML) -- omitido por decision de UX (simplificacion)
+- [ ] Busqueda por nombre inline -- omitido por decision de UX (simplificacion)
 
 ---
 

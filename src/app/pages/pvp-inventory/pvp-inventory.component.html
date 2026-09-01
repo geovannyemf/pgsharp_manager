@@ -1,11 +1,6 @@
 <div class="inv-page">
-
-  <!-- Topbar -->
-  <div class="topbar">
-    <div class="topbar-page">Mi Inventario</div>
-  </div>
-
   <div class="content">
+
     <!-- Stats row -->
     <div class="stats-row">
       <div class="stat-chip">
@@ -26,27 +21,65 @@
       </div>
     </div>
 
-    <!-- Search filter -->
-    <div class="search-bar">
-      <span class="search-icon">🔍</span>
-      <input
-        class="search-input"
-        type="text"
-        placeholder="Buscar en inventario..."
-        [value]="filterQuery()"
-        (input)="filterQuery.set($any($event.target).value)"
-      />
-    </div>
+    <!-- Add section -->
+    <div class="add-section">
 
-    <!-- Liga filter chips -->
-    <div class="liga-chips">
-      @for (liga of LIGAS; track liga) {
+      <!-- Liga chips primero -->
+      <div class="add-liga-row">
+        <span class="field-label" style="margin-bottom:0;">Liga</span>
+        <div class="liga-chips">
+          @for (liga of LIGAS; track liga) {
+            <button
+              class="liga-chip {{ liga.toLowerCase() }}"
+              [class.on]="selectedLigas().has(liga)"
+              (click)="toggleLiga(liga)"
+            >{{ liga }}</button>
+          }
+        </div>
+      </div>
+
+      <!-- Textarea con autocomplete -->
+      <div class="import-wrap">
+        <div class="import-label">Lista de Pokemon</div>
+        <div class="textarea-wrap">
+          <textarea
+            #addTextarea
+            class="import-textarea"
+            [value]="addText()"
+            (input)="onTextareaInput($any($event.target).value)"
+            (blur)="onTextareaBlur()"
+            (focus)="onTextareaFocus()"
+            (keydown)="onKeydown($event)"
+            placeholder="Venusaur, Charizard, Blastoise&#10;Metagross, Tyranitar..."
+          ></textarea>
+
+          @if (dropdownOpen() && searchResults().length > 0) {
+            <div class="ac-dropdown">
+              @for (dex of searchResults(); track dex; let i = $index) {
+                <div
+                  class="ac-row"
+                  [class.active]="dropdownIndex() === i"
+                  (mousedown)="selectSuggestion(dex)"
+                >
+                  <span class="ac-name">{{ getName(dex) }}</span>
+                  <span class="ac-dex">#{{ dex }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="import-hint">Separar por coma. Usa las flechas para navegar las sugerencias.</div>
+      </div>
+
+      <!-- Boton agregar -->
+      <div class="add-actions">
         <button
-          class="liga-chip {{ liga.toLowerCase() }}"
-          [class.on]="filterLigas().has(liga)"
-          (click)="toggleFilterLiga(liga)"
-        >{{ liga }}</button>
-      }
+          class="add-btn"
+          [disabled]="!canAdd()"
+          [class.disabled]="!canAdd()"
+          (click)="addToInventory()"
+        >+ Agregar</button>
+      </div>
     </div>
 
     <!-- Empty state -->
@@ -60,191 +93,30 @@
     <!-- List grouped by liga -->
     @for (group of groupedInventory(); track group.liga) {
       <div class="league-section">
-        <div class="league-header">
-          <div class="league-dot {{ group.liga.toLowerCase() }}"></div>
-          <div class="league-name {{ group.liga.toLowerCase() }}">{{ LIGA_LABELS[group.liga] }}</div>
-          <div class="league-count">{{ group.rows.length }} pkmn</div>
+        <div class="league-header {{ group.liga.toLowerCase() }}">
+          <span class="league-header-name {{ group.liga.toLowerCase() }}">{{ group.liga }}</span>
+          <span class="league-count">{{ group.rows.length }} item</span>
         </div>
-        <div class="pkmn-list">
+        <div class="pkmn-list {{ group.liga.toLowerCase() }}">
+          <div class="pkmn-table-header">
+            <span class="col-liga">Liga</span>
+            <span class="col-name">Pokemon</span>
+            <span class="col-dex">#Dex</span>
+            <span class="col-action"></span>
+          </div>
           @for (row of group.rows; track row.key) {
             <div class="pkmn-row">
-              <div class="pkmn-info">
-                <div class="pkmn-name">{{ row.name }}</div>
-                <div class="pkmn-dex">#{{ row.dex }}</div>
-              </div>
-              <div class="pkmn-del" (click)="remove(row.key)">✕</div>
+              <span class="col-liga">
+                <span class="liga-badge {{ group.liga.toLowerCase() }}">{{ group.liga }}</span>
+              </span>
+              <span class="col-name pkmn-name">{{ row.name }}</span>
+              <span class="col-dex pkmn-dex">#{{ row.dex }}</span>
+              <span class="col-action pkmn-del" (click)="remove(row.key)">✕</span>
             </div>
           }
         </div>
       </div>
     }
+
   </div>
-
-  <!-- Add FAB -->
-  <div class="add-fab" (click)="openModal()">+ Agregar pokemon</div>
-
 </div>
-
-<!-- Modal overlay -->
-@if (showModal()) {
-  <div class="modal-overlay" (click)="closeModal()">
-    <div class="modal-sheet" (click)="$event.stopPropagation()">
-      <div class="modal-handle-row"><div class="modal-handle"></div></div>
-
-      <!-- Form screen -->
-      @if (modalScreen() === 'form') {
-        <div class="modal-title-row">
-          <div class="modal-title">Agregar al inventario</div>
-          <div class="modal-close" (click)="closeModal()">✕</div>
-        </div>
-        <div class="modal-body">
-          <!-- Tabs -->
-          <div class="modal-tabs">
-            <button class="modal-tab" [class.active]="modalTab() === 'search'" (click)="modalTab.set('search')">Busqueda</button>
-            <button class="modal-tab" [class.active]="modalTab() === 'import'" (click)="modalTab.set('import')">Importar lista</button>
-          </div>
-
-          <!-- Search tab -->
-          @if (modalTab() === 'search') {
-            <div class="search-wrap">
-              <div class="field-label">Buscar pokemon</div>
-              <div class="search-bar" [class.focus]="dropdownOpen()">
-                <span class="search-icon">🔍</span>
-                <input
-                  class="search-input"
-                  type="text"
-                  placeholder="Buscar..."
-                  [value]="query()"
-                  (input)="onQueryChange($any($event.target).value)"
-                  (blur)="onBlur()"
-                />
-              </div>
-              @if (dropdownOpen() && searchResults().length > 0) {
-                <div class="autocomplete">
-                  @for (dex of searchResults(); track dex) {
-                    <div
-                      class="ac-row"
-                      [class.selected]="selected().some(s => s.dex === dex)"
-                      (mousedown)="selectFromDropdown(dex)"
-                    >
-                      <div class="ac-name">{{ getName(dex) }}</div>
-                      <div class="ac-dex">#{{ dex }}</div>
-                      <div class="ac-check" [class.on]="selected().some(s => s.dex === dex)">
-                        {{ selected().some(s => s.dex === dex) ? '✓' : '' }}
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-
-            @if (selected().length > 0) {
-              <div>
-                <div class="field-label">Seleccionados ({{ selected().length }})</div>
-                <div class="selected-chips">
-                  @for (pkmn of selected(); track pkmn.dex) {
-                    <div class="sel-chip">
-                      <span class="sel-chip-name">{{ pkmn.name }}</span>
-                      <span class="sel-chip-x" (click)="removeSelected(pkmn.dex)">✕</span>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          }
-
-          <!-- Import tab -->
-          @if (modalTab() === 'import') {
-            <div>
-              <div class="field-label">Pegar lista de pokemon</div>
-              <textarea
-                class="import-area"
-                placeholder="primeape, snorlax, umbreon..."
-                [value]="importText()"
-                (input)="importText.set($any($event.target).value)"
-              ></textarea>
-              <div class="import-hint">Separa los nombres por comas. Se resuelven automaticamente contra la Pokedex.</div>
-            </div>
-            @if (recognizedFromImport().length > 0) {
-              <div>
-                <div class="field-label">Reconocidos ({{ recognizedFromImport().length }})</div>
-                <div class="selected-chips">
-                  @for (pkmn of recognizedFromImport(); track pkmn.dex) {
-                    <div class="sel-chip">
-                      <span class="sel-chip-name">{{ pkmn.name }}</span>
-                      <span class="sel-chip-x" (click)="removeFromImport(pkmn.dex)">✕</span>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          }
-
-          <!-- Liga selection -->
-          <div>
-            <div class="field-label" style="margin-bottom:6px;">Ligas (minimo 1)</div>
-            <div class="liga-chips">
-              @for (liga of LIGAS; track liga) {
-                <button
-                  class="liga-chip {{ liga.toLowerCase() }}"
-                  [class.on]="selectedLigas().has(liga)"
-                  (click)="toggleLiga(liga)"
-                >{{ liga }}</button>
-              }
-            </div>
-          </div>
-
-          @if (entryCount() > 0) {
-            <div class="entry-info">
-              Se generaran <strong>{{ entryCount() }} entradas</strong>
-              ({{ modalTab() === 'search' ? selected().length : recognizedFromImport().length }} pokemon × {{ selectedLigas().size }} ligas).
-            </div>
-          }
-        </div>
-
-        <div class="confirm-actions">
-          <button class="btn ghost" (click)="closeModal()">Cancelar</button>
-          <button class="btn primary" [class.disabled]="!canPreview()" [disabled]="!canPreview()" (click)="goPreview()">
-            Ver preview &rarr;
-          </button>
-        </div>
-      }
-
-      <!-- Preview screen -->
-      @if (modalScreen() === 'preview') {
-        <div class="modal-title-row">
-          <div class="modal-title">Preview</div>
-          <div class="modal-close" (click)="closeModal()">✕</div>
-        </div>
-        <div class="modal-body">
-          <div class="preview-summary-text">
-            {{ newCount() }} nuevas
-            @if (dupCount() > 0) { + <strong style="color:var(--warn);">{{ dupCount() }} duplicado{{ dupCount() > 1 ? 's' : '' }}</strong> sera{{ dupCount() > 1 ? 'n' : '' }} omitido{{ dupCount() > 1 ? 's' : '' }} automaticamente. }
-          </div>
-          <div class="preview-card">
-            <div class="preview-header">
-              <div class="preview-header-label">Resultado</div>
-              <div class="preview-count">{{ previewRows().length }} entradas · {{ newCount() }} nuevas</div>
-            </div>
-            @for (row of previewRows(); track row.dex + row.liga) {
-              <div class="preview-row">
-                <div class="preview-name">{{ row.name }}</div>
-                <div class="liga-badge {{ row.liga.toLowerCase() }}" style="margin-right:6px;">{{ row.liga }}</div>
-                <div class="preview-status" [class.new]="row.isNew" [class.dup]="!row.isNew">
-                  {{ row.isNew ? 'Nuevo' : 'Ya existe' }}
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-        <div class="confirm-actions">
-          <button class="btn ghost" (click)="modalScreen.set('form')">&larr; Editar</button>
-          <button class="btn primary" [class.disabled]="newCount() === 0" [disabled]="newCount() === 0" (click)="confirm()">
-            Agregar a inventario
-          </button>
-        </div>
-      }
-
-    </div>
-  </div>
-}

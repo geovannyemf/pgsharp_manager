@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** High
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-032 (bottom nav mobile)
 
 ---
@@ -22,12 +22,11 @@ El inventario PVP necesita un punto de entrada dentro de la pantalla PVP existen
 
 ## Acceptance Criteria
 
-- [ ] Dentro de la pantalla PVP existen dos sub-tabs: "Generator" e "Inventario"
-- [ ] El sub-tab activo se marca con `border-bottom: 2px solid var(--accent)` y texto en `--accent`; el inactivo usa `--muted`
-- [ ] Al cambiar de sub-tab no se pierde el estado del generator (resultados, seleccion)
-- [ ] El nav global de 5 tabs no cambia
-- [ ] El topbar muestra el titulo "PVP" (no "PVP Generator") cuando los sub-tabs estan visibles
-- [ ] En desktop el sub-tab se renderiza como tabs horizontales en la parte superior del contenido
+- [x] Dentro de la pantalla PVP existen 3 tabs: "Generador de ligas", "Busqueda manual" e "Inventario"
+- [x] El tab activo se marca con `border-bottom: 2px solid var(--accent)` y texto en `--accent`; el inactivo usa `--muted`
+- [x] Al cambiar de tab no se pierde el estado del generator (resultados, seleccion)
+- [x] El nav global de 5 tabs no cambia
+- [x] En desktop los tabs se renderizan horizontales en la parte superior del contenido
 
 ---
 

@@ -9,6 +9,8 @@ import { ProgressIndicatorComponent } from './progress-indicator.component';
 import { ResultsTableComponent } from './results-table.component';
 import { JsonOutputComponent } from './json-output.component';
 import { ManualSearchComponent } from './manual-search.component';
+import { PvpInventoryComponent } from '../pvp-inventory/pvp-inventory.component';
+import { PvpInventoryService, Liga } from '../../services/pvp-generator/pvp-inventory.service';
 import { NotifService } from '../../services/notif.service';
 import { StateService } from '../../services/state.service';
 import { PvpRankingService } from '../../services/pvp-generator/pvp-ranking.service';
@@ -34,6 +36,7 @@ import { LeagueStatus } from './progress-indicator.component';
     JsonOutputComponent,
     ManualSearchComponent,
     ModalComponent,
+    PvpInventoryComponent,
   ],
 })
 export class PvpGeneratorComponent implements OnInit {
@@ -43,11 +46,12 @@ export class PvpGeneratorComponent implements OnInit {
 
   private readonly notif = inject(NotifService);
   private readonly state = inject(StateService);
+  readonly inventorySvc = inject(PvpInventoryService);
   private readonly rankingService = inject(PvpRankingService);
   private readonly levelService = inject(PvpLevelService);
   readonly exporterService = inject(PvpExporterService);
 
-  activeTab = signal<'generator' | 'manual'>('generator');
+  activeTab = signal<'generator' | 'manual' | 'inventory'>('generator');
   selectedLeagues = signal<Set<string>>(new Set());
   currentLeague = signal<string>('great');
   resultsByLeague = signal<Map<string, PvpRanking[]>>(new Map());
@@ -196,6 +200,38 @@ export class PvpGeneratorComponent implements OnInit {
     }));
 
     const rows = buildFeedRows(sources, niveles, distances, this.groupByIvs(), this.selectedFormat(), this.feedCounter);
+
+    // Detectar duplicados con inventario
+    const owned: { name: string; liga: string }[] = [];
+    const newItems: { name: string; liga: string }[] = [];
+    for (const src of sources) {
+      const dex = String(feedsJson.find(f => f.pokemonName === src.pokemonName)?.pokemons?.[0] ?? '').padStart(3, '0');
+      const liga = src.league as Liga;
+      if (dex && this.inventorySvc.isOwned(dex, liga)) {
+        owned.push({ name: src.pokemonName, liga });
+      } else {
+        newItems.push({ name: src.pokemonName, liga });
+      }
+    }
+
+    if (owned.length > 0) {
+      this.dupOwned.set(owned);
+      this.dupNew.set(newItems);
+      this._pendingRows = rows;
+      this.dupModalOpen.set(true);
+      return;
+    }
+
+    this._commitFeeds(rows);
+    this.notif.show(`✅ ${rows.length} feeds agregados a Feeds`);
+  }
+
+  dupModalOpen = signal(false);
+  dupOwned = signal<{ name: string; liga: string }[]>([]);
+  dupNew = signal<{ name: string; liga: string }[]>([]);
+  private _pendingRows: any[] = [];
+
+  private _commitFeeds(rows: any[]) {
     this.feedCounter += rows.length;
     for (const row of rows) {
       this.state.addFeed({
@@ -210,8 +246,18 @@ export class PvpGeneratorComponent implements OnInit {
         priority: 0, shiny: false, sortValue: 0, sortDirection: 0,
       });
     }
+  }
 
-    this.notif.show(`✅ ${rows.length} feeds agregados a Feeds`);
+  confirmDupSkip() {
+    this.dupModalOpen.set(false);
+    this._commitFeeds(this._pendingRows);
+    this.notif.show(`✅ ${this._pendingRows.length} feeds agregados (duplicados omitidos)`);
+  }
+
+  confirmDupAll() {
+    this.dupModalOpen.set(false);
+    this._commitFeeds(this._pendingRows);
+    this.notif.show(`✅ ${this._pendingRows.length} feeds agregados`);
   }
 
   pasteOpen = signal(false);

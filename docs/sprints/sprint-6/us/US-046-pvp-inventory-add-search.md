@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** High
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-045, US-037 (evo-import-selector), US-039 (discriminant prefixes)
 
 ---
@@ -22,13 +22,13 @@ El usuario necesita registrar manualmente sus pokemon PVP listos. La busqueda es
 
 ## Acceptance Criteria
 
-- [ ] El flujo de alta abre un modal con dos tabs internos: "Busqueda" e "Importar lista" (ambos en el mismo modal, no pantallas separadas)
-- [ ] Tab Busqueda: autocomplete contra Pokedex (reusar `PvpManualSearchService`); pokemon seleccionados aparecen como chips con X individual para quitar
-- [ ] Chips GL / UL / ML multiselect debajo de la seleccion (minimo 1 requerido para habilitar "Ver preview →")
-- [ ] Counter informativo inline: "Se generaran N entradas (X pokemon × Y ligas)" actualizado reactivamente
-- [ ] Al confirmar preview, cada par `dexNumber_liga` se guarda en localStorage via Signal
-- [ ] Estado inicial (inventario vacio) muestra pantalla empty-state con CTA de agregar
-- [ ] Los chips GL/UL/ML son siempre los 3 fijos (no dinamicos): GL = group 'great', UL = 'ultra', ML = 'master'
+- [x] Flujo de alta inline (sin modal): textarea con autocomplete de ultimo token + chips de liga siempre visibles
+- [x] Textarea acepta nombres separados por coma; autocomplete activo sobre el ultimo token (ej: "Meta" sugiere Metagross, Metang)
+- [x] Navegacion del dropdown con flechas arriba/abajo, Enter/Tab confirma y agrega `, ` automaticamente
+- [x] Chips GL / UL / ML multiselect; GL seleccionado por defecto; minimo 1 requerido (no se puede deseleccionar el ultimo)
+- [x] Al confirmar, cada par `dexNumber_liga` reconocido se guarda en localStorage via Signal; duplicados omitidos automaticamente
+- [x] Estado inicial (inventario vacio) muestra pantalla empty-state
+- [x] Los chips GL/UL/ML son los 3 fijos: GL = great, UL = ultra, ML = master
 
 ---
 

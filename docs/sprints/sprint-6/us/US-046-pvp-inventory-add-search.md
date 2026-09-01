@@ -36,8 +36,8 @@ El usuario necesita registrar manualmente sus pokemon PVP listos. La busqueda es
 
 | File | Action |
 |------|--------|
-| `src/app/pages/pvp-generator/pvp-inventory.component.ts` | Crear componente nuevo |
-| `src/app/pages/pvp-generator/pvp-inventory.component.html` | Template: busqueda + chips + empty state |
+| `src/app/pages/pvp-inventory/pvp-inventory.component.ts` | Crear componente nuevo |
+| `src/app/pages/pvp-inventory/pvp-inventory.component.html` | Template: busqueda + chips + empty state |
 | `src/app/services/pvp-generator/pvp-inventory.service.ts` | Crear servicio: Signal + localStorage `inventario[dex_liga]` |
 | `src/app/pages/pvp-generator/shared.css` | `.owned-tag`, `.liga-chip` si no existen |
 

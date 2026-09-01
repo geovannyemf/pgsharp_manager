@@ -37,8 +37,8 @@ Una vez cargado el inventario, el usuario necesita una vista clara para consulta
 
 | File | Action |
 |------|--------|
-| `src/app/pages/pvp-generator/pvp-inventory.component.html` | Seccion lista: stats + filtros + grupos |
-| `src/app/pages/pvp-generator/pvp-inventory.component.ts` | Computed signals para stats y lista filtrada |
+| `src/app/pages/pvp-inventory/pvp-inventory.component.html` | Seccion lista: stats + filtros + grupos |
+| `src/app/pages/pvp-inventory/pvp-inventory.component.ts` | Computed signals para stats y lista filtrada |
 | `src/app/services/pvp-generator/pvp-inventory.service.ts` | Metodo `remove(dex_liga)`, signal `inventory$` |
 | `src/app/pages/pvp-generator/shared.css` | `.league-section`, `.league-header`, `.pkmn-row` si no existen |
 

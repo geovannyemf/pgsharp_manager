@@ -70,7 +70,7 @@ export class PvpManualSearchService {
       const member = memberSpecies[i];
       const memberDex = member?.['dex'] as number ?? 0;
       const posInChain = fullChain.indexOf(memberDex);
-      const feedPokemons = posInChain >= 0 ? fullChain.slice(0, posInChain + 1) : [memberDex];
+      const feedPokemons = fullChain.length ? fullChain : [memberDex];
       const memberName: string = (member?.speciesId as string) ?? nameNorm;
       const memberAtk = member?.baseStats?.atk;
       const memberDef = member?.baseStats?.def;

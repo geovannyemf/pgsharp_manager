@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** In Progress
+**Status:** Done
 **Dependencies:** US-046 (servicio inventario), US-037 (cadena evolutiva)
 
 ---
@@ -27,7 +27,7 @@ Agregar pokemon uno a uno es lento cuando el usuario ya tiene una lista armada. 
 - [x] Chips GL/UL/ML multiselect; GL por defecto; minimo 1 liga requerido
 - [x] Duplicados (pares ya en inventario) se omiten automaticamente al confirmar
 - [x] Boton "Agregar" agrega solo pares nuevos; duplicados silenciados
-- [ ] Preview de filas `pokemon x liga` con status "Nuevo" / "Ya existe" -- fuera de scope (flujo simplificado)
+- [x] Preview de filas `pokemon x liga` con status "Nuevo" / "Ya existe" -- implementado inline
 - [ ] Resumen N nuevas + M duplicados -- fuera de scope (flujo simplificado)
 - [ ] Checkbox "Incluir cadena evolutiva" -- pendiente (depende de US-037)
 

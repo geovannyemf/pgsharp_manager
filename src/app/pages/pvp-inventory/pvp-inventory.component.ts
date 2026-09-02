@@ -5,6 +5,8 @@ import { PvpManualSearchService } from '../../services/pvp-generator/pvp-manual-
 import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
 
 interface SelectedPokemon { dex: number; name: string; }
+type SortCol = 'name' | 'cp' | 'rank' | 'level';
+type SortDir = 'asc' | 'desc';
 
 const LIGAS: Liga[] = ['GL', 'UL', 'ML'];
 const LIGA_LABELS: Record<Liga, string> = { GL: 'Gran Liga', UL: 'Ultra', ML: 'Master' };
@@ -31,6 +33,8 @@ export class PvpInventoryComponent {
   dropdownOpen = signal(false);
   dropdownIndex = signal(-1);
   selectedLigas = signal<Set<Liga>>(new Set(['GL']));
+  sortCol = signal<SortCol>('name');
+  sortDir = signal<SortDir>('asc');
 
 
   // Ultimo token activo (despues de la ultima coma)
@@ -86,8 +90,24 @@ export class PvpInventoryComponent {
   readonly entryCount = computed(() => this.recognizedPokemon().length * this.selectedLigas().size);
   readonly canAdd = computed(() => this.recognizedPokemon().length > 0 && this.selectedLigas().size > 0);
 
+  sortBy(col: SortCol) {
+    if (this.sortCol() === col) {
+      this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortCol.set(col);
+      this.sortDir.set('asc');
+    }
+  }
+
   readonly groupedInventory = computed(() => {
     const inv = this.svc.inventory();
+    const col = this.sortCol();
+    const dir = this.sortDir();
+    const cmp = (a: any, b: any) => {
+      const av = a[col] ?? (col === 'name' ? '' : Infinity);
+      const bv = b[col] ?? (col === 'name' ? '' : Infinity);
+      return av < bv ? -1 : av > bv ? 1 : 0;
+    };
     return LIGAS
       .map(liga => {
         const rows = Object.entries(inv)
@@ -103,7 +123,8 @@ export class PvpInventoryComponent {
             level: entry.level ?? null,
             cp: entry.cp ?? null,
             evolutionChain: entry.evolutionChain ?? [],
-          }));
+          }))
+          .sort((a, b) => dir === 'asc' ? cmp(a, b) : cmp(b, a));
         return { liga, rows };
       })
       .filter(g => g.rows.length > 0);
@@ -208,7 +229,7 @@ export class PvpInventoryComponent {
 
     this.svc.bulkAdd(pairs);
     this.addText.set('');
-    this.selectedLigas.set(new Set());
+    // No resetear ligas -- persiste la seleccion; fallback a GL si quedara vacia
     this.dropdownOpen.set(false);
   }
 

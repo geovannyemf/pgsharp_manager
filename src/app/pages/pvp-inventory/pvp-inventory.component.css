@@ -387,6 +387,13 @@
   color: var(--muted);
 }
 
+.pkmn-table-header span.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.pkmn-table-header span.sortable:hover { color: var(--text); }
+.sort-arrow { margin-left: 3px; font-size: 9px; }
+
 .pkmn-row { background: var(--surface2); }
 
 .col-liga { display: flex; align-items: center; }

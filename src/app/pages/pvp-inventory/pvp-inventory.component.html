@@ -120,11 +120,11 @@
         <div class="pkmn-list {{ group.liga.toLowerCase() }}">
           <div class="pkmn-table-header">
             <span class="col-liga">Liga</span>
-            <span class="col-name">Pokemon</span>
-            <span class="col-cp">CP</span>
-            <span class="col-rank">Rank</span>
+            <span class="col-name sortable" (click)="sortBy('name')">Pokemon@if(sortCol()==='name'){<span class="sort-arrow">{{sortDir()==='asc'?'▲':'▼'}}</span>}</span>
+            <span class="col-cp sortable" (click)="sortBy('cp')">CP@if(sortCol()==='cp'){<span class="sort-arrow">{{sortDir()==='asc'?'▲':'▼'}}</span>}</span>
+            <span class="col-rank sortable" (click)="sortBy('rank')">Rank@if(sortCol()==='rank'){<span class="sort-arrow">{{sortDir()==='asc'?'▲':'▼'}}</span>}</span>
             <span class="col-ivs">IVs</span>
-            <span class="col-level">Nivel</span>
+            <span class="col-level sortable" (click)="sortBy('level')">Nivel@if(sortCol()==='level'){<span class="sort-arrow">{{sortDir()==='asc'?'▲':'▼'}}</span>}</span>
             <span class="col-evo">Cadena</span>
             <span class="col-action"></span>
           </div>

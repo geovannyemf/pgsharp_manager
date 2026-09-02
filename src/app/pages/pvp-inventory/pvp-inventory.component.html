@@ -69,7 +69,27 @@
           }
         </div>
         <div class="import-hint">Separar por coma. Usa las flechas para navegar las sugerencias.</div>
+        @if (unrecognizedTokens().length > 0) {
+          <div class="unrecognized-row">
+            @for (token of unrecognizedTokens(); track token) {
+              <span class="unrecognized-chip">{{ token }} — No encontrado</span>
+            }
+          </div>
+        }
       </div>
+
+      <!-- Preview nuevo / ya existe -->
+      @if (previewRows().length > 0) {
+        <div class="preview-list">
+          @for (row of previewRows(); track row.name + row.liga) {
+            <div class="preview-row" [class.is-new]="row.isNew" [class.is-dupe]="!row.isNew">
+              <span class="preview-liga {{ row.liga.toLowerCase() }}">{{ row.liga }}</span>
+              <span class="preview-name">{{ row.name }}</span>
+              <span class="preview-status">{{ row.isNew ? 'Nuevo' : 'Ya existe' }}</span>
+            </div>
+          }
+        </div>
+      }
 
       <!-- Boton agregar -->
       <div class="add-actions">

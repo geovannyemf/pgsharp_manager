@@ -61,6 +61,28 @@ export class PvpInventoryComponent {
     return result;
   });
 
+  readonly unrecognizedTokens = computed<string[]>(() => {
+    const text = this.addText();
+    if (!text.trim()) return [];
+    return text.split(',').map(s => s.trim()).filter(s => {
+      if (!s) return false;
+      return POKEMON_NAMES.findIndex(n => n.toLowerCase() === s.toLowerCase()) === -1;
+    });
+  });
+
+  readonly previewRows = computed<{ name: string; liga: Liga; isNew: boolean }[]>(() => {
+    const pokemon = this.recognizedPokemon();
+    const ligas = [...this.selectedLigas()] as Liga[];
+    if (!pokemon.length || !ligas.length) return [];
+    return pokemon.flatMap(p =>
+      ligas.map(liga => ({
+        name: p.name,
+        liga,
+        isNew: !this.svc.isOwned(String(p.dex).padStart(3, '0'), liga),
+      }))
+    );
+  });
+
   readonly entryCount = computed(() => this.recognizedPokemon().length * this.selectedLigas().size);
   readonly canAdd = computed(() => this.recognizedPokemon().length > 0 && this.selectedLigas().size > 0);
 

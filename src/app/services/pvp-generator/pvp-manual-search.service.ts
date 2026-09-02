@@ -9,6 +9,7 @@ export interface ManualFeed {
   dex: number;
   league: 'GL' | 'UL' | 'ML';
   rank: number;
+  cp: number;
   evolutionChain: number[];
   feedData: {
     name: string;
@@ -82,13 +83,14 @@ export class PvpManualSearchService {
         );
         const rank = match?.rank ?? 0;
 
-        let atkIV = 0, defIV = 15, hpIV = 15, lvmax = 40;
+        let atkIV = 0, defIV = 15, hpIV = 15, lvmax = 40, cp = 0;
         if (memberAtk && memberDef && memberHp) {
           const ivResult = this.ivs.getRank1IVs(memberAtk, memberDef, memberHp, league.cp);
           atkIV  = ivResult.atkIV;
           defIV  = ivResult.defIV;
           hpIV   = ivResult.hpIV;
           lvmax  = Math.floor(ivResult.level);
+          cp     = ivResult.cp;
         }
 
         feeds.push({
@@ -96,6 +98,7 @@ export class PvpManualSearchService {
           dex: memberDex,
           league: league.key,
           rank,
+          cp,
           evolutionChain: [memberDex],
           feedData: {
             name: applyFormat(memberName, league.key, rank || 0, 0, 'full', prefixMap.get(memberName)),
@@ -111,11 +114,15 @@ export class PvpManualSearchService {
       }
 
       if (activeLeagues.has('ML')) {
+        const mlCp = (memberAtk && memberDef && memberHp)
+          ? this.ivs.getRank1IVs(memberAtk, memberDef, memberHp, Infinity).cp
+          : 0;
         feeds.push({
           pokemonName: memberName,
           dex: memberDex,
           league: 'ML',
           rank: 1,
+          cp: mlCp,
           evolutionChain: [memberDex],
           feedData: {
             name: applyFormat(memberName, 'ML', 1, 0, 'full', prefixMap.get(memberName)),

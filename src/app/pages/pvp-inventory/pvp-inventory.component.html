@@ -101,7 +101,11 @@
           <div class="pkmn-table-header">
             <span class="col-liga">Liga</span>
             <span class="col-name">Pokemon</span>
-            <span class="col-dex">#Dex</span>
+            <span class="col-cp">CP</span>
+            <span class="col-rank">Rank</span>
+            <span class="col-ivs">IVs</span>
+            <span class="col-level">Nivel</span>
+            <span class="col-evo">Cadena</span>
             <span class="col-action"></span>
           </div>
           @for (row of group.rows; track row.key) {
@@ -110,7 +114,22 @@
                 <span class="liga-badge {{ group.liga.toLowerCase() }}">{{ group.liga }}</span>
               </span>
               <span class="col-name pkmn-name">{{ row.name }}</span>
-              <span class="col-dex pkmn-dex">#{{ row.dex }}</span>
+              <span class="col-cp">{{ row.cp != null ? row.cp : '--' }}</span>
+              <span class="col-rank">{{ row.rank != null ? row.rank : '--' }}</span>
+              <span class="col-ivs">
+                @if (row.atkIV != null) {
+                  <span class="iv-trio">{{ row.atkIV }}/{{ row.defIV }}/{{ row.hpIV }}</span>
+                } @else {
+                  --
+                }
+              </span>
+              <span class="col-level">{{ row.level != null ? row.level : '--' }}</span>
+              <span class="col-evo">
+                @for (d of row.evolutionChain; track d) {
+                  <span class="evo-chip" [class.active]="d === +row.dex">{{ getName(d) }}</span>
+                }
+                @if (!row.evolutionChain.length) { -- }
+              </span>
               <span class="col-action pkmn-del" (click)="remove(row.key)">✕</span>
             </div>
           }

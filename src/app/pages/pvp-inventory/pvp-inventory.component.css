@@ -306,9 +306,9 @@
 .pkmn-table-header,
 .pkmn-row {
   display: grid;
-  grid-template-columns: 52px 1fr 64px 28px;
+  grid-template-columns: 52px 1fr 52px 44px 72px 44px 1fr 28px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 8px 14px;
   border-top: 1px solid var(--border);
   border-left: 3px solid transparent;
@@ -336,8 +336,28 @@
 
 .col-liga { display: flex; align-items: center; }
 .col-name { }
-.col-dex { text-align: right; }
+.col-cp { text-align: center; font-size: .75rem; font-family: 'Space Mono', monospace; }
+.col-rank { text-align: center; font-size: .75rem; color: var(--muted); }
+.col-ivs { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.col-level { text-align: center; font-size: .75rem; color: var(--muted); }
+.col-evo { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 .col-action { display: flex; justify-content: flex-end; }
+
+.iv-trio { font-family: 'Space Mono', monospace; font-size: .7rem; }
+
+.evo-chip {
+  font-size: .65rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.pkmn-list.gl .evo-chip.active { background: #ff3d6b22; color: #ff3d6b; border-color: #ff3d6b66; }
+.pkmn-list.ul .evo-chip.active { background: #00e5ff22; color: #00e5ff; border-color: #00e5ff66; }
+.pkmn-list.ml .evo-chip.active { background: #c6a50022; color: #c6a500; border-color: #c6a50066; }
 
 .pkmn-name {
   font-size: .8rem;

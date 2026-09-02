@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal, ViewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PvpInventoryService, Liga } from '../../services/pvp-generator/pvp-inventory.service';
+import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
+import { PvpManualSearchService } from '../../services/pvp-generator/pvp-manual-search.service';
 import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
 
 interface SelectedPokemon { dex: number; name: string; }
@@ -19,6 +20,7 @@ export class PvpInventoryComponent {
   @ViewChild('addTextarea') addTextareaRef?: ElementRef<HTMLTextAreaElement>;
 
   readonly svc = inject(PvpInventoryService);
+  readonly manualSearch = inject(PvpManualSearchService);
   readonly counts = this.svc.countByLiga;
 
   readonly LIGAS = LIGAS;
@@ -68,7 +70,18 @@ export class PvpInventoryComponent {
       .map(liga => {
         const rows = Object.entries(inv)
           .filter(([key]) => key.endsWith(`_${liga}`))
-          .map(([key, entry]) => ({ key, dex: key.replace(`_${liga}`, ''), name: entry.name }));
+          .map(([key, entry]) => ({
+            key,
+            dex: key.replace(`_${liga}`, ''),
+            name: entry.name,
+            rank: entry.rank ?? null,
+            atkIV: entry.atkIV ?? null,
+            defIV: entry.defIV ?? null,
+            hpIV: entry.hpIV ?? null,
+            level: entry.level ?? null,
+            cp: entry.cp ?? null,
+            evolutionChain: entry.evolutionChain ?? [],
+          }));
         return { liga, rows };
       })
       .filter(g => g.rows.length > 0);
@@ -139,17 +152,38 @@ export class PvpInventoryComponent {
     this.selectedLigas.set(s);
   }
 
-  addToInventory() {
+  async addToInventory() {
     if (!this.canAdd()) return;
-    const pairs: { dex: string; liga: Liga; name: string }[] = [];
+    const pairs: { dex: string; liga: Liga; entry: InventoryEntry }[] = [];
+    const ligasSet = this.selectedLigas();
+
     for (const pkmn of this.recognizedPokemon()) {
-      for (const liga of this.selectedLigas()) {
-        const dex = String(pkmn.dex).padStart(3, '0');
-        if (!this.svc.isOwned(dex, liga)) {
-          pairs.push({ dex, liga, name: pkmn.name });
-        }
+      const dex = String(pkmn.dex).padStart(3, '0');
+      const targetLigas = ([...ligasSet] as Liga[]).filter(l => !this.svc.isOwned(dex, l));
+      if (!targetLigas.length) continue;
+
+      // Obtener datos enriquecidos una vez por pokemon
+      let feeds: Awaited<ReturnType<PvpManualSearchService['searchPokemonForFeeds']>> = [];
+      try {
+        feeds = await this.manualSearch.searchPokemonForFeeds(pkmn.name, pkmn.dex, new Set(targetLigas));
+      } catch { /* fallo de red: persiste con null */ }
+
+      for (const liga of targetLigas) {
+        const feed = feeds.find(f => f.dex === pkmn.dex && f.league === liga);
+        const entry: InventoryEntry = {
+          name: pkmn.name,
+          rank: feed?.rank ?? null,
+          atkIV: feed?.feedData?.minAtk ?? null,
+          defIV: feed?.feedData?.minDef ?? null,
+          hpIV: feed?.feedData?.minSta ?? null,
+          level: feed?.feedData?.lvmax ?? null,
+          cp: feed?.cp ?? null,
+          evolutionChain: feed ? (feed.feedData.pokemons as number[]) : null,
+        };
+        pairs.push({ dex, liga, entry });
       }
     }
+
     this.svc.bulkAdd(pairs);
     this.addText.set('');
     this.selectedLigas.set(new Set());

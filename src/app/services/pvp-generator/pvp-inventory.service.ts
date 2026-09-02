@@ -2,7 +2,16 @@ import { Injectable, computed, signal } from '@angular/core';
 
 export type Liga = 'GL' | 'UL' | 'ML';
 
-interface InventoryEntry { name: string; }
+export interface InventoryEntry {
+  name: string;
+  rank?: number | null;
+  atkIV?: number | null;
+  defIV?: number | null;
+  hpIV?: number | null;
+  level?: number | null;
+  cp?: number | null;
+  evolutionChain?: number[] | null;
+}
 
 const STORAGE_KEY = 'pvp_inventory';
 
@@ -37,10 +46,10 @@ export class PvpInventoryService {
     return (['GL', 'UL', 'ML'] as Liga[]).filter(l => this.isOwned(dex, l));
   }
 
-  bulkAdd(pairs: { dex: string; liga: Liga; name: string }[]) {
+  bulkAdd(pairs: { dex: string; liga: Liga; entry: InventoryEntry }[]) {
     const next = { ...this.inventory() };
-    for (const { dex, liga, name } of pairs) {
-      next[`${dex}_${liga}`] = { name };
+    for (const { dex, liga, entry } of pairs) {
+      next[`${dex}_${liga}`] = entry;
     }
     this.inventory.set(next);
     save(next);

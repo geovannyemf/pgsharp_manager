@@ -24,7 +24,7 @@ Agregar pokemon uno a uno es lento cuando el usuario ya tiene una lista armada. 
 
 - [x] Textarea inline (sin modal) acepta nombres separados por comas con autocomplete de ultimo token
 - [x] Nombres reconocidos se resuelven reactivamente contra la Pokedex al tipear
-- [x] Chips GL/UL/ML multiselect; GL por defecto; minimo 1 liga requerido
+- [x] Chips GL/UL/ML multiselect; GL por defecto; minimo 1 liga requerido; seleccion persiste entre eventos de agregar
 - [x] Duplicados (pares ya en inventario) se omiten automaticamente al confirmar
 - [x] Boton "Agregar" agrega solo pares nuevos; duplicados silenciados
 - [x] Preview de filas `pokemon x liga` con status "Nuevo" / "Ya existe" -- implementado inline

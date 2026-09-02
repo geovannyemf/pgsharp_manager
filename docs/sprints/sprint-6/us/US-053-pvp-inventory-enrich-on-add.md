@@ -27,6 +27,7 @@
 - [x] `bulkAdd` acepta y persiste el objeto enriquecido en localStorage
 - [x] La tabla muestra columnas: CP | Rank | IVs | Nivel | Cadena evolutiva (col-dex eliminada)
 - [x] En la columna de cadena evolutiva, el Pokemon activo se resalta con nombre (badge/chip con color de liga); los demas en gris
+- [x] Cadena evolutiva completa (incluye evoluciones futuras); fix: `feedPokemons` usa `fullChain` completo, no truncado al pokemon buscado
 - [x] Entradas legacy en localStorage se renderizan sin error -- columnas de datos muestran "--"
 
 ---

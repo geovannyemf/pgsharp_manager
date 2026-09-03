@@ -129,7 +129,7 @@
             <span class="col-action"></span>
           </div>
           @for (row of group.rows; track row.key) {
-            <div class="pkmn-row">
+            <div class="pkmn-row" [id]="'inv-' + row.dex" [class.inv-highlighted]="row.dex === highlightDex">
               <span class="col-liga">
                 <span class="liga-badge {{ group.liga.toLowerCase() }}">{{ group.liga }}</span>
               </span>

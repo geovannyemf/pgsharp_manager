@@ -395,6 +395,7 @@
 .sort-arrow { margin-left: 3px; font-size: 9px; }
 
 .pkmn-row { background: var(--surface2); }
+.inv-highlighted { border-color: #22c55e !important; background: rgba(34,197,94,0.06) !important; outline: 1px solid rgba(34,197,94,0.35); }
 
 .col-liga { display: flex; align-items: center; }
 .col-name { }

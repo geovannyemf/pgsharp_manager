@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, ViewChild, ElementRef } from '@angular/core';
+import { Component, computed, inject, signal, ViewChild, ElementRef, Input, OnChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
 import { PvpManualSearchService } from '../../services/pvp-generator/pvp-manual-search.service';
@@ -18,7 +18,8 @@ const LIGA_LABELS: Record<Liga, string> = { GL: 'Gran Liga', UL: 'Ultra', ML: 'M
   templateUrl: './pvp-inventory.component.html',
   styleUrls: ['./pvp-inventory.component.css'],
 })
-export class PvpInventoryComponent {
+export class PvpInventoryComponent implements OnChanges {
+  @Input() highlightDex = '';
   @ViewChild('addTextarea') addTextareaRef?: ElementRef<HTMLTextAreaElement>;
 
   readonly svc = inject(PvpInventoryService);
@@ -132,6 +133,13 @@ export class PvpInventoryComponent {
 
   getName(dex: number): string {
     return POKEMON_NAMES[dex - 1] ?? `#${dex}`;
+  }
+
+  ngOnChanges() {
+    if (!this.highlightDex) return;
+    setTimeout(() => {
+      document.getElementById(`inv-${this.highlightDex}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
   }
 
   onTextareaInput(val: string) {

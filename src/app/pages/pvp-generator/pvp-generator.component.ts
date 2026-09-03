@@ -52,6 +52,7 @@ export class PvpGeneratorComponent implements OnInit {
   readonly exporterService = inject(PvpExporterService);
 
   activeTab = signal<'generator' | 'manual' | 'inventory'>('generator');
+  inventoryHighlightDex = signal('');
   selectedLeagues = signal<Set<string>>(new Set());
   currentLeague = signal<string>('great');
   resultsByLeague = signal<Map<string, PvpRanking[]>>(new Map());

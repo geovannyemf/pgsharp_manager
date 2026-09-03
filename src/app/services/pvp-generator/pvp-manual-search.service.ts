@@ -99,7 +99,7 @@ export class PvpManualSearchService {
           league: league.key,
           rank,
           cp,
-          evolutionChain: [memberDex],
+          evolutionChain: feedPokemons.map(Number),
           feedData: {
             name: applyFormat(memberName, league.key, rank || 0, 0, 'full', prefixMap.get(memberName)),
             pokemons: feedPokemons,
@@ -123,7 +123,7 @@ export class PvpManualSearchService {
           league: 'ML',
           rank: 1,
           cp: mlCp,
-          evolutionChain: [memberDex],
+          evolutionChain: feedPokemons.map(Number),
           feedData: {
             name: applyFormat(memberName, 'ML', 1, 0, 'full', prefixMap.get(memberName)),
             pokemons: feedPokemons,

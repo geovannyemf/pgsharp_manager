@@ -99,12 +99,12 @@
 
   <!-- Tab: Busqueda manual -->
   @if (activeTab() === 'manual') {
-    <app-manual-search></app-manual-search>
+    <app-manual-search (openInventoryTab)="inventoryHighlightDex.set($event); activeTab.set('inventory')"></app-manual-search>
   }
 
   <!-- Tab: Inventario PVP -->
   @if (activeTab() === 'inventory') {
-    <app-pvp-inventory></app-pvp-inventory>
+    <app-pvp-inventory [highlightDex]="inventoryHighlightDex()"></app-pvp-inventory>
   }
 </div>
 

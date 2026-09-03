@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-046 (servicio inventario), US-048
 
 ---
@@ -22,13 +22,13 @@ Sin integracion, el usuario no sabe si un pokemon que aparece en resultados del 
 
 ## Acceptance Criteria
 
-- [ ] B-2: En busqueda manual, cada pokemon que ya esta en inventario muestra un tag inline "GL · UL" (segun ligas registradas) con estilo `.owned-tag` (accent2 azul)
-- [ ] B-3: En la lista de feeds generados, cada feed cuyo pokemon esta en inventario para esa liga muestra badge "INV" (accent2, reactivo via Signal)
+- [x] B-2: En busqueda manual, cada pokemon que ya esta en inventario muestra pill INV inline con ligas y fecha (estilo `.inv-pill`, Signal reactivo)
+- [x] B-3: En la lista de feeds generados, cada feed cuyo pokemon esta en inventario para esa liga muestra badge "INV" (`.inv-col-btn`, reactivo via Signal)
 - [x] B-4: Al intentar agregar a feeds pokemon que ya estan en inventario, aparece modal "Ya los tienes" con dos secciones: "En tu inventario" (borde izquierdo `--warn`) y "Sin duplicado" (borde izquierdo `--accent`)
 - [x] Modal es **solo lectura del inventario** -- la accion solo afecta que feeds se agregan, no modifica el inventario
 - [x] Modal ofrece "Omitir duplicados" (solo agrega nuevos) y "Agregar todos" (agrega todo; boton en `--warn`)
-- [ ] El badge INV se actualiza automaticamente al agregar/quitar del inventario sin refresh
-- [ ] El tag owned en busqueda manual refleja el estado actual del inventario en tiempo real
+- [x] El badge INV se actualiza automaticamente al agregar/quitar del inventario sin refresh
+- [x] El tag owned en busqueda manual refleja el estado actual del inventario en tiempo real
 
 ---
 

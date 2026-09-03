@@ -11,6 +11,7 @@ export interface InventoryEntry {
   level?: number | null;
   cp?: number | null;
   evolutionChain?: number[] | null;
+  addedAt?: string | null;
 }
 
 const STORAGE_KEY = 'pvp_inventory';
@@ -47,12 +48,23 @@ export class PvpInventoryService {
   }
 
   bulkAdd(pairs: { dex: string; liga: Liga; entry: InventoryEntry }[]) {
+    const now = new Date().toISOString();
     const next = { ...this.inventory() };
     for (const { dex, liga, entry } of pairs) {
-      next[`${dex}_${liga}`] = entry;
+      next[`${dex}_${liga}`] = { ...entry, addedAt: entry.addedAt ?? now };
     }
     this.inventory.set(next);
     save(next);
+  }
+
+  getEntry(dex: string, liga: Liga): InventoryEntry | null {
+    return this.inventory()[`${dex}_${liga}`] ?? null;
+  }
+
+  formatDate(iso: string | null | undefined): string {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return d.toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   remove(key: string) {

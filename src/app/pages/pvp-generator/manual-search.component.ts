@@ -142,6 +142,13 @@ interface GroupBlock {
     .inv-col-label { display:flex; align-items:center; gap:4px; font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.5px; }
     .inv-col-date { font-family:var(--mono); font-size:9px; color:var(--muted); }
     .inv-col-empty { width:90px; flex-shrink:0; }
+    .inv-col-add-btn { font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.5px; padding:4px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .15s; min-width:72px; white-space:nowrap; }
+    .inv-col-add-btn:hover { border-color:rgba(0,230,118,.5); color:rgba(0,230,118,.9); background:rgba(0,230,118,.07); }
+    .filter-mode-pills { display:flex; gap:5px; align-items:center; margin-left:10px; }
+    .filter-mode-pill { font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; padding:3px 10px; border-radius:100px; border:1px solid var(--border); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .15s; white-space:nowrap; }
+    .filter-mode-pill.active { border-color:var(--accent2); color:var(--accent2); background:rgba(0,229,255,.07); }
+    .filter-mode-pill--owned.active { border-color:rgba(0,230,118,.5); color:rgba(0,230,118,.9); background:rgba(0,230,118,.08); }
+    .filter-mode-pill--missing.active { border-color:var(--accent); color:var(--accent); background:rgba(255,61,107,.06); }
     .highlight-row { border-color:rgba(0,230,118,.22) !important; background:rgba(0,230,118,.025) !important; }
     .manual-feed-name { flex: 1; font-size: 13px; }
     .manual-evo-chain { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 220px; flex-shrink: 0; text-align: left; white-space: normal; word-break: break-word; display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
@@ -396,39 +403,20 @@ interface GroupBlock {
       background: var(--muted); transition: transform .2s, background .2s;
     }
     .toggle-track.on .toggle-thumb { transform: translateX(18px); background: #000; }
-    /* Tabs modo buscar / importar */
-    .mode-tabs {
-      display: flex;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+    /* Autocomplete dropdown del textarea */
+    .ac-dropdown {
+      position: absolute; top: 100%; left: 0; right: 0; z-index: 200;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 0 0 8px 8px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.2);
     }
-    .mode-tab {
-      flex: 1;
-      padding: 9px 16px;
-      font-size: 11px;
-      font-weight: 700;
-      font-family: var(--mono);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      cursor: pointer;
-      border: none;
-      background: var(--surface2);
-      color: var(--muted);
-      transition: background 0.15s, color 0.15s;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
+    .ac-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 12px; cursor: pointer; font-size: 12px;
+      transition: background 0.1s;
     }
-    .mode-tab svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; transition: opacity 0.15s; }
-    .mode-tab.active {
-      background: var(--accent-soft, rgba(108,99,255,0.12));
-      color: var(--accent);
-    }
-    .mode-tab.active svg { opacity: 1; }
-    .mode-tab:first-child { border-right: 1px solid var(--border); }
+    .ac-row:hover, .ac-row.active { background: var(--accent-soft, rgba(108,99,255,0.12)); }
+    .ac-name { flex: 1; color: var(--text); }
+    .ac-dex { font-size: 10px; color: var(--muted); font-family: var(--mono); }
     /* Feeds pending header con agrupar inline */
     .feeds-header {
       display: flex;
@@ -866,80 +854,40 @@ interface GroupBlock {
         </div>
       </div>
 
-      <!-- Tabs modo: Buscar / Importar -->
-      <div class="mode-tabs">
-        <button class="mode-tab" [class.active]="activeMode() === 'search'" (click)="switchMode('search')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          Buscar Pokemon
-        </button>
-        <button class="mode-tab" [class.active]="activeMode() === 'import'" (click)="switchMode('import')" [disabled]="isBatchLoading()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Importar lista
-        </button>
-      </div>
-
-      <!-- Panel: Busqueda individual -->
-      @if (activeMode() === 'search') {
-        <div class="search-section">
-          <div class="search-wrap">
-            <span class="search-icon">&#128270;</span>
-            <input
-              #searchInput
-              type="text"
-              [ngModel]="query()"
-              (ngModelChange)="onQueryChange($event)"
-              placeholder="Buscar Pokemon... ej: Tyranitar, Altaria"
-              (focus)="dropdownOpen.set(true)"
-              (blur)="onBlur()"
-              (keydown)="onKeydown($event)"
-              [disabled]="isLoading() || isBatchLoading()"
-            >
-          </div>
-          @if (dropdownOpen() && searchResults().length > 0) {
-            <div class="manual-dropdown">
-              @for (dex of searchResults(); track dex; let i = $index) {
-                <div class="manual-dropdown-item" [class.active]="i === activeIndex()" (mousedown)="selectPokemon(dex)">
-                  <span class="dex-num">#{{ dex }}</span>
-                  <span>{{ getName(dex) }}</span>
-                  @if (inventorySvc.ligsOwned(dexPad(dex)).length > 0) {
-                    <a class="inv-pill" (mousedown)="openInvPopup($event, dexPad(dex))" title="Ver en inventario">
-                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg>
-                      <span class="inv-pill-ligas">{{ inventorySvc.ligsOwned(dexPad(dex)).join(' ') }}</span>
-                      <span class="inv-pill-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(dex), inventorySvc.ligsOwned(dexPad(dex))[0])?.addedAt) }}</span>
-                      <span>&#8599;</span>
-                    </a>
-                  }
-                </div>
-              }
-            </div>
-          }
-          @if (dropdownOpen() && query().length > 0 && searchResults().length === 0) {
-            <div class="manual-dropdown">
-              <div class="manual-dropdown-empty">No se encontraron Pokemon con "{{ query() }}"</div>
-            </div>
-          }
-        </div>
-        @if (isLoading()) {
-          <div class="manual-loading">Obteniendo rankings...</div>
-        }
-      }
-
       <!-- Panel: Importar lista batch -->
-      @if (activeMode() === 'import') {
-        <div class="import-panel">
-            <div class="import-label">Lista de Pokemon</div>
+      <div class="import-panel">
+          <div class="import-label">Lista de Pokemon</div>
+          <div class="textarea-wrap" style="position:relative;">
             <textarea
               #importTextarea
               class="import-textarea"
-              [ngModel]="importText()"
-              (ngModelChange)="importText.set($event)"
+              [value]="importText()"
+              (input)="onImportInput($any($event.target).value)"
+              (blur)="onImportBlur()"
+              (focus)="onImportFocus()"
+              (keydown)="onImportKeydown($event)"
               placeholder="Venusaur, Charizard, Blastoise&#10;Meganium, Typhlosion, Feraligatr"
             ></textarea>
-            <div class="import-hint">Separar por coma, salto de linea o punto y coma</div>
-            <button class="btn-analyze" (click)="parseImportText()" [disabled]="!importText().trim()">
-              Analizar lista
-            </button>
+            @if (importDropdownOpen() && importSuggestions().length > 0) {
+              <div class="ac-dropdown">
+                @for (dex of importSuggestions(); track dex; let i = $index) {
+                  <div
+                    class="ac-row"
+                    [class.active]="importDropdownIndex() === i"
+                    (mousedown)="selectImportSuggestion(dex)"
+                  >
+                    <span class="ac-name">{{ getName(dex) }}</span>
+                    <span class="ac-dex">#{{ dex }}</span>
+                  </div>
+                }
+              </div>
+            }
           </div>
+          <div class="import-hint">Separar por coma, salto de linea o punto y coma</div>
+          <button class="btn-analyze" (click)="parseImportText()" [disabled]="!importText().trim()">
+            Analizar lista
+          </button>
+        </div>
         @if (isAnalyzing()) {
           <div class="import-panel">
             <div class="progress-panel">
@@ -1081,7 +1029,6 @@ interface GroupBlock {
             </div>
           </div>
         }
-      }
 
       <!-- Feeds pendientes con agrupar en el header -->
       @if (pendingFeeds().length > 0) {
@@ -1090,6 +1037,11 @@ interface GroupBlock {
             <div class="feeds-header-left">
               <span class="manual-pending-label">Feeds a agregar</span>
               <span class="manual-pending-count">{{ totalExpanded }}</span>
+              <div class="filter-mode-pills">
+                <button class="filter-mode-pill" [class.active]="filterMode() === 'all'" (click)="filterMode.set('all')">Todos</button>
+                <button class="filter-mode-pill filter-mode-pill--owned" [class.active]="filterMode() === 'owned'" (click)="filterMode.set('owned')">Tengo</button>
+                <button class="filter-mode-pill filter-mode-pill--missing" [class.active]="filterMode() === 'missing'" (click)="filterMode.set('missing')">Me falta</button>
+              </div>
             </div>
             <div class="sort-header">
               <button class="sort-btn" [class.active]="sortBy() === 'name'" (click)="setSort('name')">
@@ -1190,7 +1142,7 @@ interface GroupBlock {
                         <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.feed.dex), row.feed.league)?.addedAt) }}</span>
                       </a>
                     } @else {
-                      <span class="inv-col-empty"></span>
+                      <button class="inv-col-add-btn" (click)="addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
                     }
                   </span>
                   <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
@@ -1271,7 +1223,7 @@ interface GroupBlock {
                                 <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.feed.dex), row.feed.league)?.addedAt) }}</span>
                               </a>
                             } @else {
-                              <span class="inv-col-empty"></span>
+                              <button class="inv-col-add-btn" (click)="addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
                             }
                           </span>
                           <span style="display:flex;gap:4px;">
@@ -1420,7 +1372,6 @@ export class ManualSearchComponent implements AfterViewInit {
   readonly inventorySvc = inject(PvpInventoryService);
   private readonly router = inject(Router);
 
-  @ViewChild('searchInput') searchInputRef?: ElementRef<HTMLInputElement>;
   @ViewChild('importTextarea') importTextareaRef?: ElementRef<HTMLTextAreaElement>;
 
   feedFormat = signal<FeedFormat>('full');
@@ -1433,18 +1384,39 @@ export class ManualSearchComponent implements AfterViewInit {
   private feedCounter = 1;
 
   query = signal('');
-  dropdownOpen = signal(false);
-  activeIndex = signal(-1);
   isLoading = signal(false);
   pendingFeeds = signal<ManualFeed[]>([]);
   activeLeagues = signal<Set<'GL' | 'UL' | 'ML'>>(new Set(['GL', 'UL', 'ML']));
   readonly leagueOptions: ('GL' | 'UL' | 'ML')[] = ['GL', 'UL', 'ML'];
   selectedDistances = signal<number[]>([0]);
   readonly distanceOptions = [0, 5, 10, 50, 100];
-  activeMode = signal<'search' | 'import'>('import');
+  filterMode = signal<'all' | 'owned' | 'missing'>('all');
 
+  readonly filteredFeeds = computed(() => {
+    const mode = this.filterMode();
+    const feeds = this.pendingFeeds();
+    if (mode === 'all') return feeds;
+    return feeds.filter(f => {
+      const owned = this.inventorySvc.isOwned(this.dexPad(f.dex), f.league);
+      return mode === 'owned' ? owned : !owned;
+    });
+  });
 
   importText = signal('');
+  importDropdownOpen = signal(false);
+  importDropdownIndex = signal(-1);
+
+  readonly importActiveToken = computed(() => {
+    const parts = this.importText().split(/[,;\n]/);
+    return parts[parts.length - 1].trim();
+  });
+
+  readonly importSuggestions = computed(() => {
+    const token = this.importActiveToken();
+    if (token.length < 2) return [];
+    return searchPokemon(token).slice(0, 8);
+  });
+
   parsedItems = signal<ParsedItem[]>([]);
   batchProgress = signal<BatchItemState[]>([]);
   isBatchLoading = signal(false);
@@ -1456,17 +1428,55 @@ export class ManualSearchComponent implements AfterViewInit {
   invDetailLiga = signal<Liga>('GL');
 
   ngAfterViewInit() {
-    setTimeout(() => {
-      if (this.activeMode() === 'search') this.searchInputRef?.nativeElement.focus();
-      else this.importTextareaRef?.nativeElement.focus();
-    }, 0);
+    setTimeout(() => this.importTextareaRef?.nativeElement.focus(), 0);
   }
 
-  switchMode(mode: 'search' | 'import') {
-    this.activeMode.set(mode);
+  onImportInput(val: string) {
+    this.importText.set(val);
+    this.importDropdownOpen.set(true);
+    this.importDropdownIndex.set(-1);
+  }
+
+  onImportBlur() {
     setTimeout(() => {
-      if (mode === 'search') this.searchInputRef?.nativeElement.focus();
-      else this.importTextareaRef?.nativeElement.focus();
+      this.importDropdownOpen.set(false);
+      this.importDropdownIndex.set(-1);
+    }, 150);
+  }
+
+  onImportFocus() {
+    if (this.importActiveToken().length >= 2) this.importDropdownOpen.set(true);
+  }
+
+  onImportKeydown(event: KeyboardEvent) {
+    const results = this.importSuggestions();
+    if (!this.importDropdownOpen() || results.length === 0) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.importDropdownIndex.set(Math.min(this.importDropdownIndex() + 1, results.length - 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.importDropdownIndex.set(Math.max(this.importDropdownIndex() - 1, -1));
+    } else if ((event.key === 'Enter' || event.key === 'Tab') && this.importDropdownIndex() >= 0) {
+      event.preventDefault();
+      this.selectImportSuggestion(results[this.importDropdownIndex()]);
+    } else if (event.key === 'Escape') {
+      this.importDropdownOpen.set(false);
+    }
+  }
+
+  selectImportSuggestion(dex: number) {
+    const name = this.getName(dex);
+    const current = this.importText();
+    const segments = current.split(/([,;\n])/);
+    segments[segments.length - 1] = name;
+    const next = segments.join('') + ', ';
+    this.importText.set(next);
+    this.importDropdownOpen.set(false);
+    this.importDropdownIndex.set(-1);
+    setTimeout(() => {
+      const el = this.importTextareaRef?.nativeElement;
+      if (el) { el.selectionStart = el.selectionEnd = next.length; el.focus(); }
     }, 0);
   }
 
@@ -1734,7 +1744,7 @@ export class ManualSearchComponent implements AfterViewInit {
   }
 
   readonly groupedBlocks = computed((): GroupBlock[] => {
-    const feeds = this.pendingFeeds();
+    const feeds = this.filteredFeeds();
     const distances = this.selectedDistances().length ? this.selectedDistances() : [0];
     const criteria = this.groupBy();
     const field = this.sortBy();
@@ -1970,37 +1980,11 @@ export class ManualSearchComponent implements AfterViewInit {
 
   onQueryChange(val: string) {
     this.query.set(val);
-    this.dropdownOpen.set(true);
-    this.activeIndex.set(-1);
-  }
-
-  onBlur() {
-    setTimeout(() => this.dropdownOpen.set(false), 150);
-  }
-
-  onKeydown(event: KeyboardEvent) {
-    const results = this.searchResults();
-    if (!this.dropdownOpen() || results.length === 0) return;
-    const idx = this.activeIndex();
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.activeIndex.set(Math.min(idx + 1, results.length - 1));
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      this.activeIndex.set(Math.max(idx - 1, -1));
-    } else if ((event.key === 'Enter' || event.key === 'Tab') && idx >= 0) {
-      event.preventDefault();
-      this.selectPokemon(results[idx]);
-    } else if (event.key === 'Escape') {
-      this.dropdownOpen.set(false);
-      this.activeIndex.set(-1);
-    }
   }
 
   async selectPokemon(dex: number) {
     const name = this.getName(dex);
     this.query.set('');
-    this.dropdownOpen.set(false);
     this.isLoading.set(true);
     try {
       const feeds = await this.manualSearch.searchPokemonForFeeds(name, dex, this.activeLeagues());
@@ -2023,6 +2007,23 @@ export class ManualSearchComponent implements AfterViewInit {
 
   clearList() {
     this.pendingFeeds.set([]);
+  }
+
+  addFeedToInventory(feed: ManualFeed) {
+    const dex = this.dexPad(feed.dex);
+    if (this.inventorySvc.isOwned(dex, feed.league as Liga)) return;
+    const entry: InventoryEntry = {
+      name: feed.pokemonName,
+      rank: feed.rank ?? null,
+      atkIV: feed.feedData.minAtk ?? null,
+      defIV: feed.feedData.minDef ?? null,
+      hpIV: feed.feedData.minSta ?? null,
+      level: feed.feedData.lvmax ?? null,
+      cp: feed.cp ?? null,
+      evolutionChain: feed.feedData.pokemons as number[] ?? null,
+    };
+    this.inventorySvc.bulkAdd([{ dex, liga: feed.league as Liga, entry }]);
+    this.notif.show(`${feed.pokemonName} agregado al inventario`);
   }
 
   addToFeeds() {

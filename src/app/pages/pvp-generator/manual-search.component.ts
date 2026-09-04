@@ -160,8 +160,14 @@ interface GroupBlock {
     .iv-group-list { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
     .iv-group-item { display: flex; align-items: center; gap: 3px; font-size: 11px; }
     .iv-group-item .evo-sep { margin: 0 1px; }
-    .child-feed-row { border-left: 2px solid var(--border); margin-left: 12px; background: rgba(0,229,255,0.02); }
-    .child-feed-row:hover { background: rgba(0,229,255,0.05) !important; }
+    .group-parent-row { margin-bottom: 2px; }
+    .group-card-wrap { border-radius: 8px; overflow: hidden; margin-bottom: 6px; border: 1.5px solid var(--border); }
+    .group-card-wrap.badge-gl { border-color: rgba(255,61,107,.4); }
+    .group-card-wrap.badge-ul { border-color: rgba(0,229,255,.35); }
+    .group-card-wrap.badge-ml { border-color: rgba(198,165,0,.4); }
+    .child-feed-row { border-radius: 0; border: none; border-top: 1px solid var(--border); margin-bottom: 0; background: var(--surface2); }
+    .child-feed-row:first-child { border-top: none; }
+    .child-feed-row:hover { background: rgba(255,255,255,0.03) !important; }
     .inv-col-partial { font-family: var(--mono); font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; text-align: center; }
     .evo-header { cursor: pointer; user-select: none; }
     .evo-header:hover { color: var(--fg); }
@@ -1122,44 +1128,28 @@ interface GroupBlock {
               class="feed-list-flat"
             >
               @for (row of groupedBlocks()[0].rows; track row.label) {
-                <div
-                  class="manual-feed-row"
-                  [class.highlight-row]="!row.groupCount && inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)"
-                  cdkDrag
-                  [cdkDragData]="row"
-                >
-                  <div class="drag-handle" cdkDragHandle>
-                    <span></span><span></span><span></span>
-                  </div>
-                  <span class="manual-badge"
-                    [class.badge-gl]="row.feed.league === 'GL'"
-                    [class.badge-ul]="row.feed.league === 'UL'"
-                    [class.badge-ml]="row.feed.league === 'ML'">
-                    {{ row.feed.league }}
-                  </span>
-                  <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
-                  <span class="manual-evo-chain">
-                    @if (!row.groupCount) {
-                      @for (d of row.feed.evolutionChain; track d; let last = $last) {
-                        <span [class.evo-current]="d === row.feed.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
-                      }
-                    } @else {
+                @if (row.groupCount) {
+                  <div
+                    class="manual-feed-row group-parent-row"
+                    cdkDrag
+                    [cdkDragData]="row"
+                  >
+                    <div class="drag-handle" cdkDragHandle>
+                      <span></span><span></span><span></span>
+                    </div>
+                    <span class="manual-badge"
+                      [class.badge-gl]="row.feed.league === 'GL'"
+                      [class.badge-ul]="row.feed.league === 'UL'"
+                      [class.badge-ml]="row.feed.league === 'ML'">
+                      {{ row.feed.league }}
+                    </span>
+                    <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
+                    <span class="manual-evo-chain">
                       <span class="iv-group-badge" (click)="toggleGroupExpand(row.rowId!)">x{{ row.groupCount }} pokemon {{ expandedGroups().has(row.rowId!) ? '▲' : '▼' }}</span>
-                    }
-                  </span>
-                  <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? row.feed.feedData.lvmax }}</span>
-                  <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
-                  <span class="inv-col">
-                    @if (!row.groupCount) {
-                      @if (inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)) {
-                        <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(row.feed.dex))" title="Ver en inventario">
-                          <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
-                          <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.feed.dex), row.feed.league)?.addedAt) }}</span>
-                        </a>
-                      } @else {
-                        <button class="inv-col-add-btn" (click)="addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
-                      }
-                    } @else {
+                    </span>
+                    <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? row.feed.feedData.lvmax }}</span>
+                    <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
+                    <span class="inv-col">
                       @let oc = groupOwnedCount(row.groupedFeeds!);
                       @if (oc === 0) {
                         <span class="inv-col-partial">-- / {{ row.groupCount }}</span>
@@ -1170,48 +1160,90 @@ interface GroupBlock {
                       } @else {
                         <span class="inv-col-partial">{{ oc }} / {{ row.groupCount }}</span>
                       }
-                    }
-                  </span>
-                  <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
-                    @if (!row.groupCount) {
-                      <button class="manual-detail-btn" (click)="openDetail(row)" title="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
-                    }
-                    <button class="manual-remove-btn" (click)="row.groupedFeeds ? removeFeedGroup(row.groupedFeeds) : removeFeed(row.feed)">&#10005;</button>
-                  </span>
-                </div>
-                @if (row.groupCount && expandedGroups().has(row.rowId!)) {
-                  @for (gf of row.groupedFeeds!; track gf.dex) {
-                    <div class="manual-feed-row child-feed-row">
-                      <div class="drag-handle" style="opacity:0;pointer-events:none;"><span></span><span></span><span></span></div>
-                      <span class="manual-badge"
-                        [class.badge-gl]="gf.league === 'GL'"
-                        [class.badge-ul]="gf.league === 'UL'"
-                        [class.badge-ml]="gf.league === 'ML'">
-                        {{ gf.league }}
-                      </span>
-                      <span class="manual-feed-name">{{ gf.pokemonName }}</span>
-                      <span class="manual-evo-chain">
-                        @for (d of gf.evolutionChain; track d; let last = $last) {
-                          <span [class.evo-current]="d === gf.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
-                        }
-                      </span>
-                      <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? gf.feedData.lvmax }}</span>
-                      <span class="manual-ivs">{{ gf.feedData.minAtk }}/{{ gf.feedData.minDef }}/{{ gf.feedData.minSta }}</span>
-                      <span class="inv-col">
-                        @if (inventorySvc.isOwned(dexPad(gf.dex), gf.league)) {
-                          <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(gf.dex))" title="Ver en inventario">
-                            <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
-                            <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(gf.dex), gf.league)?.addedAt) }}</span>
-                          </a>
-                        } @else {
-                          <button class="inv-col-add-btn" (click)="addFeedToInventory(gf)" title="Agregar al inventario">+ INV</button>
-                        }
-                      </span>
-                      <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
-                        <button class="manual-remove-btn" (click)="$event.stopPropagation(); removeFeed(gf)">&#10005;</button>
-                      </span>
+                    </span>
+                    <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
+                      <button class="manual-remove-btn" (click)="removeFeedGroup(row.groupedFeeds!)">&#10005;</button>
+                    </span>
+                  </div>
+                  @if (expandedGroups().has(row.rowId!)) {
+                    <div class="group-card-wrap"
+                      [class.badge-gl]="row.feed.league === 'GL'"
+                      [class.badge-ul]="row.feed.league === 'UL'"
+                      [class.badge-ml]="row.feed.league === 'ML'"
+                    >
+                      @for (gf of row.groupedFeeds!; track gf.dex) {
+                        <div class="manual-feed-row child-feed-row">
+                          <div class="drag-handle" style="opacity:0;pointer-events:none;"><span></span><span></span><span></span></div>
+                          <span class="manual-badge"
+                            [class.badge-gl]="gf.league === 'GL'"
+                            [class.badge-ul]="gf.league === 'UL'"
+                            [class.badge-ml]="gf.league === 'ML'">
+                            {{ gf.league }}
+                          </span>
+                          <span class="manual-feed-name">{{ gf.pokemonName }}</span>
+                          <span class="manual-evo-chain">
+                            @for (d of gf.evolutionChain; track d; let last = $last) {
+                              <span [class.evo-current]="d === gf.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
+                            }
+                          </span>
+                          <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? gf.feedData.lvmax }}</span>
+                          <span class="manual-ivs">{{ gf.feedData.minAtk }}/{{ gf.feedData.minDef }}/{{ gf.feedData.minSta }}</span>
+                          <span class="inv-col">
+                            @if (inventorySvc.isOwned(dexPad(gf.dex), gf.league)) {
+                              <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(gf.dex))" title="Ver en inventario">
+                                <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
+                                <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(gf.dex), gf.league)?.addedAt) }}</span>
+                              </a>
+                            } @else {
+                              <button class="inv-col-add-btn" (click)="addFeedToInventory(gf)" title="Agregar al inventario">+ INV</button>
+                            }
+                          </span>
+                          <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
+                            <button class="manual-remove-btn" (click)="$event.stopPropagation(); removeFeed(gf)">&#10005;</button>
+                          </span>
+                        </div>
+                      }
                     </div>
                   }
+                } @else {
+                  <div
+                    class="manual-feed-row"
+                    [class.highlight-row]="inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)"
+                    cdkDrag
+                    [cdkDragData]="row"
+                  >
+                    <div class="drag-handle" cdkDragHandle>
+                      <span></span><span></span><span></span>
+                    </div>
+                    <span class="manual-badge"
+                      [class.badge-gl]="row.feed.league === 'GL'"
+                      [class.badge-ul]="row.feed.league === 'UL'"
+                      [class.badge-ml]="row.feed.league === 'ML'">
+                      {{ row.feed.league }}
+                    </span>
+                    <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
+                    <span class="manual-evo-chain">
+                      @for (d of row.feed.evolutionChain; track d; let last = $last) {
+                        <span [class.evo-current]="d === row.feed.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
+                      }
+                    </span>
+                    <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? row.feed.feedData.lvmax }}</span>
+                    <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
+                    <span class="inv-col">
+                      @if (inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)) {
+                        <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(row.feed.dex))" title="Ver en inventario">
+                          <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
+                          <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.feed.dex), row.feed.league)?.addedAt) }}</span>
+                        </a>
+                      } @else {
+                        <button class="inv-col-add-btn" (click)="addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
+                      }
+                    </span>
+                    <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
+                      <button class="manual-detail-btn" (click)="openDetail(row)" title="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+                      <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+                    </span>
+                  </div>
                 }
               }
             </div>
@@ -1252,44 +1284,28 @@ interface GroupBlock {
                       [class]="'group-inner-list ' + groupPipClass(block)"
                     >
                       @for (row of block.rows; track row.label) {
-                        <div
-                          class="manual-feed-row"
-                          [class.highlight-row]="!row.groupCount && inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)"
-                          cdkDrag
-                          [cdkDragData]="row"
-                        >
-                          <div class="drag-handle" cdkDragHandle>
-                            <span></span><span></span><span></span>
-                          </div>
-                          <span class="manual-badge"
-                            [class.badge-gl]="row.feed.league === 'GL'"
-                            [class.badge-ul]="row.feed.league === 'UL'"
-                            [class.badge-ml]="row.feed.league === 'ML'">
-                            {{ row.feed.league }}
-                          </span>
-                          <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
-                          <span class="manual-evo-chain">
-                            @if (!row.groupCount) {
-                              @for (d of row.feed.evolutionChain; track d; let last = $last) {
-                                <span [class.evo-current]="d === row.feed.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
-                              }
-                            } @else {
+                        @if (row.groupCount) {
+                          <div
+                            class="manual-feed-row group-parent-row"
+                            cdkDrag
+                            [cdkDragData]="row"
+                          >
+                            <div class="drag-handle" cdkDragHandle>
+                              <span></span><span></span><span></span>
+                            </div>
+                            <span class="manual-badge"
+                              [class.badge-gl]="row.feed.league === 'GL'"
+                              [class.badge-ul]="row.feed.league === 'UL'"
+                              [class.badge-ml]="row.feed.league === 'ML'">
+                              {{ row.feed.league }}
+                            </span>
+                            <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
+                            <span class="manual-evo-chain">
                               <span class="iv-group-badge" (click)="toggleGroupExpand(row.rowId!)">x{{ row.groupCount }} pokemon {{ expandedGroups().has(row.rowId!) ? '▲' : '▼' }}</span>
-                            }
-                          </span>
-                          <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? row.feed.feedData.lvmax }}</span>
-                          <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
-                          <span class="inv-col">
-                            @if (!row.groupCount) {
-                              @if (inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)) {
-                                <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(row.feed.dex))" title="Ver en inventario">
-                                  <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
-                                  <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.feed.dex), row.feed.league)?.addedAt) }}</span>
-                                </a>
-                              } @else {
-                                <button class="inv-col-add-btn" (click)="addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
-                              }
-                            } @else {
+                            </span>
+                            <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? row.feed.feedData.lvmax }}</span>
+                            <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
+                            <span class="inv-col">
                               @let oc = groupOwnedCount(row.groupedFeeds!);
                               @if (oc === 0) {
                                 <span class="inv-col-partial">-- / {{ row.groupCount }}</span>
@@ -1300,48 +1316,90 @@ interface GroupBlock {
                               } @else {
                                 <span class="inv-col-partial">{{ oc }} / {{ row.groupCount }}</span>
                               }
-                            }
-                          </span>
-                          <span style="display:flex;gap:4px;">
-                            @if (!row.groupCount) {
-                              <button class="manual-detail-btn" (click)="openDetail(row)" title="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
-                            }
-                            <button class="manual-remove-btn" (click)="row.groupedFeeds ? removeFeedGroup(row.groupedFeeds) : removeFeed(row.feed)">&#10005;</button>
-                          </span>
-                        </div>
-                        @if (row.groupCount && expandedGroups().has(row.rowId!)) {
-                          @for (gf of row.groupedFeeds!; track gf.dex) {
-                            <div class="manual-feed-row child-feed-row">
-                              <div class="drag-handle" style="opacity:0;pointer-events:none;"><span></span><span></span><span></span></div>
-                              <span class="manual-badge"
-                                [class.badge-gl]="gf.league === 'GL'"
-                                [class.badge-ul]="gf.league === 'UL'"
-                                [class.badge-ml]="gf.league === 'ML'">
-                                {{ gf.league }}
-                              </span>
-                              <span class="manual-feed-name">{{ gf.pokemonName }}</span>
-                              <span class="manual-evo-chain">
-                                @for (d of gf.evolutionChain; track d; let last = $last) {
-                                  <span [class.evo-current]="d === gf.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
-                                }
-                              </span>
-                              <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? gf.feedData.lvmax }}</span>
-                              <span class="manual-ivs">{{ gf.feedData.minAtk }}/{{ gf.feedData.minDef }}/{{ gf.feedData.minSta }}</span>
-                              <span class="inv-col">
-                                @if (inventorySvc.isOwned(dexPad(gf.dex), gf.league)) {
-                                  <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(gf.dex))" title="Ver en inventario">
-                                    <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
-                                    <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(gf.dex), gf.league)?.addedAt) }}</span>
-                                  </a>
-                                } @else {
-                                  <button class="inv-col-add-btn" (click)="addFeedToInventory(gf)" title="Agregar al inventario">+ INV</button>
-                                }
-                              </span>
-                              <span style="display:flex;gap:4px;">
-                                <button class="manual-remove-btn" (click)="$event.stopPropagation(); removeFeed(gf)">&#10005;</button>
-                              </span>
+                            </span>
+                            <span style="display:flex;gap:4px;">
+                              <button class="manual-remove-btn" (click)="removeFeedGroup(row.groupedFeeds!)">&#10005;</button>
+                            </span>
+                          </div>
+                          @if (expandedGroups().has(row.rowId!)) {
+                            <div class="group-card-wrap"
+                              [class.badge-gl]="row.feed.league === 'GL'"
+                              [class.badge-ul]="row.feed.league === 'UL'"
+                              [class.badge-ml]="row.feed.league === 'ML'"
+                            >
+                              @for (gf of row.groupedFeeds!; track gf.dex) {
+                                <div class="manual-feed-row child-feed-row">
+                                  <div class="drag-handle" style="opacity:0;pointer-events:none;"><span></span><span></span><span></span></div>
+                                  <span class="manual-badge"
+                                    [class.badge-gl]="gf.league === 'GL'"
+                                    [class.badge-ul]="gf.league === 'UL'"
+                                    [class.badge-ml]="gf.league === 'ML'">
+                                    {{ gf.league }}
+                                  </span>
+                                  <span class="manual-feed-name">{{ gf.pokemonName }}</span>
+                                  <span class="manual-evo-chain">
+                                    @for (d of gf.evolutionChain; track d; let last = $last) {
+                                      <span [class.evo-current]="d === gf.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
+                                    }
+                                  </span>
+                                  <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? gf.feedData.lvmax }}</span>
+                                  <span class="manual-ivs">{{ gf.feedData.minAtk }}/{{ gf.feedData.minDef }}/{{ gf.feedData.minSta }}</span>
+                                  <span class="inv-col">
+                                    @if (inventorySvc.isOwned(dexPad(gf.dex), gf.league)) {
+                                      <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(gf.dex))" title="Ver en inventario">
+                                        <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
+                                        <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(gf.dex), gf.league)?.addedAt) }}</span>
+                                      </a>
+                                    } @else {
+                                      <button class="inv-col-add-btn" (click)="addFeedToInventory(gf)" title="Agregar al inventario">+ INV</button>
+                                    }
+                                  </span>
+                                  <span style="display:flex;gap:4px;">
+                                    <button class="manual-remove-btn" (click)="$event.stopPropagation(); removeFeed(gf)">&#10005;</button>
+                                  </span>
+                                </div>
+                              }
                             </div>
                           }
+                        } @else {
+                          <div
+                            class="manual-feed-row"
+                            [class.highlight-row]="inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)"
+                            cdkDrag
+                            [cdkDragData]="row"
+                          >
+                            <div class="drag-handle" cdkDragHandle>
+                              <span></span><span></span><span></span>
+                            </div>
+                            <span class="manual-badge"
+                              [class.badge-gl]="row.feed.league === 'GL'"
+                              [class.badge-ul]="row.feed.league === 'UL'"
+                              [class.badge-ml]="row.feed.league === 'ML'">
+                              {{ row.feed.league }}
+                            </span>
+                            <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
+                            <span class="manual-evo-chain">
+                              @for (d of row.feed.evolutionChain; track d; let last = $last) {
+                                <span [class.evo-current]="d === row.feed.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
+                              }
+                            </span>
+                            <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? row.feed.feedData.lvmax }}</span>
+                            <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
+                            <span class="inv-col">
+                              @if (inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)) {
+                                <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(row.feed.dex))" title="Ver en inventario">
+                                  <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
+                                  <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.feed.dex), row.feed.league)?.addedAt) }}</span>
+                                </a>
+                              } @else {
+                                <button class="inv-col-add-btn" (click)="addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
+                              }
+                            </span>
+                            <span style="display:flex;gap:4px;">
+                              <button class="manual-detail-btn" (click)="openDetail(row)" title="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+                              <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+                            </span>
+                          </div>
                         }
                       }
                     </div>

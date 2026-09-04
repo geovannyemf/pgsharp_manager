@@ -1,0 +1,556 @@
+<title>PVP Inventory Badge</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@600;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;600&display=swap');
+
+  :root {
+    --bg: #0a0c14;
+    --surface: #111420;
+    --surface2: #181c2e;
+    --border: #2a2f4a;
+    --text: #e8eaf6;
+    --muted: #5c6385;
+    --accent: #ff3d6b;
+    --accent2: #00e5ff;
+    --accent3: #c6a500;
+    --success: #00e676;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --mono: 'Space Mono', monospace;
+    --display: 'Oxanium', sans-serif;
+
+    --owned-bg: rgba(0,230,118,.08);
+    --owned-border: rgba(0,230,118,.35);
+    --owned-text: rgba(0,230,118,.9);
+    --faltante-bg: rgba(255,61,107,.06);
+    --faltante-border: rgba(255,61,107,.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* ---- TABS ---- */
+  .pvp-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .pvp-tab {
+    font-family: var(--display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+    margin-bottom: -1px;
+  }
+  .pvp-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ---- SECTION HEADER ---- */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* ---- FILTRO TRI-ESTADO ---- */
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .filter-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .filter-pill.active-all {
+    background: rgba(255,61,107,.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .filter-pill.active-owned {
+    background: var(--owned-bg);
+    border-color: var(--owned-border);
+    color: var(--owned-text);
+  }
+  .filter-pill.active-faltante {
+    background: var(--faltante-bg);
+    border-color: var(--faltante-border);
+    color: var(--accent);
+    opacity: .85;
+  }
+
+  .count-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 5px;
+    padding: 2px 7px;
+    margin-left: auto;
+  }
+
+  /* ---- TABLA ---- */
+  .results-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .results-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    white-space: nowrap;
+  }
+  .results-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(42,47,74,.5);
+    vertical-align: middle;
+  }
+  .results-table tr:last-child td { border-bottom: none; }
+  .results-table tr:hover td { background: rgba(255,255,255,.02); }
+
+  /* fila owned -- highlight sutil */
+  .row-owned td { background: rgba(0,230,118,.03); }
+  .row-owned:hover td { background: rgba(0,230,118,.06) !important; }
+
+  /* ---- NOMBRE + DEX ---- */
+  .poke-name {
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .poke-dex {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-left: 6px;
+  }
+
+  /* ---- RANK BADGE ---- */
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .rank-1 { background: #c6a500; color: #000; box-shadow: 0 0 8px rgba(198,165,0,.4); }
+  .rank-2 { background: #b0b0b0; color: #000; }
+  .rank-3 { background: #d97706; color: #fff; }
+  .rank-n { background: #4b5563; color: var(--text); }
+
+  /* ---- IVS ---- */
+  .iv-row { display: flex; gap: 5px; }
+  .iv-chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .iv-atk { background: rgba(255,61,107,.15); color: #ff3d6b; }
+  .iv-def { background: rgba(0,229,255,.15); color: #00e5ff; }
+  .iv-hp  { background: rgba(0,230,118,.15); color: #00e676; }
+
+  /* ---- LIGA DOT ---- */
+  .liga-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .liga-gl { background: #ff3d6b; box-shadow: 0 0 6px rgba(255,61,107,.4); }
+  .liga-ul { background: #00e5ff; box-shadow: 0 0 6px rgba(0,229,255,.4); }
+  .liga-ml { background: #c6a500; box-shadow: 0 0 6px rgba(198,165,0,.4); }
+  .liga-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* ---- OWNED BADGE (inline, nuevo) ---- */
+  .owned-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--owned-bg);
+    border: 1px solid var(--owned-border);
+    color: var(--owned-text);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .owned-badge:hover {
+    background: rgba(0,230,118,.14);
+    border-color: rgba(0,230,118,.6);
+    color: #00e676;
+  }
+  .owned-badge svg { opacity: .7; }
+  .owned-ligas {
+    color: rgba(0,230,118,.7);
+    font-size: 9px;
+  }
+
+  /* faltante (no owned) -- placeholder vacio */
+  .not-owned-cell {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    opacity: .4;
+  }
+
+  /* ---- BTN AGREGAR INVENTARIO ---- */
+  .btn-inv {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn-inv:hover {
+    border-color: var(--success);
+    color: var(--success);
+    background: rgba(0,230,118,.06);
+  }
+  .btn-inv.already {
+    border-color: var(--owned-border);
+    color: var(--owned-text);
+    background: var(--owned-bg);
+    cursor: default;
+  }
+
+  /* ---- ANOTACION CALLOUT ---- */
+  .callout {
+    position: relative;
+    margin: 0 0 20px;
+  }
+  .callout-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    background: rgba(0,229,255,.08);
+    border: 1px solid rgba(0,229,255,.2);
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin-bottom: 10px;
+  }
+  .callout-body {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 640px;
+  }
+  .callout-body strong { color: var(--text); }
+
+  /* arrows anotacion */
+  .annotations {
+    display: flex;
+    gap: 32px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .annotation {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 200px;
+  }
+  .ann-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: .7;
+  }
+  .ann-text {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .ann-text strong { color: var(--text); }
+
+  hr.divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  /* ---- PAGE HEADER ---- */
+  .page-header {
+    margin-bottom: 28px;
+  }
+  .page-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: .7;
+    margin-bottom: 8px;
+  }
+  .page-title {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    text-wrap: balance;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f0f1f6;
+      --surface: #ffffff;
+      --surface2: #e8eaf0;
+      --border: #d0d3e0;
+      --text: #181c2e;
+      --muted: #6b7280;
+      --owned-bg: rgba(0,180,90,.08);
+      --owned-border: rgba(0,180,90,.3);
+      --owned-text: #007a3d;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f0f1f6;
+    --surface: #ffffff;
+    --surface2: #e8eaf0;
+    --border: #d0d3e0;
+    --text: #181c2e;
+    --muted: #6b7280;
+    --owned-bg: rgba(0,180,90,.08);
+    --owned-border: rgba(0,180,90,.3);
+    --owned-text: #007a3d;
+  }
+</style>
+
+<div class="page-header">
+  <div class="page-eyebrow">Mockup — PVP Generator</div>
+  <div class="page-title">Badge Owned + Filtro Tri-estado</div>
+  <div class="page-sub">Propuesta: consulta de inventario inline, sin cambiar de tab</div>
+</div>
+
+<!-- TABS (contexto) -->
+<div class="pvp-tabs">
+  <button class="pvp-tab">Generador de Ligas</button>
+  <button class="pvp-tab active">Busqueda Manual</button>
+  <button class="pvp-tab">Inventario</button>
+</div>
+
+<!-- CALLOUT -->
+<div class="callout">
+  <div class="callout-label">Cambio propuesto</div>
+  <div class="callout-body">
+    Los tabs se quedan. Lo que cambia: cada fila de resultado muestra <strong>si ya tienes ese pokemon</strong> y en que liga, sin salir de la pantalla actual. Un filtro rapido en el header permite ver <strong>solo los que te faltan</strong>.
+  </div>
+</div>
+
+<!-- SECTION HEADER con filtro -->
+<div class="section-header">
+  <span class="section-title">Resultados</span>
+  <div class="filter-pills">
+    <button class="filter-pill">Todos</button>
+    <button class="filter-pill active-owned">Tengo</button>
+    <button class="filter-pill active-faltante" style="background:var(--surface2);border-color:var(--border);color:var(--muted);">Me falta</button>
+  </div>
+  <span class="count-badge">12 pokemon</span>
+</div>
+
+<!-- TABLA PRINCIPAL -->
+<div class="results-wrap">
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th>Liga</th>
+        <th>Pokemon</th>
+        <th>Rank</th>
+        <th>IVs min</th>
+        <th style="color:var(--success);opacity:.8;">Inventario</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- ROW: owned GL + UL -->
+      <tr class="row-owned">
+        <td><span class="liga-dot liga-gl"></span><span class="liga-label">GL</span></td>
+        <td><span class="poke-name">Talonflame</span><span class="poke-dex">#663</span></td>
+        <td><span class="rank-badge rank-1">1</span></td>
+        <td><div class="iv-row"><span class="iv-chip iv-atk">0</span><span class="iv-chip iv-def">14</span><span class="iv-chip iv-hp">15</span></div></td>
+        <td>
+          <div class="owned-badge" title="Abierto desde hace 3 dias">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg>
+            GL &nbsp;<span class="owned-ligas">UL</span>
+          </div>
+        </td>
+        <td><button class="btn-inv already" disabled>&#10003; Agregado</button></td>
+      </tr>
+
+      <!-- ROW: owned solo UL -->
+      <tr class="row-owned">
+        <td><span class="liga-dot liga-ul"></span><span class="liga-label">UL</span></td>
+        <td><span class="poke-name">Obstagoon</span><span class="poke-dex">#862</span></td>
+        <td><span class="rank-badge rank-2">2</span></td>
+        <td><div class="iv-row"><span class="iv-chip iv-atk">0</span><span class="iv-chip iv-def">15</span><span class="iv-chip iv-hp">12</span></div></td>
+        <td>
+          <div class="owned-badge">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg>
+            UL
+          </div>
+        </td>
+        <td><button class="btn-inv already" disabled>&#10003; Agregado</button></td>
+      </tr>
+
+      <!-- ROW: no owned -->
+      <tr>
+        <td><span class="liga-dot liga-gl"></span><span class="liga-label">GL</span></td>
+        <td><span class="poke-name">Altaria</span><span class="poke-dex">#334</span></td>
+        <td><span class="rank-badge rank-3">3</span></td>
+        <td><div class="iv-row"><span class="iv-chip iv-atk">0</span><span class="iv-chip iv-def">13</span><span class="iv-chip iv-hp">15</span></div></td>
+        <td><span class="not-owned-cell">--</span></td>
+        <td><button class="btn-inv">+ Inventario</button></td>
+      </tr>
+
+      <!-- ROW: no owned -->
+      <tr>
+        <td><span class="liga-dot liga-ml"></span><span class="liga-label">ML</span></td>
+        <td><span class="poke-name">Groudon</span><span class="poke-dex">#383</span></td>
+        <td><span class="rank-badge rank-n">4</span></td>
+        <td><div class="iv-row"><span class="iv-chip iv-atk">15</span><span class="iv-chip iv-def">15</span><span class="iv-chip iv-hp">15</span></div></td>
+        <td><span class="not-owned-cell">--</span></td>
+        <td><button class="btn-inv">+ Inventario</button></td>
+      </tr>
+
+      <!-- ROW: owned GL -->
+      <tr class="row-owned">
+        <td><span class="liga-dot liga-gl"></span><span class="liga-label">GL</span></td>
+        <td><span class="poke-name">Medicham</span><span class="poke-dex">#308</span></td>
+        <td><span class="rank-badge rank-n">5</span></td>
+        <td><div class="iv-row"><span class="iv-chip iv-atk">1</span><span class="iv-chip iv-def">15</span><span class="iv-chip iv-hp">14</span></div></td>
+        <td>
+          <div class="owned-badge">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg>
+            GL
+          </div>
+        </td>
+        <td><button class="btn-inv already" disabled>&#10003; Agregado</button></td>
+      </tr>
+
+      <!-- ROW: no owned -->
+      <tr>
+        <td><span class="liga-dot liga-ul"></span><span class="liga-label">UL</span></td>
+        <td><span class="poke-name">Swampert</span><span class="poke-dex">#260</span></td>
+        <td><span class="rank-badge rank-n">6</span></td>
+        <td><div class="iv-row"><span class="iv-chip iv-atk">0</span><span class="iv-chip iv-def">15</span><span class="iv-chip iv-hp">13</span></div></td>
+        <td><span class="not-owned-cell">--</span></td>
+        <td><button class="btn-inv">+ Inventario</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ANOTACIONES -->
+<div class="annotations">
+  <div class="annotation">
+    <span class="ann-tag">Reusar</span>
+    <div class="ann-text"><strong>inv-pill existente</strong> como base del owned-badge. Mismo color, misma logica <code style="font-size:10px;color:var(--accent2);">ligsOwned()</code>.</div>
+  </div>
+  <div class="annotation">
+    <span class="ann-tag">Reusar</span>
+    <div class="ann-text"><strong>highlight-row</strong> ya en manual-search. Solo mover el estilo a shared y aplicar clase <code style="font-size:10px;color:var(--accent2);">row-owned</code>.</div>
+  </div>
+  <div class="annotation">
+    <span class="ann-tag">Nuevo</span>
+    <div class="ann-text"><strong>Filtro tri-estado</strong> (Todos / Tengo / Me falta) como signal en el componente. Un <code style="font-size:10px;color:var(--accent2);">computed</code> filtra las filas.</div>
+  </div>
+  <div class="annotation">
+    <span class="ann-tag">Nuevo</span>
+    <div class="ann-text"><strong>btn-inv</strong> llama directo a <code style="font-size:10px;color:var(--accent2);">PvpInventoryService.bulkAdd()</code> desde la fila. Sin navegar al tab.</div>
+  </div>
+</div>

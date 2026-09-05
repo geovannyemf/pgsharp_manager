@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, ViewChild, ElementRef, AfterViewInit, Output, EventEmitter } from '@angular/core';
+import { Component, inject, signal, computed, untracked, effect, ViewChild, ElementRef, AfterViewInit, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -29,7 +29,7 @@ interface BatchItemState {
 }
 
 type GroupCriterion = 'liga' | 'dist' | 'pkmn' | 'nivel';
-type SortField = 'name' | 'rank' | 'km' | 'dex' | 'ivs';
+type SortField = 'name' | 'rank' | 'km' | 'dex' | 'ivs' | 'none';
 
 interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: string; levelMode?: 'base' | 'mid' | 'max'; lvmax?: number; levelMin?: number; groupCount?: number; groupedFeeds?: ManualFeed[]; }
 
@@ -117,6 +117,8 @@ interface GroupBlock {
       border-radius: 8px;
       padding: 10px 14px;
       margin-bottom: 6px;
+      cursor: pointer;
+      user-select: none;
     }
     .manual-badge {
       font-family: var(--mono);
@@ -165,6 +167,10 @@ interface GroupBlock {
     .group-card-wrap.badge-gl { border-color: rgba(255,61,107,.4); }
     .group-card-wrap.badge-ul { border-color: rgba(0,229,255,.35); }
     .group-card-wrap.badge-ml { border-color: rgba(198,165,0,.4); }
+    .group-card-wrap.badge-gl.flash { border-color: rgba(255,61,107,.9); }
+    .group-card-wrap.badge-ul.flash { border-color: rgba(0,229,255,.85); }
+    .group-card-wrap.badge-ml.flash { border-color: rgba(198,165,0,.9); }
+    .group-card-wrap.flash { transition: border-color 0.5s ease; }
     .child-feed-row { border-radius: 0; border: none; border-top: 1px solid var(--border); margin-bottom: 0; background: var(--surface2); }
     .child-feed-row:first-child { border-top: none; }
     .child-feed-row:hover { background: rgba(255,255,255,0.03) !important; }
@@ -188,13 +194,18 @@ interface GroupBlock {
       border-bottom: 1px solid var(--border);
       margin-bottom: 6px;
     }
+    .col-chk { width: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .chk { width: 15px; height: 15px; border-radius: 3px; border: 1.5px solid var(--border); background: none; cursor: pointer; appearance: none; flex-shrink: 0; transition: background 0.12s, border-color 0.12s; }
+    .chk.chk-on { background: var(--danger, #ef4444); border-color: var(--danger, #ef4444); }
+    .chk:hover:not(.chk-on) { border-color: var(--danger, #ef4444); }
     .col-drag { width: 18px; flex-shrink: 0; }
+    .row-sel { background: rgba(239,68,68,.06) !important; }
     .col-liga { width: 36px; flex-shrink: 0; }
     .col-feed { flex: 1; }
     .col-evo { font-size: 11px; text-align: left; width: 220px; flex-shrink: 0; }
     .col-level { width: 70px; flex-shrink: 0; text-align: center; font-family: var(--mono); font-size: 11px; }
     .col-ivs { width: 90px; flex-shrink: 0; text-align: center; }
-    .col-actions { width: 60px; flex-shrink: 0; text-align: center; }
+    .col-actions { width: 60px; flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
     .manual-ivs { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; width: 90px; text-align: center; }
     .manual-detail-btn {
       background: rgba(0,229,160,0.1);
@@ -252,7 +263,7 @@ interface GroupBlock {
     .evo-sep { color: var(--muted); font-size: 11px; line-height: 1.8; }
     .inv-detail-footer { margin-top: 14px; display: flex; justify-content: flex-end; }
     .btn-sm { font-size: 11px; padding: 4px 10px; }
-    .manual-remove-btn {
+    .manual-remove-btn, .btn-x {
       background: none;
       border: none;
       color: var(--muted);
@@ -263,7 +274,7 @@ interface GroupBlock {
       flex-shrink: 0;
       transition: color 0.1s;
     }
-    .manual-remove-btn:hover { color: #ef4444; }
+    .manual-remove-btn:hover, .btn-x:hover { color: #ef4444; }
     .manual-actions {
       display: flex;
       gap: 10px;
@@ -1107,6 +1118,7 @@ interface GroupBlock {
 
           <!-- Header de tabla -->
           <div class="feed-table-header">
+            <span class="col-chk"><button class="chk" [class.chk-on]="allFeedsSelected()" (click)="toggleAllFeeds()" title="Seleccionar todos"></button></span>
             <span class="col-drag"></span>
             <span class="col-liga">Liga</span>
             <span class="col-feed">Feed</span>
@@ -1116,7 +1128,7 @@ interface GroupBlock {
             <span class="col-level">Nivel</span>
             <span class="col-ivs">IVs</span>
             <span class="col-inv-hdr">INV</span>
-            <span class="col-actions">Accion</span>
+            <span class="col-actions"></span>
           </div>
 
           <!-- Sin agrupamiento: lista flat draggable -->
@@ -1127,14 +1139,17 @@ interface GroupBlock {
               (cdkDropListDropped)="onDropItem($event, '__all__')"
               class="feed-list-flat"
             >
-              @for (row of groupedBlocks()[0].rows; track row.label) {
+              @for (row of groupedBlocks()[0].rows; track row.rowId) {
                 @if (row.groupCount) {
                   <div
                     class="manual-feed-row group-parent-row"
+                    [class.row-sel]="isGroupSelected(row.groupedFeeds!)"
+                    (click)="toggleSelectGroup(row.groupedFeeds!)"
                     cdkDrag
                     [cdkDragData]="row"
                   >
-                    <div class="drag-handle" cdkDragHandle>
+                    <span class="col-chk"><button class="chk" [class.chk-on]="isGroupSelected(row.groupedFeeds!)" (click)="$event.stopPropagation(); toggleSelectGroup(row.groupedFeeds!)" [title]="'Seleccionar grupo (' + row.groupCount + ')'"></button></span>
+                    <div class="drag-handle" cdkDragHandle (click)="$event.stopPropagation()">
                       <span></span><span></span><span></span>
                     </div>
                     <span class="manual-badge"
@@ -1145,7 +1160,7 @@ interface GroupBlock {
                     </span>
                     <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
                     <span class="manual-evo-chain">
-                      <span class="iv-group-badge" (click)="toggleGroupExpand(row.rowId!)">x{{ row.groupCount }} pokemon {{ expandedGroups().has(row.rowId!) ? '▲' : '▼' }}</span>
+                      <span class="iv-group-badge" (click)="$event.stopPropagation(); toggleGroupExpand(row.rowId!)">x{{ row.groupCount }} pokemon {{ expandedGroups().has(row.rowId!) ? '▲' : '▼' }}</span>
                     </span>
                     <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? row.feed.feedData.lvmax }}</span>
                     <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
@@ -1161,8 +1176,8 @@ interface GroupBlock {
                         <span class="inv-col-partial">{{ oc }} / {{ row.groupCount }}</span>
                       }
                     </span>
-                    <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
-                      <button class="manual-remove-btn" (click)="removeFeedGroup(row.groupedFeeds!)">&#10005;</button>
+                    <span class="col-actions">
+                      <button class="btn-x" (click)="$event.stopPropagation(); removeFeedGroup(row.groupedFeeds!, row.rowId!)" title="Eliminar grupo">&#10006;</button>
                     </span>
                   </div>
                   @if (expandedGroups().has(row.rowId!)) {
@@ -1170,9 +1185,11 @@ interface GroupBlock {
                       [class.badge-gl]="row.feed.league === 'GL'"
                       [class.badge-ul]="row.feed.league === 'UL'"
                       [class.badge-ml]="row.feed.league === 'ML'"
+                      [class.flash]="flashingGroups().has(row.rowId!)"
                     >
                       @for (gf of row.groupedFeeds!; track gf.dex) {
-                        <div class="manual-feed-row child-feed-row">
+                        <div class="manual-feed-row child-feed-row" [class.row-sel]="selectedFeeds().has(gf)" (click)="toggleSelectFeed(gf)">
+                          <span class="col-chk"><button class="chk" [class.chk-on]="selectedFeeds().has(gf)" (click)="$event.stopPropagation(); toggleSelectFeed(gf)" title="Seleccionar"></button></span>
                           <div class="drag-handle" style="opacity:0;pointer-events:none;"><span></span><span></span><span></span></div>
                           <span class="manual-badge"
                             [class.badge-gl]="gf.league === 'GL'"
@@ -1195,11 +1212,11 @@ interface GroupBlock {
                                 <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(gf.dex), gf.league)?.addedAt) }}</span>
                               </a>
                             } @else {
-                              <button class="inv-col-add-btn" (click)="addFeedToInventory(gf)" title="Agregar al inventario">+ INV</button>
+                              <button class="inv-col-add-btn" (click)="$event.stopPropagation(); addFeedToInventory(gf)" title="Agregar al inventario">+ INV</button>
                             }
                           </span>
-                          <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
-                            <button class="manual-remove-btn" (click)="$event.stopPropagation(); removeFeed(gf)">&#10005;</button>
+                          <span class="col-actions">
+                            <button class="btn-x" (click)="$event.stopPropagation(); removeChildFeed(gf, row.rowId!, row.groupedFeeds!)" title="Eliminar">&#10006;</button>
                           </span>
                         </div>
                       }
@@ -1209,10 +1226,13 @@ interface GroupBlock {
                   <div
                     class="manual-feed-row"
                     [class.highlight-row]="inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)"
+                    [class.row-sel]="selectedFeeds().has(row.feed)"
+                    (click)="toggleSelectFeed(row.feed)"
                     cdkDrag
                     [cdkDragData]="row"
                   >
-                    <div class="drag-handle" cdkDragHandle>
+                    <span class="col-chk"><button class="chk" [class.chk-on]="selectedFeeds().has(row.feed)" (click)="$event.stopPropagation(); toggleSelectFeed(row.feed)" title="Seleccionar"></button></span>
+                    <div class="drag-handle" cdkDragHandle (click)="$event.stopPropagation()">
                       <span></span><span></span><span></span>
                     </div>
                     <span class="manual-badge"
@@ -1236,12 +1256,12 @@ interface GroupBlock {
                           <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.feed.dex), row.feed.league)?.addedAt) }}</span>
                         </a>
                       } @else {
-                        <button class="inv-col-add-btn" (click)="addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
+                        <button class="inv-col-add-btn" (click)="$event.stopPropagation(); addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
                       }
                     </span>
-                    <span class="col-actions" style="display:flex;gap:4px;justify-content:center">
-                      <button class="manual-detail-btn" (click)="openDetail(row)" title="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
-                      <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+                    <span class="col-actions">
+                      <button class="manual-detail-btn" (click)="$event.stopPropagation(); openDetail(row)" title="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+                      <button class="btn-x" (click)="$event.stopPropagation(); removeFeed(row.feed)" title="Eliminar">&#10006;</button>
                     </span>
                   </div>
                 }
@@ -1283,14 +1303,17 @@ interface GroupBlock {
                       (cdkDropListDropped)="onDropItem($event, block.key)"
                       [class]="'group-inner-list ' + groupPipClass(block)"
                     >
-                      @for (row of block.rows; track row.label) {
+                      @for (row of block.rows; track row.rowId) {
                         @if (row.groupCount) {
                           <div
                             class="manual-feed-row group-parent-row"
+                            [class.row-sel]="isGroupSelected(row.groupedFeeds!)"
+                            (click)="toggleSelectGroup(row.groupedFeeds!)"
                             cdkDrag
                             [cdkDragData]="row"
                           >
-                            <div class="drag-handle" cdkDragHandle>
+                            <span class="col-chk"><button class="chk" [class.chk-on]="isGroupSelected(row.groupedFeeds!)" (click)="$event.stopPropagation(); toggleSelectGroup(row.groupedFeeds!)" [title]="'Seleccionar grupo (' + row.groupCount + ')'"></button></span>
+                            <div class="drag-handle" cdkDragHandle (click)="$event.stopPropagation()">
                               <span></span><span></span><span></span>
                             </div>
                             <span class="manual-badge"
@@ -1301,7 +1324,7 @@ interface GroupBlock {
                             </span>
                             <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
                             <span class="manual-evo-chain">
-                              <span class="iv-group-badge" (click)="toggleGroupExpand(row.rowId!)">x{{ row.groupCount }} pokemon {{ expandedGroups().has(row.rowId!) ? '▲' : '▼' }}</span>
+                              <span class="iv-group-badge" (click)="$event.stopPropagation(); toggleGroupExpand(row.rowId!)">x{{ row.groupCount }} pokemon {{ expandedGroups().has(row.rowId!) ? '▲' : '▼' }}</span>
                             </span>
                             <span class="col-level">{{ row.levelMin ?? 1 }}-{{ row.lvmax ?? row.feed.feedData.lvmax }}</span>
                             <span class="manual-ivs">{{ row.feed.feedData.minAtk }}/{{ row.feed.feedData.minDef }}/{{ row.feed.feedData.minSta }}</span>
@@ -1317,8 +1340,8 @@ interface GroupBlock {
                                 <span class="inv-col-partial">{{ oc }} / {{ row.groupCount }}</span>
                               }
                             </span>
-                            <span style="display:flex;gap:4px;">
-                              <button class="manual-remove-btn" (click)="removeFeedGroup(row.groupedFeeds!)">&#10005;</button>
+                            <span class="col-actions">
+                              <button class="btn-x" (click)="$event.stopPropagation(); removeFeedGroup(row.groupedFeeds!, row.rowId!)" title="Eliminar grupo">&#10006;</button>
                             </span>
                           </div>
                           @if (expandedGroups().has(row.rowId!)) {
@@ -1326,9 +1349,11 @@ interface GroupBlock {
                               [class.badge-gl]="row.feed.league === 'GL'"
                               [class.badge-ul]="row.feed.league === 'UL'"
                               [class.badge-ml]="row.feed.league === 'ML'"
+                              [class.flash]="flashingGroups().has(row.rowId!)"
                             >
                               @for (gf of row.groupedFeeds!; track gf.dex) {
-                                <div class="manual-feed-row child-feed-row">
+                                <div class="manual-feed-row child-feed-row" [class.row-sel]="selectedFeeds().has(gf)" (click)="toggleSelectFeed(gf)">
+                                  <span class="col-chk"><button class="chk" [class.chk-on]="selectedFeeds().has(gf)" (click)="$event.stopPropagation(); toggleSelectFeed(gf)" title="Seleccionar"></button></span>
                                   <div class="drag-handle" style="opacity:0;pointer-events:none;"><span></span><span></span><span></span></div>
                                   <span class="manual-badge"
                                     [class.badge-gl]="gf.league === 'GL'"
@@ -1351,11 +1376,11 @@ interface GroupBlock {
                                         <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(gf.dex), gf.league)?.addedAt) }}</span>
                                       </a>
                                     } @else {
-                                      <button class="inv-col-add-btn" (click)="addFeedToInventory(gf)" title="Agregar al inventario">+ INV</button>
+                                      <button class="inv-col-add-btn" (click)="$event.stopPropagation(); addFeedToInventory(gf)" title="Agregar al inventario">+ INV</button>
                                     }
                                   </span>
-                                  <span style="display:flex;gap:4px;">
-                                    <button class="manual-remove-btn" (click)="$event.stopPropagation(); removeFeed(gf)">&#10005;</button>
+                                  <span class="col-actions">
+                                    <button class="btn-x" (click)="$event.stopPropagation(); removeChildFeed(gf, row.rowId!, row.groupedFeeds!)" title="Eliminar">&#10006;</button>
                                   </span>
                                 </div>
                               }
@@ -1365,10 +1390,13 @@ interface GroupBlock {
                           <div
                             class="manual-feed-row"
                             [class.highlight-row]="inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)"
+                            [class.row-sel]="selectedFeeds().has(row.feed)"
+                            (click)="toggleSelectFeed(row.feed)"
                             cdkDrag
                             [cdkDragData]="row"
                           >
-                            <div class="drag-handle" cdkDragHandle>
+                            <span class="col-chk"><button class="chk" [class.chk-on]="selectedFeeds().has(row.feed)" (click)="$event.stopPropagation(); toggleSelectFeed(row.feed)" title="Seleccionar"></button></span>
+                            <div class="drag-handle" cdkDragHandle (click)="$event.stopPropagation()">
                               <span></span><span></span><span></span>
                             </div>
                             <span class="manual-badge"
@@ -1392,12 +1420,12 @@ interface GroupBlock {
                                   <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.feed.dex), row.feed.league)?.addedAt) }}</span>
                                 </a>
                               } @else {
-                                <button class="inv-col-add-btn" (click)="addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
+                                <button class="inv-col-add-btn" (click)="$event.stopPropagation(); addFeedToInventory(row.feed)" title="Agregar al inventario">+ INV</button>
                               }
                             </span>
-                            <span style="display:flex;gap:4px;">
-                              <button class="manual-detail-btn" (click)="openDetail(row)" title="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
-                              <button class="manual-remove-btn" (click)="removeFeed(row.feed)">&#10005;</button>
+                            <span class="col-actions">
+                              <button class="manual-detail-btn" (click)="$event.stopPropagation(); openDetail(row)" title="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+                              <button class="btn-x" (click)="$event.stopPropagation(); removeFeed(row.feed)" title="Eliminar">&#10006;</button>
                             </span>
                           </div>
                         }
@@ -1421,6 +1449,9 @@ interface GroupBlock {
       @if (pendingFeeds().length > 0) {
         <div class="manual-actions">
           <span class="bm-footer-count">{{ totalExpanded }} feeds listos</span>
+          @if (selectedFeeds().size > 0) {
+            <button class="btn btn-danger" (click)="deleteSelectedFeeds()">Eliminar ({{ selectedFeeds().size }})</button>
+          }
           <button class="btn" (click)="clearList()">Limpiar lista</button>
           <button class="btn btn-accent bm-add-btn" (click)="addToFeeds()">Agregar a Feeds</button>
         </div>
@@ -1574,6 +1605,49 @@ export class ManualSearchComponent implements AfterViewInit {
   selectedDistances = signal<number[]>([0]);
   readonly distanceOptions = [0, 5, 10, 50, 100];
   filterMode = signal<'all' | 'owned' | 'missing'>('all');
+  selectedFeeds = signal<Set<ManualFeed>>(new Set());
+
+  toggleSelectFeed(feed: ManualFeed) {
+    const s = new Set(this.selectedFeeds());
+    s.has(feed) ? s.delete(feed) : s.add(feed);
+    this.selectedFeeds.set(s);
+  }
+
+  allFeedsSelected(): boolean {
+    const feeds = this.pendingFeeds();
+    return feeds.length > 0 && feeds.every(f => this.selectedFeeds().has(f));
+  }
+
+  toggleAllFeeds() {
+    if (this.allFeedsSelected()) {
+      this.selectedFeeds.set(new Set());
+    } else {
+      this.selectedFeeds.set(new Set(this.pendingFeeds()));
+    }
+  }
+
+  isGroupSelected(feeds: ManualFeed[]): boolean {
+    return feeds.length > 0 && feeds.every(f => this.selectedFeeds().has(f));
+  }
+
+  toggleSelectGroup(feeds: ManualFeed[]) {
+    const s = new Set(this.selectedFeeds());
+    const allSel = feeds.every(f => s.has(f));
+    if (allSel) { feeds.forEach(f => s.delete(f)); }
+    else { feeds.forEach(f => s.add(f)); }
+    this.selectedFeeds.set(s);
+  }
+
+  deleteSelectedFeeds() {
+    const sel = this.selectedFeeds();
+    if (!sel.size) return;
+    if (!confirm(`Eliminar ${sel.size} feed(s)?`)) return;
+    this.pendingFeeds.update(prev => prev.filter(f => !sel.has(f)));
+    this.selectedFeeds.set(new Set());
+    this.notif.show(`${sel.size} feed(s) eliminados`);
+  }
+
+  readonly hasSelection = computed(() => this.selectedFeeds().size > 0);
 
   readonly filteredFeeds = computed(() => {
     const mode = this.filterMode();
@@ -1909,7 +1983,8 @@ export class ManualSearchComponent implements AfterViewInit {
   groupBy = signal<Set<GroupCriterion>>(new Set());
   collapsedGroups = signal<Set<string>>(new Set());
   groupOrder = signal<string[]>([]);
-  sortBy = signal<SortField>('name');
+  ivGroupOrder = signal<string[]>([]);
+  sortBy = signal<SortField>('none');
   sortDir = signal<'asc' | 'desc'>('asc');
 
   setSort(field: SortField) {
@@ -1922,6 +1997,7 @@ export class ManualSearchComponent implements AfterViewInit {
   }
 
   private sortRows(rows: GroupBlock['rows'], field: SortField, dir: 1 | -1): GroupBlock['rows'] {
+    if (field === 'none') return rows;
     return [...rows].sort((a, b) => {
       let cmp = 0;
       if (field === 'name') cmp = a.feed.pokemonName.localeCompare(b.feed.pokemonName);
@@ -1971,13 +2047,14 @@ export class ManualSearchComponent implements AfterViewInit {
     const makeGroupName = (count: number, league: string, topRank: number, dist: number, mode: NivelModeService): string =>
       applyFormatGrouped(count, league, topRank, dist, fmt) + distSuffix(dist, mode);
 
-    let idSeq = 1;
+    const stableId = (parts: (string | number)[]): string => parts.join('|');
+
     let rows: FeedRow[] = [];
     for (const f of feeds) {
       for (const dist of distances) {
         for (const mode of levelList) {
           const { level: lvMin, lvmax: lvMax } = getLevel(f.feedData.lvmax, mode, f.league);
-          const id = feedId(idSeq++);
+          const id = stableId([f.dex, f.league, dist, mode]);
           rows.push({
             feed: f, dist,
             label: makeName(f.pokemonName, f.league, f.rank, dist, mode) + ` #${id}`,
@@ -1990,18 +2067,24 @@ export class ManualSearchComponent implements AfterViewInit {
 
     if (doIvGroup) {
       const ivMap = new Map<string, FeedRow[]>();
+      const newKeys: string[] = [];
       for (const row of rows) {
         const k = `${row.feed.league}|${row.dist}|${row.levelMode}|${row.feed.feedData.minAtk}|${row.feed.feedData.minDef}|${row.feed.feedData.minSta}`;
+        if (!ivMap.has(k)) newKeys.push(k);
         const g = ivMap.get(k) ?? [];
         g.push(row);
         ivMap.set(k, g);
       }
-      idSeq = 1;
-      rows = Array.from(ivMap.values()).map(g => {
+      const prevOrder = untracked(() => this.ivGroupOrder());
+      const stableOrder = [
+        ...prevOrder.filter(k => ivMap.has(k)),
+        ...newKeys.filter(k => !prevOrder.includes(k)),
+      ];
+      rows = stableOrder.map(k => ivMap.get(k)!).map(g => {
         const rep = g[0];
         const topRank = Math.min(...g.map(r => r.feed.rank));
         const isGroup = g.length > 1;
-        const id = feedId(idSeq++);
+        const id = stableId([rep.feed.league, rep.dist, rep.levelMode!, rep.feed.feedData.minAtk, rep.feed.feedData.minDef, rep.feed.feedData.minSta]);
         const baseName = isGroup
           ? makeGroupName(g.length, rep.feed.league, topRank, rep.dist, rep.levelMode!)
           : makeName(rep.feed.pokemonName, rep.feed.league, rep.feed.rank, rep.dist, rep.levelMode!);
@@ -2190,17 +2273,65 @@ export class ManualSearchComponent implements AfterViewInit {
     }
   }
 
-  removeFeed(feed: ManualFeed) {
-    this.pendingFeeds.update(prev => prev.filter(f => f !== feed));
+  private freezeIvOrder() {
+    const keys = this.groupedBlocks().flatMap(b => b.rows.map(r => r.rowId).filter((id): id is string => !!id));
+    this.ivGroupOrder.set([...new Set(keys)]);
   }
 
-  removeFeedGroup(feeds: ManualFeed[]) {
+  removeFeed(feed: ManualFeed) {
+    this.freezeIvOrder();
+    const snapshot = feed;
+    this.pendingFeeds.update(prev => prev.filter(f => f !== feed));
+    this.notif.showDelete(
+      { name: feed.pokemonName, league: feed.league, ivs: `${feed.feedData.minAtk}/${feed.feedData.minDef}/${feed.feedData.minSta}` },
+      () => this.pendingFeeds.update(prev => [...prev, snapshot])
+    );
+  }
+
+  removeChildFeed(feed: ManualFeed, rowId: string, siblings: ManualFeed[]) {
+    this.freezeIvOrder();
+    this.pendingFeeds.update(prev => prev.filter(f => f !== feed));
+    this.flashGroupCard(rowId);
+    const snapshot = feed;
+    this.notif.showDelete(
+      { name: feed.pokemonName, league: feed.league, ivs: `${feed.feedData.minAtk}/${feed.feedData.minDef}/${feed.feedData.minSta}` },
+      () => this.pendingFeeds.update(prev => [...prev, snapshot])
+    );
+  }
+
+  removeFeedGroup(feeds: ManualFeed[], rowId?: string) {
+    this.freezeIvOrder();
+    const snapshot = [...feeds];
     const set = new Set(feeds);
     this.pendingFeeds.update(prev => prev.filter(f => !set.has(f)));
+    if (rowId) {
+      const s = new Set(this.expandedGroups());
+      s.delete(rowId);
+      this.expandedGroups.set(s);
+    }
+    const rep = feeds[0];
+    this.notif.showDelete(
+      { name: rep.pokemonName, league: rep.league, count: feeds.length },
+      () => this.pendingFeeds.update(prev => [...prev, ...snapshot])
+    );
+  }
+
+  flashingGroups = signal<Set<string>>(new Set());
+
+  flashGroupCard(rowId: string) {
+    const s = new Set(this.flashingGroups());
+    s.add(rowId);
+    this.flashingGroups.set(s);
+    setTimeout(() => {
+      const s2 = new Set(this.flashingGroups());
+      s2.delete(rowId);
+      this.flashingGroups.set(s2);
+    }, 500);
   }
 
   clearList() {
     this.pendingFeeds.set([]);
+    this.ivGroupOrder.set([]);
   }
 
   addFeedToInventory(feed: ManualFeed) {

@@ -312,6 +312,23 @@
   padding: 40px 16px;
 }
 
+/* Import/export toolbar */
+.inv-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding: 10px 0 8px;
+  margin-bottom: 4px;
+}
+.inv-toolbar-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 /* League sections */
 .league-section {
   display: flex;

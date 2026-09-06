@@ -274,4 +274,15 @@ export class PvpGeneratorComponent implements OnInit {
     this.pasteOpen.set(false);
     this.notif.show(parsed.length + ' registros ' + (append ? 'agregados' : 'importados'));
   }
+
+  doExport() {
+    const data = this.currentJsonData();
+    if (!data.length) { this.notif.show('No hay datos para exportar', false); return; }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'generador-ligas.json';
+    a.click();
+    this.notif.show(data.length + ' registros exportados');
+  }
 }

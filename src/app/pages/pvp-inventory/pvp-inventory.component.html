@@ -107,6 +107,18 @@
       <div class="inv-empty">
         <div style="font-size:2rem;opacity:.35;">📦</div>
         <div style="font-size:.8rem;color:var(--muted);margin-top:8px;">Aun no tienes pokemon en el inventario.</div>
+        <button class="btn btn-sm" style="margin-top:12px" (click)="openPaste()">&#128196; Import JSON</button>
+      </div>
+    }
+
+    <!-- Toolbar import/export -->
+    @if (counts().total > 0) {
+      <div class="inv-toolbar">
+        <span class="inv-toolbar-label">Tu inventario</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" (click)="openPaste()">&#128196; Import JSON</button>
+          <button class="btn btn-sm" (click)="doExport()">&#8595; Export JSON</button>
+        </div>
       </div>
     }
 
@@ -159,3 +171,13 @@
 
   </div>
 </div>
+
+<app-modal [open]="pasteOpen()" title="Importar JSON - Inventario" (closed)="pasteOpen.set(false)">
+  <label>Pega tu JSON aqui (objeto Record&lt;key, InventoryEntry&gt;)</label>
+  <textarea [(ngModel)]="pasteText" rows="10" placeholder="{...}" style="font-family:var(--mono);font-size:12px;margin-top:6px"></textarea>
+  <div class="btn-row">
+    <button class="btn btn-accent" (click)="doPaste(false)">Reemplazar</button>
+    <button class="btn" (click)="doPaste(true)">Agregar</button>
+    <button class="btn" (click)="pasteOpen.set(false)">Cancelar</button>
+  </div>
+</app-modal>

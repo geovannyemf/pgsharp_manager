@@ -73,4 +73,14 @@ export class PvpInventoryService {
     this.inventory.set(next);
     save(next);
   }
+
+  exportEntries(): Record<string, InventoryEntry> {
+    return this.inventory();
+  }
+
+  importEntries(data: Record<string, InventoryEntry>, append: boolean) {
+    const next = append ? { ...this.inventory(), ...data } : { ...data };
+    this.inventory.set(next);
+    save(next);
+  }
 }

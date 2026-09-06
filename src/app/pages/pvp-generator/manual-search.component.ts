@@ -8,6 +8,7 @@ import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-ge
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { StateService } from '../../services/state.service';
 import { NotifService } from '../../services/notif.service';
+import { ModalComponent } from '../../shared/modal.component';
 import { buildFeedRows, NivelMode as NivelModeService, NIVEL_SUFFIX, applyFormat, applyFormatGrouped, feedId, FeedFormat, discriminantPrefixes } from '../../services/pvp-generator/pvp-exporter.service';
 
 interface ParsedItem {
@@ -42,7 +43,7 @@ interface GroupBlock {
 @Component({
   selector: 'app-manual-search',
   standalone: true,
-  imports: [FormsModule, DragDropModule],
+  imports: [FormsModule, DragDropModule, ModalComponent],
   styles: [`
     .manual-search { display: flex; flex-direction: column; gap: 16px; }
     .search-section { position: relative; }
@@ -1446,18 +1447,31 @@ interface GroupBlock {
       }
 
       <!-- Actions -->
-      @if (pendingFeeds().length > 0) {
-        <div class="manual-actions">
+      <div class="manual-actions" style="margin-top:8px">
+        <button class="btn" (click)="openPaste()">&#128196; Import JSON</button>
+        @if (pendingFeeds().length > 0) {
           <span class="bm-footer-count">{{ totalExpanded }} feeds listos</span>
           @if (selectedFeeds().size > 0) {
             <button class="btn btn-danger" (click)="deleteSelectedFeeds()">Eliminar ({{ selectedFeeds().size }})</button>
           }
+          <button class="btn" (click)="doExport()">&#8595; Export JSON</button>
           <button class="btn" (click)="clearList()">Limpiar lista</button>
           <button class="btn btn-accent bm-add-btn" (click)="addToFeeds()">Agregar a Feeds</button>
-        </div>
-      }
+        }
+      </div>
 
     </div>
+
+    <!-- Modal Import JSON -->
+    <app-modal [open]="pasteOpen()" title="Importar JSON - Busqueda Manual" (closed)="pasteOpen.set(false)">
+      <label>Pega tu JSON aqui (array de ManualFeed)</label>
+      <textarea [(ngModel)]="pasteText" rows="10" placeholder="[...]" style="font-family:var(--mono);font-size:12px;margin-top:6px"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-accent" (click)="doPaste(false)">Reemplazar</button>
+        <button class="btn" (click)="doPaste(true)">Agregar</button>
+        <button class="btn" (click)="pasteOpen.set(false)">Cancelar</button>
+      </div>
+    </app-modal>
 
     <!-- Modal detalle inventario -->
     @if (invDetailDex()) {
@@ -2334,6 +2348,31 @@ export class ManualSearchComponent implements AfterViewInit {
   clearList() {
     this.pendingFeeds.set([]);
     this.ivGroupOrder.set([]);
+  }
+
+  pasteOpen = signal(false);
+  pasteText = '';
+
+  openPaste() { this.pasteText = ''; this.pasteOpen.set(true); }
+
+  doPaste(append: boolean) {
+    let parsed: ManualFeed[];
+    try { parsed = JSON.parse(this.pasteText.trim()); } catch { this.notif.show('JSON invalido', false); return; }
+    if (!Array.isArray(parsed)) { this.notif.show('Debe ser un array', false); return; }
+    this.pendingFeeds.set(append ? [...this.pendingFeeds(), ...parsed] : parsed);
+    this.pasteOpen.set(false);
+    this.notif.show(parsed.length + ' feeds ' + (append ? 'agregados' : 'importados'));
+  }
+
+  doExport() {
+    const data = this.pendingFeeds();
+    if (!data.length) { this.notif.show('No hay feeds para exportar', false); return; }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'busqueda-manual.json';
+    a.click();
+    this.notif.show(data.length + ' feeds exportados');
   }
 
   addFeedToInventory(feed: ManualFeed) {

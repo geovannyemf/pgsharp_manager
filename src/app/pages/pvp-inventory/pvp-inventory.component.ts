@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
 import { PvpManualSearchService } from '../../services/pvp-generator/pvp-manual-search.service';
 import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
+import { NotifService } from '../../services/notif.service';
+import { ModalComponent } from '../../shared/modal.component';
 
 interface SelectedPokemon { dex: number; name: string; }
 type SortCol = 'name' | 'cp' | 'rank' | 'level';
@@ -14,7 +16,7 @@ const LIGA_LABELS: Record<Liga, string> = { GL: 'Gran Liga', UL: 'Ultra', ML: 'M
 @Component({
   selector: 'app-pvp-inventory',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, ModalComponent],
   templateUrl: './pvp-inventory.component.html',
   styleUrls: ['./pvp-inventory.component.css'],
 })
@@ -25,6 +27,7 @@ export class PvpInventoryComponent implements OnChanges {
   readonly svc = inject(PvpInventoryService);
   readonly manualSearch = inject(PvpManualSearchService);
   readonly counts = this.svc.countByLiga;
+  private readonly notif = inject(NotifService);
 
   readonly LIGAS = LIGAS;
   readonly LIGA_LABELS = LIGA_LABELS;
@@ -242,4 +245,29 @@ export class PvpInventoryComponent implements OnChanges {
   }
 
   remove(key: string) { this.svc.remove(key); }
+
+  pasteOpen = signal(false);
+  pasteText = '';
+
+  openPaste() { this.pasteText = ''; this.pasteOpen.set(true); }
+
+  doPaste(append: boolean) {
+    let parsed: Record<string, InventoryEntry>;
+    try { parsed = JSON.parse(this.pasteText.trim()); } catch { this.notif.show('JSON invalido', false); return; }
+    if (typeof parsed !== 'object' || Array.isArray(parsed)) { this.notif.show('Debe ser un objeto Record', false); return; }
+    this.svc.importEntries(parsed, append);
+    this.pasteOpen.set(false);
+    const count = Object.keys(parsed).length;
+    this.notif.show(count + ' entradas ' + (append ? 'agregadas' : 'importadas'));
+  }
+
+  doExport() {
+    const data = this.svc.exportEntries();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'inventario.json';
+    a.click();
+    this.notif.show(Object.keys(data).length + ' entradas exportadas');
+  }
 }

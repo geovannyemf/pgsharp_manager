@@ -31,7 +31,7 @@ interface BatchItemState {
 type GroupCriterion = 'liga' | 'dist' | 'pkmn' | 'nivel';
 type SortField = 'name' | 'rank' | 'km' | 'dex' | 'ivs' | 'none';
 
-interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: string; levelMode?: 'base' | 'mid' | 'max'; lvmax?: number; levelMin?: number; groupCount?: number; groupedFeeds?: ManualFeed[]; }
+interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: string; displayId?: string; levelMode?: 'base' | 'mid' | 'max'; lvmax?: number; levelMin?: number; groupCount?: number; groupedFeeds?: ManualFeed[]; }
 
 interface GroupBlock {
   key: string;
@@ -1158,7 +1158,7 @@ interface GroupBlock {
                       [class.badge-ml]="row.feed.league === 'ML'">
                       {{ row.feed.league }}
                     </span>
-                    <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
+                    <span class="manual-feed-name">{{ row.label }}<span class="opt-id"> #{{ row.displayId }}</span></span>
                     <span class="manual-evo-chain">
                       <span class="iv-group-badge" (click)="$event.stopPropagation(); toggleGroupExpand(row.rowId!)">x{{ row.groupCount }} pokemon {{ expandedGroups().has(row.rowId!) ? '▲' : '▼' }}</span>
                     </span>
@@ -1241,7 +1241,7 @@ interface GroupBlock {
                       [class.badge-ml]="row.feed.league === 'ML'">
                       {{ row.feed.league }}
                     </span>
-                    <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
+                    <span class="manual-feed-name">{{ row.label }}<span class="opt-id"> #{{ row.displayId }}</span></span>
                     <span class="manual-evo-chain">
                       @for (d of row.feed.evolutionChain; track d; let last = $last) {
                         <span [class.evo-current]="d === row.feed.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
@@ -1322,7 +1322,7 @@ interface GroupBlock {
                               [class.badge-ml]="row.feed.league === 'ML'">
                               {{ row.feed.league }}
                             </span>
-                            <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
+                            <span class="manual-feed-name">{{ row.label }}<span class="opt-id"> #{{ row.displayId }}</span></span>
                             <span class="manual-evo-chain">
                               <span class="iv-group-badge" (click)="$event.stopPropagation(); toggleGroupExpand(row.rowId!)">x{{ row.groupCount }} pokemon {{ expandedGroups().has(row.rowId!) ? '▲' : '▼' }}</span>
                             </span>
@@ -1405,7 +1405,7 @@ interface GroupBlock {
                               [class.badge-ml]="row.feed.league === 'ML'">
                               {{ row.feed.league }}
                             </span>
-                            <span class="manual-feed-name">{{ row.label.slice(0, row.label.lastIndexOf(' #')) }}<span class="opt-id"> #{{ row.rowId }}</span></span>
+                            <span class="manual-feed-name">{{ row.label }}<span class="opt-id"> #{{ row.displayId }}</span></span>
                             <span class="manual-evo-chain">
                               @for (d of row.feed.evolutionChain; track d; let last = $last) {
                                 <span [class.evo-current]="d === row.feed.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
@@ -2057,7 +2057,7 @@ export class ManualSearchComponent implements AfterViewInit {
           const id = stableId([f.dex, f.league, dist, mode]);
           rows.push({
             feed: f, dist,
-            label: makeName(f.pokemonName, f.league, f.rank, dist, mode) + ` #${id}`,
+            label: makeName(f.pokemonName, f.league, f.rank, dist, mode),
             rowId: id,
             levelMode: mode, lvmax: lvMax, levelMin: lvMin,
           });
@@ -2096,13 +2096,15 @@ export class ManualSearchComponent implements AfterViewInit {
           levelMode: rep.levelMode,
           lvmax: isGroup ? minLvmax : rep.lvmax,
           levelMin: isGroup ? minLevelMin : rep.levelMin,
-          label: baseName + ` #${id}`,
+          label: baseName,
           rowId: id,
           groupCount: isGroup ? g.length : undefined,
           groupedFeeds: isGroup ? g.map(r => r.feed) : undefined,
         };
       });
     }
+
+    rows.forEach((r, i) => { r.displayId = String(i + 1).padStart(2, '0'); });
 
     if (criteria.size === 0) {
       return [{ key: '__all__', label: '', rows: this.sortRows(rows, field, dir) }];
@@ -2360,7 +2362,7 @@ export class ManualSearchComponent implements AfterViewInit {
         const feeds = row.groupedFeeds ?? [row.feed];
         const pokemons = [...new Set(feeds.flatMap(f => f.feedData.pokemons as number[]))];
         this.state.addFeed({
-          name: row.label, pokemons, checkAll: false,
+          name: row.displayId ? `${row.label} #${row.displayId}` : row.label, pokemons, checkAll: false,
           level: row.levelMin ?? 1, lvmax: row.lvmax ?? row.feed.feedData.lvmax,
           minIV: 0, maxIV: 100, onlyShiny: false, attrMode: 1,
           minatk: row.feed.feedData.minAtk,

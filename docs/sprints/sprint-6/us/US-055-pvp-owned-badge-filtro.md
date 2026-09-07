@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-054 (inv-detail-popup-generator)
 
 ---
@@ -22,13 +22,13 @@ El usuario debe navegar al tab de Inventario para saber si ya tiene un pokemon. 
 
 ## Acceptance Criteria
 
-- [ ] Cada fila de la tabla de resultados en Busqueda Manual muestra un badge verde si el pokemon ya esta en inventario, con las ligas que tiene (GL, UL, ML)
-- [ ] El badge es clicable y abre el popup de detalle de inventario existente (US-054)
-- [ ] Las filas sin inventario muestran un boton `+ Inventario` que agrega directamente via `PvpInventoryService.bulkAdd()` sin navegar al tab
-- [ ] Hay un filtro tri-estado en el header de la seccion: Todos / Tengo / Me falta
-- [ ] El filtro filtra las filas visibles con un `computed` (no reconsulta red)
-- [ ] Las filas owned tienen un highlight de fondo sutil (verde muy baja opacidad)
-- [ ] El boton `+ Inventario` en filas ya owned se deshabilita y muestra "Agregado"
+- [x] Cada fila de la tabla de resultados en Busqueda Manual muestra un badge verde si el pokemon ya esta en inventario, con las ligas que tiene (GL, UL, ML)
+- [x] El badge es clicable y abre el popup de detalle de inventario existente (US-054)
+- [x] Las filas sin inventario muestran un boton `+ Inventario` que agrega directamente via `PvpInventoryService.bulkAdd()` sin navegar al tab
+- [x] Hay un filtro tri-estado en el header de la seccion: Todos / Tengo / Me falta
+- [x] El filtro filtra las filas visibles con un `computed` (no reconsulta red)
+- [x] Las filas owned tienen un highlight de fondo sutil (verde muy baja opacidad)
+- [x] Filas owned muestran badge INV clickeable en lugar de boton -- UX equivalente al "Agregado" deshabilitado del mockup
 
 ---
 

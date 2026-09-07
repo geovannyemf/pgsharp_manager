@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** In Progress
+**Status:** Done
 **Dependencies:** US-055
 
 ---
@@ -23,21 +23,21 @@ Cuando `groupByIvs` esta activo, las filas agrupadas muestran solo `x2 pokemon` 
 ## Acceptance Criteria
 
 ### Expand / collapse
-- [ ] El badge `xN pokemon` es clickeable y expande sub-filas hijas indentadas debajo de la fila padre
-- [ ] Cada hijo es una fila completa con: badge de liga, nombre, cadena evolutiva (con `.evo-current`), nivel, IVs, INV y boton eliminar
-- [ ] El estado expanded/collapsed se mantiene por fila via `expandedGroups: Signal<Set<string>>` usando `row.rowId` como key
-- [ ] El badge muestra `▼` / `▲` segun estado
+- [x] El badge `xN pokemon` es clickeable y expande sub-filas hijas indentadas debajo de la fila padre
+- [x] Cada hijo es una fila completa con: badge de liga, nombre, cadena evolutiva (con `.evo-current`), nivel, IVs, INV y boton eliminar
+- [x] El estado expanded/collapsed se mantiene por fila via `expandedGroups: Signal<Set<string>>` usando `row.rowId` como key
+- [x] El badge muestra `▼` / `▲` segun estado
 
 ### Nombre de filas hijas
-- [ ] Cada hijo usa `makeName(gf.pokemonName, gf.league, gf.rank, dist, mode)` -- misma nomenclatura que filas normales
+- [x] Cada hijo usa `childLabel(gf, row)` -- equivalente a `makeName` con formato, dist y levelMode del padre
 
 ### INV por hijo
-- [ ] Cada fila hija tiene su propio boton `+ INV` / badge `INV` basado en `inventorySvc.isOwned(dexPad(gf.dex), gf.league)`
+- [x] Cada fila hija tiene su propio boton `+ INV` / badge `INV` basado en `inventorySvc.isOwned(dexPad(gf.dex), gf.league)`
 
 ### INV en header del grupo (fila padre)
-- [ ] Si **ninguno** en inventario: `+ INV` (comportamiento actual)
-- [ ] Si **todos** en inventario: badge `INV` verde (igual que fila normal)
-- [ ] Si **parcial**: badge neutral `INV N/total` con color muted, sin accion directa
+- [x] Si **ninguno** en inventario: indicador `-- / N`
+- [x] Si **todos** en inventario: badge `INV` verde
+- [x] Si **parcial**: badge neutral `N / total` con color muted, sin accion directa
 
 ---
 

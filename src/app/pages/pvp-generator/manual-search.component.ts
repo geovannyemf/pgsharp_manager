@@ -83,8 +83,75 @@ interface GroupBlock {
       border-radius: 8px;
     }
     .manual-pending-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .inv-toolbar { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border); padding:10px 0 8px; margin-bottom:4px; }
-    .inv-toolbar-label { font-family:var(--mono); font-size:9px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); }
+    /* ── TOOLBAR: 2 filas ── */
+    /* fila 1: stats + acciones */
+    .inv-toolbar-stats {
+      display: flex; align-items: center;
+      height: 36px; margin: 0 -16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      gap: 0; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .inv-toolbar-stats::-webkit-scrollbar { display: none; }
+    /* fila 2: controles */
+    .inv-toolbar {
+      display: flex; align-items: center;
+      height: 40px; margin: 0 -16px;
+      background: var(--surface2);
+      border-bottom: 2px solid var(--border);
+      padding: 0 16px;
+      gap: 0; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .inv-toolbar::-webkit-scrollbar { display: none; }
+    /* divisor entre zonas */
+    .inv-toolbar-divider { width:1px; height:20px; background:var(--border2); flex-shrink:0; margin:0 10px; }
+    /* separador fino dentro de zona filtrar */
+    .inv-toolbar-fsep { width:1px; height:12px; background:var(--border); flex-shrink:0; margin:0 4px; opacity:.5; }
+    /* label de zona */
+    .inv-toolbar-label { font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:1.4px; text-transform:uppercase; color:var(--muted); white-space:nowrap; margin-right:6px; flex-shrink:0; opacity:.7; }
+    /* stats: numero bold con color */
+    .tb-stat-num { font-family:var(--mono); font-size:13px; font-weight:800; letter-spacing:.5px; white-space:nowrap; flex-shrink:0; }
+    .tb-stat-lbl { font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); white-space:nowrap; flex-shrink:0; margin-left:4px; }
+    .tb-stat-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; margin-right:4px; }
+    .tb-stat-dot.gl { background:#ff3d6b; box-shadow:0 0 4px rgba(255,61,107,.5); }
+    .tb-stat-dot.ul { background:#00e5ff; box-shadow:0 0 4px rgba(0,229,255,.5); }
+    .tb-stat-dot.ml { background:#c6a500; box-shadow:0 0 4px rgba(198,165,0,.5); }
+    .tb-stat-dot.inv { background:var(--success); box-shadow:0 0 4px rgba(0,230,118,.4); }
+    .tb-stat-dot.noinv { background:var(--border2); }
+    .tb-stat-sep { width:1px; height:14px; background:var(--border2); flex-shrink:0; margin:0 10px; opacity:.5; }
+    /* chip neutro -- agrupar y ordenar */
+    .tz-chip { font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:3px 9px; border-radius:100px; border:1px solid transparent; background:none; color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; flex-shrink:0; }
+    .tz-chip:hover { color:var(--text); border-color:var(--border); background:rgba(255,255,255,.03); }
+    .tz-chip.active { background:var(--surface3); border-color:var(--border2); color:var(--text); }
+    /* chip de liga en filtrar */
+    .tb-lg-pill { display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:3px 9px; border-radius:100px; border:1px solid transparent; background:none; color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; flex-shrink:0; }
+    .tb-lg-pill:hover { border-color:var(--border); color:var(--text); }
+    .tb-lg-dot { width:5px; height:5px; border-radius:50%; background:currentColor; flex-shrink:0; opacity:.5; transition:opacity .12s, box-shadow .12s; }
+    .tb-lg-pill.pill-gl.pill-on { border-color:rgba(255,61,107,.55); background:rgba(255,61,107,.07); color:rgba(255,100,130,.9); }
+    .tb-lg-pill.pill-gl.pill-on .tb-lg-dot { opacity:1; box-shadow:0 0 5px rgba(255,61,107,.6); }
+    .tb-lg-pill.pill-ul.pill-on { border-color:rgba(0,229,255,.45); background:rgba(0,229,255,.07); color:rgba(80,220,240,.9); }
+    .tb-lg-pill.pill-ul.pill-on .tb-lg-dot { opacity:1; box-shadow:0 0 5px rgba(0,229,255,.6); }
+    .tb-lg-pill.pill-ml.pill-on { border-color:rgba(198,165,0,.50); background:rgba(198,165,0,.07); color:rgba(200,170,60,.9); }
+    .tb-lg-pill.pill-ml.pill-on .tb-lg-dot { opacity:1; box-shadow:0 0 5px rgba(198,165,0,.5); }
+    /* chip inventario con/sin */
+    .inv-chip { display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:3px 9px; border-radius:100px; border:1px solid transparent; background:none; color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; flex-shrink:0; }
+    .inv-chip:hover { border-color:var(--border); color:var(--text); }
+    .inv-chip.active.has  { border-color:rgba(0,230,118,.45); background:rgba(0,230,118,.07); color:rgba(0,230,118,.9); }
+    .inv-chip.active.nope { border-color:rgba(255,145,0,.4);  background:rgba(255,145,0,.07);  color:rgba(255,145,0,.9); }
+    /* dropdown nombrar */
+    .tz-select { appearance:none; -webkit-appearance:none; background:var(--surface3); border:1px solid var(--border2); border-radius:6px; color:var(--text); font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:3px 22px 3px 9px; cursor:pointer; outline:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%235c6385'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 7px center; transition:border-color .12s; flex-shrink:0; }
+    .tz-select:hover { border-color:var(--accent); }
+    .tz-select option { background:var(--surface2); color:var(--text); }
+    /* acciones a la derecha (fila 1) */
+    .inv-toolbar-right { display:flex; align-items:center; gap:6px; margin-left:auto; flex-shrink:0; }
+    .tb-action-btn { display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; padding:4px 12px; border-radius:6px; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; }
+    .tb-action-btn:hover { border-color:var(--border2); color:var(--text); background:var(--surface3); }
+    .tb-action-btn svg { width:10px; height:10px; opacity:.6; flex-shrink:0; }
+    .tb-action-btn:hover svg { opacity:1; }
     .manual-pending-label {
       font-size: 11px;
       font-family: var(--mono);
@@ -151,9 +218,6 @@ interface GroupBlock {
     .inv-col-add-btn:hover { border-color:rgba(0,230,118,.5); color:rgba(0,230,118,.9); background:rgba(0,230,118,.07); }
     .filter-mode-pills { display:flex; gap:5px; align-items:center; margin-left:10px; }
     .filter-mode-pill { font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; padding:3px 10px; border-radius:100px; border:1px solid var(--border); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .15s; white-space:nowrap; }
-    .filter-mode-pill.active { border-color:var(--accent2); color:var(--accent2); background:rgba(0,229,255,.07); }
-    .filter-mode-pill--owned.active { border-color:rgba(0,230,118,.5); color:rgba(0,230,118,.9); background:rgba(0,230,118,.08); }
-    .filter-mode-pill--missing.active { border-color:var(--accent); color:var(--accent); background:rgba(255,61,107,.06); }
     .highlight-row { border-color:rgba(0,230,118,.22) !important; background:rgba(0,230,118,.025) !important; }
     .manual-feed-name { flex: 1; font-size: 13px; }
     .manual-evo-chain { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 220px; flex-shrink: 0; text-align: left; white-space: normal; word-break: break-word; display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
@@ -461,14 +525,6 @@ interface GroupBlock {
     }
     .feeds-header-left { display: flex; align-items: center; gap: 8px; }
     .feeds-header-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-    .feeds-group-label {
-      font-size: 10px;
-      font-family: var(--mono);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
     .league-chips { display: flex; gap: 6px; flex-wrap: wrap; }
     .league-chip {
       font-family: var(--mono);
@@ -682,7 +738,6 @@ interface GroupBlock {
       color: var(--muted); transition: background 0.15s, color 0.15s;
       user-select: none;
     }
-    .group-chip.active { background: var(--accent-soft, rgba(108,99,255,0.12)); color: var(--accent); border-color: var(--accent); }
     .group-header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 5px 8px; margin-bottom: 4px; margin-top: 10px;
@@ -1064,87 +1119,118 @@ interface GroupBlock {
           </div>
         }
 
-      <!-- Toolbar siempre visible -->
-      <div class="inv-toolbar">
-        <span class="inv-toolbar-label">Feeds a agregar</span>
-        <div style="display:flex;gap:6px">
-          <button class="btn btn-sm" (click)="openPaste()">&#8593; Import JSON</button>
-          @if (pendingFeeds().length > 0) {
-            <button class="btn btn-sm" (click)="doExport()">&#8595; Export JSON</button>
-          }
+      <!-- FILA 1: stats + acciones -->
+      <div class="inv-toolbar-stats">
+        <!-- conteo total -->
+        <span class="tb-stat-num" style="color:var(--text)">{{ totalExpanded }}</span>
+        <span class="tb-stat-lbl">feeds</span>
+        <div class="tb-stat-sep"></div>
+        <!-- inventario -->
+        <span class="tb-stat-dot inv"></span>
+        <span class="tb-stat-num" style="color:var(--success)">{{ ownedCount() }}</span>
+        <span class="tb-stat-lbl">inventario</span>
+        <span style="margin-left:10px;display:inline-flex;align-items:center;gap:4px">
+          <span class="tb-stat-dot noinv"></span>
+          <span class="tb-stat-num" style="color:var(--muted)">{{ missingCount() }}</span>
+          <span class="tb-stat-lbl">sin inv.</span>
+        </span>
+        <div class="tb-stat-sep"></div>
+        <!-- por liga -->
+        <span class="tb-stat-dot gl"></span>
+        <span class="tb-stat-num" style="color:rgba(255,100,130,.9)">{{ leagueCount('GL') }}</span>
+        <span class="tb-stat-lbl">GL</span>
+        <span style="margin-left:10px;display:inline-flex;align-items:center;gap:4px">
+          <span class="tb-stat-dot ul"></span>
+          <span class="tb-stat-num" style="color:rgba(80,220,240,.9)">{{ leagueCount('UL') }}</span>
+          <span class="tb-stat-lbl">UL</span>
+        </span>
+        <span style="margin-left:10px;display:inline-flex;align-items:center;gap:4px">
+          <span class="tb-stat-dot ml"></span>
+          <span class="tb-stat-num" style="color:rgba(200,170,60,.9)">{{ leagueCount('ML') }}</span>
+          <span class="tb-stat-lbl">ML</span>
+        </span>
+        <!-- acciones siempre visibles -->
+        <div class="inv-toolbar-right">
+          <button class="tb-action-btn" (click)="openPaste()">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
+            Import
+          </button>
+          <button class="tb-action-btn" [disabled]="pendingFeeds().length === 0" (click)="doExport()">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/></svg>
+            Export
+          </button>
         </div>
       </div>
 
-      <!-- Feeds pendientes con agrupar en el header -->
+      <!-- FILA 2: controles -->
+      <div class="inv-toolbar">
+
+        <!-- AGRUPAR: multi-toggle neutro -->
+        <span class="inv-toolbar-label">Agrupar</span>
+        <button class="tz-chip" [class.active]="groupBy().has('liga')"  (click)="toggleGroupBy('liga')">Liga</button>
+        <button class="tz-chip" [class.active]="groupBy().has('dist')"  (click)="toggleGroupBy('dist')">Dist.</button>
+        <button class="tz-chip" [class.active]="groupBy().has('pkmn')"  (click)="toggleGroupBy('pkmn')">Pokemon</button>
+        <button class="tz-chip" [class.active]="groupBy().has('nivel')" (click)="toggleGroupBy('nivel')">Nivel</button>
+
+        <div class="inv-toolbar-divider"></div>
+
+        <!-- ORDENAR: exclusivo neutro -->
+        <span class="inv-toolbar-label">Ordenar</span>
+        <button class="tz-chip" [class.active]="sortBy() === 'name'" (click)="setSort('name')">Nombre</button>
+        <button class="tz-chip" [class.active]="sortBy() === 'rank'" (click)="setSort('rank')">Rank</button>
+        <button class="tz-chip" [class.active]="sortBy() === 'km'"   (click)="setSort('km')">KM</button>
+        <button class="tz-chip" [class.active]="sortBy() === 'dex'"  (click)="setSort('dex')">Dex</button>
+        <button class="tz-chip" [class.active]="sortBy() === 'ivs'"  (click)="setSort('ivs')">IVs</button>
+
+        <div class="inv-toolbar-divider"></div>
+
+        <!-- FILTRAR: inventario (semantico) + liga (color de liga) -->
+        <span class="inv-toolbar-label">Filtrar</span>
+        <button class="inv-chip has" [class.active]="filterInv().has('owned')"   (click)="toggleFilterInv('owned')">Con inv.</button>
+        <button class="inv-chip nope" [class.active]="filterInv().has('missing')" (click)="toggleFilterInv('missing')">Sin inv.</button>
+        <span class="inv-toolbar-fsep"></span>
+        <span class="tb-lg-pill pill-gl" [class.pill-on]="activeLeagues().has('GL')" (click)="toggleLeague('GL')">
+          <span class="tb-lg-dot"></span>GL
+        </span>
+        <span class="tb-lg-pill pill-ul" [class.pill-on]="activeLeagues().has('UL')" (click)="toggleLeague('UL')">
+          <span class="tb-lg-dot"></span>UL
+        </span>
+        <span class="tb-lg-pill pill-ml" [class.pill-on]="activeLeagues().has('ML')" (click)="toggleLeague('ML')">
+          <span class="tb-lg-dot"></span>ML
+        </span>
+
+        <div class="inv-toolbar-divider"></div>
+
+        <!-- NOMBRAR: dropdown -->
+        <span class="inv-toolbar-label">Nombrar</span>
+        <select class="tz-select" [value]="feedFormat()" (change)="feedFormat.set($any($event.target).value)">
+          @for (opt of formatOpts; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+
+      </div>
+
+      <!-- Header de tabla siempre visible -->
+      @if (pendingFeeds().length > 0) {
+        <div class="feed-table-header">
+          <span class="col-chk"><button class="chk" [class.chk-on]="allFeedsSelected()" (click)="toggleAllFeeds()" title="Seleccionar todos"></button></span>
+          <span class="col-drag"></span>
+          <span class="col-liga">Liga</span>
+          <span class="col-feed">Feed</span>
+          <span class="col-evo evo-header" (click)="evoExpanded.set(!evoExpanded())">
+            Evo chain <span class="evo-toggle">{{ evoExpanded() ? '[-]' : '[+]' }}</span>
+          </span>
+          <span class="col-level">Nivel</span>
+          <span class="col-ivs">IVs</span>
+          <span class="col-inv-hdr">INV</span>
+          <span class="col-actions"></span>
+        </div>
+      }
+
+      <!-- Feeds pendientes -->
       @if (pendingFeeds().length > 0) {
         <div class="manual-pending">
-          <div class="feeds-header">
-            <div class="feeds-header-left">
-              <span class="manual-pending-label">Feeds a agregar</span>
-              <span class="manual-pending-count">{{ totalExpanded }}</span>
-              <div class="filter-mode-pills">
-                <button class="filter-mode-pill" [class.active]="filterMode() === 'all'" (click)="filterMode.set('all')">Todos</button>
-                <button class="filter-mode-pill filter-mode-pill--owned" [class.active]="filterMode() === 'owned'" (click)="filterMode.set('owned')">Tengo</button>
-                <button class="filter-mode-pill filter-mode-pill--missing" [class.active]="filterMode() === 'missing'" (click)="filterMode.set('missing')">Me falta</button>
-              </div>
-            </div>
-            <div class="sort-header">
-              <button class="sort-btn" [class.active]="sortBy() === 'name'" (click)="setSort('name')">
-                Pokemon <span class="sort-arrow">{{ sortBy() === 'name' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
-              </button>
-              <button class="sort-btn" [class.active]="sortBy() === 'rank'" (click)="setSort('rank')">
-                Rank <span class="sort-arrow">{{ sortBy() === 'rank' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
-              </button>
-              <button class="sort-btn" [class.active]="sortBy() === 'km'" (click)="setSort('km')">
-                Km <span class="sort-arrow">{{ sortBy() === 'km' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
-              </button>
-              <button class="sort-btn" [class.active]="sortBy() === 'dex'" (click)="setSort('dex')">
-                #Dex <span class="sort-arrow">{{ sortBy() === 'dex' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
-              </button>
-              <button class="sort-btn" [class.active]="sortBy() === 'ivs'" (click)="setSort('ivs')">
-                IVs <span class="sort-arrow">{{ sortBy() === 'ivs' ? (sortDir() === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;' }}</span>
-              </button>
-            </div>
-            <div class="feeds-header-right">
-
-              <span class="feeds-group-label">Agrupar:</span>
-              <span class="group-chip" [class.active]="groupBy().has('liga')" (click)="toggleGroupBy('liga')">Liga</span>
-              <span class="group-chip" [class.active]="groupBy().has('dist')" (click)="toggleGroupBy('dist')">Dist.</span>
-              <span class="group-chip" [class.active]="groupBy().has('pkmn')" (click)="toggleGroupBy('pkmn')">Pokemon</span>
-              <span class="group-chip" [class.active]="groupBy().has('nivel')" (click)="toggleGroupBy('nivel')">Nivel</span>
-            </div>
-          </div>
-
-          <!-- Formato de nombre -->
-          <div class="format-panel">
-            <span class="format-panel-label">Formato</span>
-            <div class="format-opts">
-              @for (opt of formatOpts; track opt.value) {
-                <label class="format-opt" [class.format-opt--active]="feedFormat() === opt.value">
-                  <input type="radio" name="manualFeedFormat" [value]="opt.value"
-                    [checked]="feedFormat() === opt.value"
-                    (change)="feedFormat.set(opt.value)" />
-                  <span class="radio-dot"></span>
-                  {{ opt.label }}
-                </label>
-              }
-            </div>
-          </div>
-
-          <!-- Header de tabla -->
-          <div class="feed-table-header">
-            <span class="col-chk"><button class="chk" [class.chk-on]="allFeedsSelected()" (click)="toggleAllFeeds()" title="Seleccionar todos"></button></span>
-            <span class="col-drag"></span>
-            <span class="col-liga">Liga</span>
-            <span class="col-feed">Feed</span>
-            <span class="col-evo evo-header" (click)="evoExpanded.set(!evoExpanded())">
-              Evo chain <span class="evo-toggle">{{ evoExpanded() ? '[-]' : '[+]' }}</span>
-            </span>
-            <span class="col-level">Nivel</span>
-            <span class="col-ivs">IVs</span>
-            <span class="col-inv-hdr">INV</span>
-            <span class="col-actions"></span>
-          </div>
 
           <!-- Sin agrupamiento: lista flat draggable -->
           @if (groupBy().size === 0) {
@@ -1632,6 +1718,7 @@ export class ManualSearchComponent implements AfterViewInit {
   selectedDistances = signal<number[]>([0]);
   readonly distanceOptions = [0, 5, 10, 50, 100];
   filterMode = signal<'all' | 'owned' | 'missing'>('all');
+  filterInv = signal<Set<'owned' | 'missing'>>(new Set());
   selectedFeeds = signal<Set<ManualFeed>>(new Set());
 
   toggleSelectFeed(feed: ManualFeed) {
@@ -1677,14 +1764,33 @@ export class ManualSearchComponent implements AfterViewInit {
   readonly hasSelection = computed(() => this.selectedFeeds().size > 0);
 
   readonly filteredFeeds = computed(() => {
-    const mode = this.filterMode();
+    const inv = this.filterInv();
     const feeds = this.pendingFeeds();
-    if (mode === 'all') return feeds;
+    if (inv.size === 0 || inv.size === 2) return feeds;
+    const wantOwned = inv.has('owned');
     return feeds.filter(f => {
       const owned = this.inventorySvc.isOwned(this.dexPad(f.dex), f.league);
-      return mode === 'owned' ? owned : !owned;
+      return wantOwned ? owned : !owned;
     });
   });
+
+  readonly ownedCount = computed(() =>
+    this.pendingFeeds().filter(f => this.inventorySvc.isOwned(this.dexPad(f.dex), f.league)).length
+  );
+
+  readonly missingCount = computed(() =>
+    this.pendingFeeds().filter(f => !this.inventorySvc.isOwned(this.dexPad(f.dex), f.league)).length
+  );
+
+  leagueCount(league: 'GL' | 'UL' | 'ML'): number {
+    return this.pendingFeeds().filter(f => f.league === league).length;
+  }
+
+  toggleFilterInv(val: 'owned' | 'missing'): void {
+    const s = new Set(this.filterInv());
+    s.has(val) ? s.delete(val) : s.add(val);
+    this.filterInv.set(s);
+  }
 
   importText = signal('');
   importDropdownOpen = signal(false);

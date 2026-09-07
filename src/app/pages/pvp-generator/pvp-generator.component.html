@@ -78,6 +78,11 @@
         (importJson)="openImport()"
       ></app-json-output>
     }
+    @if (currentJsonData().length === 0) {
+      <div style="display:flex;justify-content:center;padding:12px 0">
+        <button class="btn" (click)="openImport()">&#8593; Import JSON</button>
+      </div>
+    }
   }
 
   <app-modal [open]="pasteOpen()" title="Importar JSON de rankings" (closed)="pasteOpen.set(false)">

@@ -1212,7 +1212,7 @@ interface GroupBlock {
                             [class.badge-ml]="gf.league === 'ML'">
                             {{ gf.league }}
                           </span>
-                          <span class="manual-feed-name">{{ gf.pokemonName }}</span>
+                          <span class="manual-feed-name">{{ childLabel(gf, row) }}</span>
                           <span class="manual-evo-chain">
                             @for (d of gf.evolutionChain; track d; let last = $last) {
                               <span [class.evo-current]="d === gf.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
@@ -1285,6 +1285,7 @@ interface GroupBlock {
           }
 
           <!-- Con agrupamiento: drop list por grupo + drop list de grupos -->
+
           @if (groupBy().size > 0) {
             <div
               cdkDropList
@@ -1376,7 +1377,7 @@ interface GroupBlock {
                                     [class.badge-ml]="gf.league === 'ML'">
                                     {{ gf.league }}
                                   </span>
-                                  <span class="manual-feed-name">{{ gf.pokemonName }}</span>
+                                  <span class="manual-feed-name">{{ childLabel(gf, row) }}</span>
                                   <span class="manual-evo-chain">
                                     @for (d of gf.evolutionChain; track d; let last = $last) {
                                       <span [class.evo-current]="d === gf.dex">{{ getName(d) }}</span>@if (!last) { <span class="evo-sep"> > </span> }
@@ -1719,6 +1720,13 @@ export class ManualSearchComponent implements AfterViewInit {
 
   groupOwnedCount(feeds: ManualFeed[]): number {
     return feeds.filter(f => this.inventorySvc.isOwned(this.dexPad(f.dex), f.league)).length;
+  }
+
+  childLabel(gf: ManualFeed, row: FeedRow): string {
+    const fmt = this.feedFormat();
+    const n = NIVEL_SUFFIX[row.levelMode!];
+    const suffix = fmt === 'full' || fmt === 'km' ? `/${n}` : ` - ${n}`;
+    return applyFormat(gf.pokemonName, gf.league, gf.rank, row.dist, fmt) + suffix;
   }
 
   ngAfterViewInit() {

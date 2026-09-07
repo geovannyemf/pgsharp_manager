@@ -22,8 +22,8 @@ El toolbar de acciones JSON (Agregar a Feeds, kebab con Copiar/Descargar/Importa
 
 ## Acceptance Criteria
 
-- [ ] "Formato de nombre" solo visible cuando `currentJsonData().length > 0`
-- [ ] Toolbar con "+ Agregar a Feeds" y kebab solo visible cuando `currentJsonData().length > 0`
+- [x] "Formato de nombre" solo visible cuando `currentJsonData().length > 0`
+- [x] Toolbar con "+ Agregar a Feeds" y kebab solo visible cuando `currentJsonData().length > 0`
 - [ ] Cuando no hay datos, se muestra un boton discreto "Importar JSON" como unica accion disponible
 
 ---

@@ -22,11 +22,11 @@ Las rutas `/raw`, `/validate`, e `/import` existen en el router pero no tienen b
 
 ## Acceptance Criteria
 
-- [ ] Las rutas `/raw`, `/validate`, `/import` no existen en `app.routes.ts`
-- [ ] Los archivos `raw.component.ts`, `validate.component.ts`, `import.component.ts` son eliminados
-- [ ] `app.routes.ts` no tiene imports rotos
-- [ ] Navegar a `/raw`, `/validate`, `/import` redirige a `/favs` (o a ruta wildcard si existe)
-- [ ] Build Angular sin errores
+- [x] Las rutas `/raw`, `/validate`, `/import` no existen en `app.routes.ts`
+- [x] Los archivos `raw.component.ts`, `validate.component.ts`, `import.component.ts` son eliminados
+- [x] `app.routes.ts` no tiene imports rotos
+- [x] Navegar a `/raw`, `/validate`, `/import` redirige a `/favs` (o a ruta wildcard si existe)
+- [x] Build Angular sin errores
 
 ---
 

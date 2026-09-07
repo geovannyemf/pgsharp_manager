@@ -22,12 +22,12 @@ El PVP Generator ya permite exportar resultados como JSON. Sin embargo, no hay f
 
 ## Acceptance Criteria
 
-- [ ] Existe un boton "Importar JSON" visible en la UI del PVP Generator
-- [ ] Al pulsar, se abre un modal/panel con un textarea para pegar el JSON
-- [ ] El usuario puede elegir: reemplazar todo o agregar a lo existente
-- [ ] Si el JSON es invalido, se muestra error sin romper el estado actual
-- [ ] Si el JSON es valido, se carga el contenido y se muestra notificacion de exito
-- [ ] El estado actual del generator (ligas, configuracion) no se pierde al abrir el panel
+- [x] Existe un boton "Importar JSON" visible en la UI del PVP Generator
+- [x] Al pulsar, se abre un modal/panel con un textarea para pegar el JSON
+- [x] El usuario puede elegir: reemplazar todo o agregar a lo existente
+- [x] Si el JSON es invalido, se muestra error sin romper el estado actual
+- [x] Si el JSON es valido, se carga el contenido y se muestra notificacion de exito
+- [x] El estado actual del generator (ligas, configuracion) no se pierde al abrir el panel
 
 ---
 

@@ -19,9 +19,7 @@ src/app/
 │   ├── favs.component.ts     # CRUD favoritos
 │   ├── feeds.component.ts    # CRUD feeds de pokémon
 │   ├── raids.component.ts    # CRUD raids
-│   ├── quests.component.ts   # CRUD misiones
-│   ├── import.component.ts   # Importar JSON externo
-│   └── raw.component.ts      # Ver JSON raw del estado
+│   └── quests.component.ts   # CRUD misiones
 │
 ├── shared/
 │   ├── pokemon-picker.component.ts  # Selector de pokémon con autocompletado

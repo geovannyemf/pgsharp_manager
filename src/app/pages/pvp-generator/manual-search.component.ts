@@ -83,6 +83,8 @@ interface GroupBlock {
       border-radius: 8px;
     }
     .manual-pending-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .inv-toolbar { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border); padding:10px 0 8px; margin-bottom:4px; }
+    .inv-toolbar-label { font-family:var(--mono); font-size:9px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); }
     .manual-pending-label {
       font-size: 11px;
       font-family: var(--mono);
@@ -1062,6 +1064,17 @@ interface GroupBlock {
           </div>
         }
 
+      <!-- Toolbar siempre visible -->
+      <div class="inv-toolbar">
+        <span class="inv-toolbar-label">Feeds a agregar</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" (click)="openPaste()">&#8593; Import JSON</button>
+          @if (pendingFeeds().length > 0) {
+            <button class="btn btn-sm" (click)="doExport()">&#8595; Export JSON</button>
+          }
+        </div>
+      </div>
+
       <!-- Feeds pendientes con agrupar en el header -->
       @if (pendingFeeds().length > 0) {
         <div class="manual-pending">
@@ -1093,6 +1106,7 @@ interface GroupBlock {
               </button>
             </div>
             <div class="feeds-header-right">
+
               <span class="feeds-group-label">Agrupar:</span>
               <span class="group-chip" [class.active]="groupBy().has('liga')" (click)="toggleGroupBy('liga')">Liga</span>
               <span class="group-chip" [class.active]="groupBy().has('dist')" (click)="toggleGroupBy('dist')">Dist.</span>
@@ -1441,20 +1455,18 @@ interface GroupBlock {
         </div>
       } @else if (!isLoading()) {
         <div class="manual-empty">
-          <div style="font-size:28px;opacity:0.4;margin-bottom:8px">&#128049;</div>
+          <div style="font-size:28px;opacity:0.4;margin-bottom:8px">&#9776;</div>
           <div>Busca un Pokemon para generar sus feeds GL y UL</div>
         </div>
       }
 
       <!-- Actions -->
       <div class="manual-actions" style="margin-top:8px">
-        <button class="btn" (click)="openPaste()">&#128196; Import JSON</button>
         @if (pendingFeeds().length > 0) {
           <span class="bm-footer-count">{{ totalExpanded }} feeds listos</span>
           @if (selectedFeeds().size > 0) {
             <button class="btn btn-danger" (click)="deleteSelectedFeeds()">Eliminar ({{ selectedFeeds().size }})</button>
           }
-          <button class="btn" (click)="doExport()">&#8595; Export JSON</button>
           <button class="btn" (click)="clearList()">Limpiar lista</button>
           <button class="btn btn-accent bm-add-btn" (click)="addToFeeds()">Agregar a Feeds</button>
         }

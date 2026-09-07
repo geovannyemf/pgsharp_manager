@@ -105,9 +105,9 @@
     <!-- Empty state -->
     @if (counts().total === 0) {
       <div class="inv-empty">
-        <div style="font-size:2rem;opacity:.35;">📦</div>
+        <div style="font-size:2rem;opacity:.35;">&#9723;</div>
         <div style="font-size:.8rem;color:var(--muted);margin-top:8px;">Aun no tienes pokemon en el inventario.</div>
-        <button class="btn btn-sm" style="margin-top:12px" (click)="openPaste()">&#128196; Import JSON</button>
+        <button class="btn btn-sm" style="margin-top:12px" (click)="openPaste()">&#8593; Import JSON</button>
       </div>
     }
 
@@ -116,7 +116,7 @@
       <div class="inv-toolbar">
         <span class="inv-toolbar-label">Tu inventario</span>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-sm" (click)="openPaste()">&#128196; Import JSON</button>
+          <button class="btn btn-sm" (click)="openPaste()">&#8593; Import JSON</button>
           <button class="btn btn-sm" (click)="doExport()">&#8595; Export JSON</button>
         </div>
       </div>

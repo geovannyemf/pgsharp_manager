@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** High
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-057, US-058
 
 ---
@@ -22,13 +22,13 @@ El toolbar actual tiene todos los controles al mismo nivel visual (una sola fila
 
 ## Acceptance Criteria
 
-- [ ] Fila 1 (stats + acciones): muestra 24 feeds, conteo por inventario (con dot verde/gris), conteo por liga con color de liga (GL rosa, UL cyan, ML oro con glow). Import y Export siempre visibles a la derecha como botones con borde.
-- [ ] Fila 2 (controles): 4 zonas separadas por divisor vertical -- Agrupar | Ordenar | Filtrar | Nombrar
-- [ ] Agrupar: multi-toggle neutro -- Liga, Dist., Pokemon, Nivel. Activo: surface3 + border2 + text blanco.
-- [ ] Ordenar: exclusivo neutro -- Nombre, Rank, KM, Dex, IVs. Solo un activo a la vez.
-- [ ] Filtrar: chips Con inv. (activo verde) y Sin inv. (activo naranja) + chips GL/UL/ML con color de liga al activar y glow.
-- [ ] Nombrar: dropdown compacto -- Corto, Con rank, Con km, Completo.
-- [ ] Import/Export no colapsan y no estan relacionados con los filtros.
+- [x] Fila 1 (stats + acciones): muestra 24 feeds, conteo por inventario (con dot verde/gris), conteo por liga con color de liga (GL rosa, UL cyan, ML oro con glow). Import y Export siempre visibles a la derecha como botones con borde.
+- [x] Fila 2 (controles): 4 zonas separadas por divisor vertical -- Agrupar | Ordenar | Filtrar | Nombrar
+- [x] Agrupar: multi-toggle neutro -- Liga, Dist., Pokemon, Nivel. Activo: surface3 + border2 + text blanco.
+- [x] Ordenar: exclusivo neutro -- Nombre, Rank, KM, Dex, IVs. Solo un activo a la vez.
+- [x] Filtrar: chips Con inv. (activo verde) y Sin inv. (activo naranja) + chips GL/UL/ML con color de liga al activar y glow.
+- [x] Nombrar: dropdown compacto -- Corto, Con rank, Con km, Completo.
+- [x] Import/Export no colapsan y no estan relacionados con los filtros.
 
 ---
 

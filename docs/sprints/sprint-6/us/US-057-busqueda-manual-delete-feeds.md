@@ -52,3 +52,5 @@ Patron a replicar: `src/app/pages/feeds.component.ts` lineas 275-297 (`toggleSel
 - La seleccion opera sobre feeds del preview (lista actual visible), no sobre grupos/hijos por separado.
 - Usar el mismo icono y estilo visual que Feeds Pokemon para consistencia.
 - `deleteSelected` debe llamar los metodos existentes `removeFeed` / `removeChildFeed` / `removeFeedGroup` segun el tipo de entrada seleccionada -- o simplemente filtrar y reconstruir la lista.
+- Mockup de referencia: `docs/mockups/06-toast-delete-feedback.html` (toast con undo)
+- Mockup de referencia: `docs/mockups/07-busqueda-manual-delete-select.html` (checkbox + eliminar seleccionados)

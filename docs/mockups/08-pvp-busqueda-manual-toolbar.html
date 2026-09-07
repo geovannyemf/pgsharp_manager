@@ -1,0 +1,671 @@
+<title>PVP Toolbar v3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg:       #0a0c14;
+  --surface:  #111420;
+  --surface2: #181c2e;
+  --surface3: #1e2338;
+  --border:   #2a2f4a;
+  --border2:  #363d5a;
+  --text:     #e8eaf6;
+  --muted:    #5c6385;
+  --accent:   #ff3d6b;
+  --accent2:  #00e5ff;
+  --accent3:  #c6a500;
+  --success:  #00e676;
+  --warn:     #ff9100;
+  --dist:     #3b82f6;
+  --nivel:    #a78bfa;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --mono: 'Oxanium', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.app-logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.app-logo span { color: var(--accent); }
+
+/* ═══════════════════════════════════════
+   SECCION: etiqueta de variante
+   ═══════════════════════════════════════ */
+.variant-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 6px 20px 4px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  opacity: 0.6;
+}
+
+/* ═══════════════════════════════════════
+   FILA 1 — STATS + IMPORT/EXPORT
+   ═══════════════════════════════════════ */
+.tb-stats {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  padding: 0 16px;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tb-stats::-webkit-scrollbar { display: none; }
+
+/* stat item */
+.st-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+.st-num {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+.st-lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* dot de liga en stats */
+.st-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.st-dot.gl { background: var(--accent);  box-shadow: 0 0 4px rgba(255,61,107,.5); }
+.st-dot.ul { background: var(--accent2); box-shadow: 0 0 4px rgba(0,229,255,.5); }
+.st-dot.ml { background: var(--accent3); box-shadow: 0 0 4px rgba(198,165,0,.5); }
+.st-dot.inv { background: var(--success); box-shadow: 0 0 4px rgba(0,230,118,.4); }
+.st-dot.noinv { background: var(--border2); }
+
+/* separador thin en stats */
+.st-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border2);
+  flex-shrink: 0;
+  margin: 0 10px;
+  opacity: 0.5;
+}
+
+/* botones import/export -- al extremo derecho */
+.st-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.io-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.io-btn:hover { color: var(--text); border-color: var(--border2); background: var(--surface3); }
+.io-btn svg { width: 10px; height: 10px; opacity: 0.6; flex-shrink: 0; }
+.io-btn:hover svg { opacity: 1; }
+
+/* ═══════════════════════════════════════
+   FILA 2 — CONTROLES
+   ═══════════════════════════════════════ */
+.tb-ctrl {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  background: var(--surface2);
+  border-bottom: 2px solid var(--border);
+  flex-shrink: 0;
+  padding: 0 16px;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tb-ctrl::-webkit-scrollbar { display: none; }
+
+/* divisor entre zonas */
+.tz-div {
+  width: 1px;
+  height: 20px;
+  background: var(--border2);
+  flex-shrink: 0;
+  margin: 0 12px;
+}
+
+/* label de zona */
+.tz-lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  margin-right: 6px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* chip neutro -- agrupar y ordenar */
+.tz-chip {
+  padding: 3px 9px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tz-chip:hover { color: var(--text); border-color: var(--border); background: rgba(255,255,255,0.03); }
+.tz-chip.on {
+  background: var(--surface3);
+  border-color: var(--border2);
+  color: var(--text);
+}
+
+/* chip de liga en filtrar -- con color de liga al activar */
+.lg-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.lg-chip:hover { border-color: var(--border); color: var(--text); }
+
+.lg-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+  transition: opacity 0.12s, box-shadow 0.12s;
+  flex-shrink: 0;
+}
+
+/* activos con color de liga */
+.lg-chip.gl.on { border-color: rgba(255,61,107,.5); background: rgba(255,61,107,.07); color: rgba(255,100,130,.9); }
+.lg-chip.gl.on .lg-dot { opacity: 1; box-shadow: 0 0 5px rgba(255,61,107,.6); }
+.lg-chip.ul.on { border-color: rgba(0,229,255,.45); background: rgba(0,229,255,.07); color: rgba(80,220,240,.9); }
+.lg-chip.ul.on .lg-dot { opacity: 1; box-shadow: 0 0 5px rgba(0,229,255,.6); }
+.lg-chip.ml.on { border-color: rgba(198,165,0,.5); background: rgba(198,165,0,.07); color: rgba(200,170,60,.9); }
+.lg-chip.ml.on .lg-dot { opacity: 1; box-shadow: 0 0 5px rgba(198,165,0,.5); }
+
+/* chip de inventario en filtrar */
+.inv-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.inv-chip:hover { border-color: var(--border); color: var(--text); }
+.inv-chip.on.has  { border-color: rgba(0,230,118,.45); background: rgba(0,230,118,.07); color: rgba(0,230,118,.9); }
+.inv-chip.on.nope { border-color: rgba(255,145,0,.4);  background: rgba(255,145,0,.07);  color: rgba(255,145,0,.9); }
+
+/* dropdown nombrar */
+.tz-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 3px 22px 3px 9px;
+  cursor: pointer;
+  outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%235c6385'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  transition: border-color 0.12s;
+  flex-shrink: 0;
+}
+.tz-select:hover { border-color: var(--accent); }
+.tz-select option { background: var(--surface2); color: var(--text); }
+
+/* mini-sep entre filtros de misma zona */
+.f-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--border);
+  flex-shrink: 0;
+  margin: 0 4px;
+  opacity: 0.5;
+}
+
+/* ── TABLA ── */
+.table-zone {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+.results-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface2);
+}
+.results-table th {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.results-table th.r { text-align: right; }
+.results-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(42,47,74,0.45);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.results-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+.poke-cell { display: flex; align-items: center; gap: 9px; }
+.poke-sprite {
+  width: 30px; height: 30px;
+  background: var(--surface3);
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.poke-name { font-weight: 600; font-size: 13px; }
+.poke-num  { font-family: var(--mono); font-size: 9px; color: var(--muted); display: block; letter-spacing: 0.5px; }
+
+.lchip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.lc-gl { background: rgba(255,61,107,.10); border: 1px solid rgba(255,61,107,.35); color: rgba(255,100,130,.9); }
+.lc-ul { background: rgba(0,229,255,.10);  border: 1px solid rgba(0,229,255,.35);  color: rgba(80,220,240,.9); }
+.lc-ml { background: rgba(198,165,0,.10);  border: 1px solid rgba(198,165,0,.35);  color: rgba(200,170,60,.9); }
+
+.rank {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-family: var(--mono); font-size: 10px; font-weight: 800;
+}
+.rk1 { background: #c6a500; color: #000; box-shadow: 0 0 6px rgba(198,165,0,.4); }
+.rk2 { background: #b0b0b0; color: #000; }
+.rk3 { background: #d97706; color: #fff; }
+.rkn { background: var(--surface3); color: var(--muted); }
+
+.iv-a { color: #ff3d6b; font-variant-numeric: tabular-nums; font-weight: 600; }
+.iv-d { color: #00e5ff; font-variant-numeric: tabular-nums; font-weight: 600; }
+.iv-h { color: #00e676; font-variant-numeric: tabular-nums; font-weight: 600; }
+td.r  { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+
+.st-owned {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.5px; text-transform: uppercase; color: var(--success);
+}
+.st-owned::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--success); box-shadow:0 0 5px rgba(0,230,118,.5); }
+.st-miss {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted);
+}
+.st-miss::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--border2); }
+
+.group-row td {
+  background: rgba(24,28,46,0.8);
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted);
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── STATUSBAR ── */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sb-dot { width:5px; height:5px; border-radius:50%; display:inline-block; }
+.sb-sep { width:1px; height:10px; background:var(--border2); }
+</style>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="app-logo"><span>PVP</span> Manager</div>
+</header>
+
+<!-- ══ VARIANTE A: toolbar aprobado para implementacion ══ -->
+
+<!-- FILA 1: STATS + ACCIONES -->
+<div class="tb-stats">
+
+  <!-- feeds total -->
+  <div class="st-item">
+    <span class="st-num" style="color:var(--text)">24</span>
+    <span class="st-lbl">feeds</span>
+  </div>
+
+  <div class="st-sep"></div>
+
+  <!-- inventario -->
+  <div class="st-item">
+    <span class="st-dot inv"></span>
+    <span class="st-num" style="color:var(--success)">2</span>
+    <span class="st-lbl">inventario</span>
+  </div>
+
+  <div class="st-item" style="margin-left:8px">
+    <span class="st-dot noinv"></span>
+    <span class="st-num" style="color:var(--muted)">0</span>
+    <span class="st-lbl">sin inv.</span>
+  </div>
+
+  <div class="st-sep"></div>
+
+  <!-- por liga -->
+  <div class="st-item">
+    <span class="st-dot gl"></span>
+    <span class="st-num" style="color:rgba(255,100,130,.9)">5</span>
+    <span class="st-lbl">GL</span>
+  </div>
+
+  <div class="st-item" style="margin-left:8px">
+    <span class="st-dot ul"></span>
+    <span class="st-num" style="color:rgba(80,220,240,.9)">3</span>
+    <span class="st-lbl">UL</span>
+  </div>
+
+  <div class="st-item" style="margin-left:8px">
+    <span class="st-dot ml"></span>
+    <span class="st-num" style="color:rgba(200,170,60,.9)">10</span>
+    <span class="st-lbl">ML</span>
+  </div>
+
+  <!-- acciones siempre visibles -->
+  <div class="st-actions">
+    <button class="io-btn">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/>
+      </svg>
+      Import
+    </button>
+    <button class="io-btn">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/>
+      </svg>
+      Export
+    </button>
+  </div>
+</div>
+
+<!-- FILA 2: CONTROLES -->
+<div class="tb-ctrl">
+
+  <!-- AGRUPAR: multi-toggle neutro -->
+  <span class="tz-lbl">Agrupar</span>
+  <button class="tz-chip on"  onclick="toggleChip(this)">Liga</button>
+  <button class="tz-chip"     onclick="toggleChip(this)">Dist.</button>
+  <button class="tz-chip"     onclick="toggleChip(this)">Pokemon</button>
+  <button class="tz-chip"     onclick="toggleChip(this)">Nivel</button>
+
+  <div class="tz-div"></div>
+
+  <!-- ORDENAR: exclusivo neutro -->
+  <span class="tz-lbl">Ordenar</span>
+  <button class="tz-chip"     onclick="setChip(this)">Nombre</button>
+  <button class="tz-chip on"  onclick="setChip(this)">Rank</button>
+  <button class="tz-chip"     onclick="setChip(this)">KM</button>
+  <button class="tz-chip"     onclick="setChip(this)">Dex</button>
+  <button class="tz-chip"     onclick="setChip(this)">IVs</button>
+
+  <div class="tz-div"></div>
+
+  <!-- FILTRAR: inventario (warn/success) + liga (color de liga) -->
+  <span class="tz-lbl">Filtrar</span>
+  <button class="inv-chip has on" onclick="toggleChip(this)">Con inv.</button>
+  <button class="inv-chip nope"   onclick="toggleChip(this)">Sin inv.</button>
+
+  <span class="f-sep"></span>
+
+  <button class="lg-chip gl on" onclick="toggleChip(this)"><span class="lg-dot"></span>GL</button>
+  <button class="lg-chip ul on" onclick="toggleChip(this)"><span class="lg-dot"></span>UL</button>
+  <button class="lg-chip ml on" onclick="toggleChip(this)"><span class="lg-dot"></span>ML</button>
+
+  <div class="tz-div"></div>
+
+  <!-- NOMBRAR: dropdown -->
+  <span class="tz-lbl">Nombrar</span>
+  <select class="tz-select">
+    <option value="short" selected>Corto</option>
+    <option value="rank">Con rank</option>
+    <option value="km">Con km</option>
+    <option value="full">Completo</option>
+  </select>
+
+</div>
+
+<!-- TABLA -->
+<div class="table-zone">
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Pokemon</th>
+        <th>Liga</th>
+        <th class="r">Rank</th>
+        <th class="r">CP</th>
+        <th class="r">ATK</th>
+        <th class="r">DEF</th>
+        <th class="r">HP</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="group-row">
+        <td colspan="9"><span style="color:rgba(255,100,130,.9)">Great League</span> &mdash; 3 pokemon</td>
+      </tr>
+      <tr>
+        <td><span class="rank rk1">1</span></td>
+        <td><div class="poke-cell"><div class="poke-sprite">&#x1F94A;</div><div><span class="poke-name">Medicham</span><span class="poke-num">#308</span></div></div></td>
+        <td><span class="lchip lc-gl">GL</span></td>
+        <td class="r">#2</td><td class="r">1500</td>
+        <td class="r iv-a">12</td><td class="r iv-d">14</td><td class="r iv-h">14</td>
+        <td><span class="st-owned">Tengo</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank rk2">2</span></td>
+        <td><div class="poke-cell"><div class="poke-sprite">&#x1FA64;</div><div><span class="poke-name">Gal. Stunfisk</span><span class="poke-num">#618G</span></div></div></td>
+        <td><span class="lchip lc-gl">GL</span></td>
+        <td class="r">#4</td><td class="r">1498</td>
+        <td class="r iv-a">10</td><td class="r iv-d">14</td><td class="r iv-h">15</td>
+        <td><span class="st-miss">Falta</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank rk3">3</span></td>
+        <td><div class="poke-cell"><div class="poke-sprite">&#x1F985;</div><div><span class="poke-name">Talonflame</span><span class="poke-num">#663</span></div></div></td>
+        <td><span class="lchip lc-gl">GL</span></td>
+        <td class="r">#9</td><td class="r">1497</td>
+        <td class="r iv-a">15</td><td class="r iv-d">14</td><td class="r iv-h">15</td>
+        <td><span class="st-miss">Falta</span></td>
+      </tr>
+      <tr class="group-row">
+        <td colspan="9"><span style="color:rgba(80,220,240,.9)">Ultra League</span> &mdash; 2 pokemon</td>
+      </tr>
+      <tr>
+        <td><span class="rank rk1">1</span></td>
+        <td><div class="poke-cell"><div class="poke-sprite">&#x1F47B;</div><div><span class="poke-name">Giratina-A</span><span class="poke-num">#487</span></div></div></td>
+        <td><span class="lchip lc-ul">UL</span></td>
+        <td class="r">#1</td><td class="r">2499</td>
+        <td class="r iv-a">14</td><td class="r iv-d">15</td><td class="r iv-h">15</td>
+        <td><span class="st-owned">Tengo</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank rkn">-</span></td>
+        <td><div class="poke-cell"><div class="poke-sprite">&#x1F30A;</div><div><span class="poke-name">Swampert</span><span class="poke-num">#260</span></div></div></td>
+        <td><span class="lchip lc-ul">UL</span></td>
+        <td class="r">#12</td><td class="r">2498</td>
+        <td class="r iv-a">13</td><td class="r iv-d">14</td><td class="r iv-h">12</td>
+        <td><span class="st-miss">Falta</span></td>
+      </tr>
+      <tr class="group-row">
+        <td colspan="9"><span style="color:rgba(200,170,60,.9)">Master League</span> &mdash; 1 pokemon</td>
+      </tr>
+      <tr>
+        <td><span class="rank rk1">1</span></td>
+        <td><div class="poke-cell"><div class="poke-sprite">&#x1F409;</div><div><span class="poke-name">Zacian H.</span><span class="poke-num">#888</span></div></div></td>
+        <td><span class="lchip lc-ml">ML</span></td>
+        <td class="r">#1</td><td class="r">4431</td>
+        <td class="r iv-a">15</td><td class="r iv-d">15</td><td class="r iv-h">15</td>
+        <td><span class="st-miss">Falta</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- STATUSBAR -->
+<div class="statusbar">
+  <span class="sb-dot" style="background:var(--success)"></span> Tengo: <b style="color:var(--text)">2</b>
+  &nbsp;
+  <span class="sb-dot" style="background:var(--border2)"></span> Sin inv.: <b style="color:var(--text)">4</b>
+  <span class="sb-sep"></span>
+  6 / 24
+  <span style="margin-left:auto;opacity:.35">agrupado por liga &middot; rank</span>
+</div>
+
+<script>
+function toggleChip(el) {
+  el.classList.toggle('on');
+}
+function setChip(el) {
+  el.closest('.tb-ctrl').querySelectorAll('.tz-chip').forEach(b => {
+    if (b === el || !b.closest('.tb-ctrl')) return;
+    if (el.parentElement === b.parentElement || el.closest('.tz-chip') === b) b.classList.remove('on');
+  });
+  /* exclusivo dentro de su grupo de ordenar */
+  const allOrd = ['Nombre','Rank','KM','Dex','IVs'];
+  if (allOrd.includes(el.textContent.trim())) {
+    el.closest('.tb-ctrl').querySelectorAll('.tz-chip').forEach(b => {
+      if (allOrd.includes(b.textContent.trim())) b.classList.remove('on');
+    });
+  }
+  el.classList.add('on');
+}
+</script>

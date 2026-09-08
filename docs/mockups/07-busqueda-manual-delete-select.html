@@ -1,0 +1,435 @@
+<title>Feed Delete + Select</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;800&family=DM+Sans:wght@300;400;600&family=Share+Tech+Mono&display=swap">
+<style>
+:root {
+  --bg:#0a0c14; --surface:#111420; --surface2:#181c2e; --border:#2a2f4a;
+  --text:#e8eaf6; --muted:#5c6385; --accent:#ff3d6b; --accent2:#00e5ff;
+  --success:#00e676; --danger:#ef4444;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:28px 16px 64px;min-height:100vh}
+h2{font-family:'Oxanium',sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.variants{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1200px;margin:0 auto}
+@media(max-width:900px){.variants{grid-template-columns:1fr}}
+
+/* PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-head{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface2)}
+.panel-title{font-family:'Oxanium',sans-serif;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.panel-head-right{display:flex;align-items:center;gap:8px}
+.pill-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent2);background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);border-radius:4px;padding:2px 7px}
+
+/* TOOLBAR modo seleccion (solo opcion B) */
+.toolbar-sel{padding:7px 14px;border-bottom:1px solid var(--border);background:rgba(239,68,68,.06);display:flex;align-items:center;gap:8px}
+.toolbar-sel-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--danger);flex:1}
+.toolbar-sel[hidden]{display:none!important}
+
+/* TABLA */
+.trow{display:grid;align-items:center;gap:0 6px;padding:0 10px;min-height:38px}
+/* Opcion A: col-check | drag | liga | feed | evo | lvl | ivs | inv | actions */
+.opt-a .trow{grid-template-columns:22px 16px 36px 1fr 160px 64px 82px 66px 36px}
+/* Opcion B: drag | liga | feed | evo | lvl | ivs | inv | actions */
+.opt-b .trow{grid-template-columns:16px 36px 1fr 160px 64px 82px 66px 36px}
+
+.thead{border-bottom:1px solid var(--border);background:var(--surface2)}
+.thead .tcell{font-family:'Oxanium',sans-serif;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.trow-data{border-bottom:1px solid rgba(42,47,74,.5);transition:background .1s}
+.trow-data:hover{background:rgba(255,255,255,.02)}
+.trow-data.row-sel{background:rgba(239,68,68,.06)}
+.trow-group{border-bottom:1px solid rgba(42,47,74,.35);background:rgba(24,28,46,.5)}
+.trow-group.row-sel{background:rgba(239,68,68,.06)}
+.trow-child{border-bottom:1px dashed rgba(42,47,74,.4);background:rgba(10,12,20,.35);padding-left:24px}
+.tcell{display:flex;align-items:center;overflow:hidden;min-width:0}
+
+.drag-handle{display:flex;flex-direction:column;gap:3px;opacity:.25;cursor:grab;padding:3px 2px;flex-shrink:0}
+.drag-handle span{display:block;width:11px;height:1.5px;background:var(--muted);border-radius:1px}
+
+.badge{font-family:'Oxanium',sans-serif;font-size:9px;font-weight:600;padding:2px 4px;border-radius:3px;border:1px solid;white-space:nowrap;flex-shrink:0}
+.badge-gl{color:#ff3d6b;border-color:rgba(255,61,107,.35);background:rgba(255,61,107,.1)}
+.badge-ul{color:#00e5ff;border-color:rgba(0,229,255,.35);background:rgba(0,229,255,.1)}
+
+.feed-name{font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-id{color:var(--muted);font-size:9px;margin-left:2px}
+.evo-chain{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evo-cur{color:var(--accent2)}
+.iv-grp{font-family:'Oxanium',sans-serif;font-size:9px;color:var(--accent2);background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);border-radius:3px;padding:1px 5px}
+.lvl-val{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);text-align:center;width:100%}
+.ivs-val{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center;width:100%}
+.inv-btn{font-size:9px;font-family:'Oxanium',sans-serif;padding:2px 5px;border-radius:3px;cursor:pointer;border:1px solid rgba(0,230,118,.35);background:rgba(0,230,118,.08);color:var(--success);white-space:nowrap}
+.inv-add{font-size:9px;color:var(--muted);background:none;border:1px dashed rgba(91,99,133,.35);border-radius:3px;padding:2px 5px;cursor:pointer}
+
+/* CHECKBOX (opcion A) */
+.chk{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--border);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s,border-color .12s;flex-shrink:0;padding:0}
+.chk:hover{border-color:var(--danger)}
+.chk.chk-on{background:var(--danger);border-color:var(--danger)}
+.chk.chk-on::after{content:'✓';font-size:9px;color:#fff;line-height:1}
+
+/* X botones */
+.btn-x{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border);background:none;color:var(--muted);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s,border-color .12s,color .12s;flex-shrink:0;padding:0}
+.btn-x:hover{border-color:var(--danger);color:var(--danger);background:rgba(239,68,68,.1)}
+/* en modo seleccion activo (opcion B): X = toggle seleccion */
+.sel-mode .btn-x{border-color:rgba(255,61,107,.4);color:rgba(255,61,107,.6)}
+.sel-mode .btn-x:hover{background:rgba(239,68,68,.12);color:var(--danger);border-color:var(--danger)}
+.sel-mode .btn-x.x-sel{background:var(--danger);border-color:var(--danger);color:#fff}
+/* fila seleccionada en modo seleccion */
+.sel-mode .trow-data.row-sel,.sel-mode .trow-group.row-sel{background:rgba(239,68,68,.07)}
+
+/* FOOTER */
+.panel-footer{padding:9px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--surface2);flex-wrap:wrap}
+.footer-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);flex:1;min-width:80px}
+.footer-count strong{color:var(--text)}
+.btn{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;padding:5px 12px;border-radius:5px;border:1px solid var(--border);background:none;color:var(--text);cursor:pointer;transition:background .12s;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.04)}
+.btn-danger{border-color:rgba(239,68,68,.45);color:var(--danger)}
+.btn-danger:hover{background:rgba(239,68,68,.1)}
+.btn-sel-toggle{border-color:rgba(0,229,255,.35);color:var(--accent2)}
+.btn-sel-toggle:hover{background:rgba(0,229,255,.07)}
+.btn-sel-toggle.active{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.5);color:var(--danger)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-accent:hover{background:#e0325c}
+
+/* LABEL variante */
+.variant-label{display:inline-flex;align-items:center;gap:6px;font-family:'Oxanium',sans-serif;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.2);border-radius:4px;padding:2px 8px}
+</style>
+
+<div style="max-width:1200px;margin:0 auto">
+  <div style="margin-bottom:20px;display:flex;align-items:center;gap:12px">
+    <span style="font-family:'Oxanium',sans-serif;font-size:13px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Mockup — Patron eliminacion feeds</span>
+  </div>
+
+  <div class="variants">
+
+    <!-- ====== OPCION A: checkbox al inicio ====== -->
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span class="variant-label">A</span>
+        <h2 style="margin:0">Checkbox fijo + X delete directo</h2>
+      </div>
+      <div class="panel opt-a" id="panelA">
+        <div class="panel-head">
+          <span class="panel-title">Feeds preview</span>
+          <div class="panel-head-right">
+            <span class="pill-count" id="a-count">4 feeds</span>
+          </div>
+        </div>
+
+        <div id="tableA">
+          <!-- HEADER A -->
+          <div class="trow thead">
+            <div class="tcell"><button class="chk" id="a-chk-all" onclick="aToggleAll()" title="Seleccionar todos"></button></div>
+            <div class="tcell"></div>
+            <div class="tcell">Liga</div>
+            <div class="tcell">Feed</div>
+            <div class="tcell">Evo</div>
+            <div class="tcell" style="justify-content:center">Lvl</div>
+            <div class="tcell" style="justify-content:center">IVs</div>
+            <div class="tcell" style="justify-content:center">INV</div>
+            <div class="tcell"></div>
+          </div>
+          <!-- fila 1 -->
+          <div class="trow trow-data" data-id="a1">
+            <div class="tcell"><button class="chk" onclick="aToggle(this,'a1')"></button></div>
+            <div class="tcell"><div class="drag-handle"><span></span><span></span><span></span></div></div>
+            <div class="tcell"><span class="badge badge-gl">GL</span></div>
+            <div class="tcell"><span class="feed-name">Deci GL 582 – BAS<span class="feed-id">#A1</span></span></div>
+            <div class="tcell"><span class="evo-chain"><span class="evo-cur">Decidueye</span></span></div>
+            <div class="tcell"><span class="lvl-val">1–20</span></div>
+            <div class="tcell"><span class="ivs-val">14/14/11</span></div>
+            <div class="tcell"><button class="inv-btn">INV</button></div>
+            <div class="tcell"><button class="btn-x" onclick="aDelRow(this,'a1')" title="Eliminar">✕</button></div>
+          </div>
+          <!-- fila 2 seleccionada -->
+          <div class="trow trow-data row-sel" data-id="a2">
+            <div class="tcell"><button class="chk chk-on" onclick="aToggle(this,'a2')"></button></div>
+            <div class="tcell"><div class="drag-handle"><span></span><span></span><span></span></div></div>
+            <div class="tcell"><span class="badge badge-ul">UL</span></div>
+            <div class="tcell"><span class="feed-name">Inci UL 413 – BAS<span class="feed-id">#A2</span></span></div>
+            <div class="tcell"><span class="evo-chain"><span class="evo-cur">Incineroar</span></span></div>
+            <div class="tcell"><span class="lvl-val">1–19</span></div>
+            <div class="tcell"><span class="ivs-val">15/15/9</span></div>
+            <div class="tcell"><button class="inv-add">+INV</button></div>
+            <div class="tcell"><button class="btn-x" onclick="aDelRow(this,'a2')" title="Eliminar">✕</button></div>
+          </div>
+          <!-- grupo padre -->
+          <div class="trow trow-group" data-id="ag1">
+            <div class="tcell"><button class="chk" onclick="aToggle(this,'ag1')"></button></div>
+            <div class="tcell"><div class="drag-handle"><span></span><span></span><span></span></div></div>
+            <div class="tcell"><span class="badge badge-gl">GL</span></div>
+            <div class="tcell"><span class="feed-name">x2 GL 359 – BAS<span class="feed-id">#A3</span></span></div>
+            <div class="tcell"><span class="iv-grp">x2 ▼</span></div>
+            <div class="tcell"><span class="lvl-val">1–18</span></div>
+            <div class="tcell"><span class="ivs-val">15/15/15</span></div>
+            <div class="tcell"><span style="font-size:9px;color:var(--muted)">2/2</span></div>
+            <div class="tcell"><button class="btn-x" onclick="aDelRow(this,'ag1')" title="Eliminar grupo">✕</button></div>
+          </div>
+          <!-- hijo -->
+          <div class="trow trow-child" data-id="ac1">
+            <div class="tcell"><button class="chk" onclick="aToggle(this,'ac1')"></button></div>
+            <div class="tcell"><div class="drag-handle" style="opacity:0"><span></span><span></span><span></span></div></div>
+            <div class="tcell"><span class="badge badge-gl">GL</span></div>
+            <div class="tcell"><span class="feed-name">Primarina</span></div>
+            <div class="tcell"><span class="evo-chain">Popplio › <span class="evo-cur">Primarina</span></span></div>
+            <div class="tcell"><span class="lvl-val">1–17</span></div>
+            <div class="tcell"><span class="ivs-val">15/14/14</span></div>
+            <div class="tcell"><button class="inv-btn">INV</button></div>
+            <div class="tcell"><button class="btn-x" onclick="aDelRow(this,'ac1')" title="Eliminar">✕</button></div>
+          </div>
+        </div>
+
+        <!-- footer A -->
+        <div class="panel-footer" id="a-footer" hidden>
+          <span class="footer-count"><strong id="a-sel-n">0</strong> seleccionados</span>
+          <button class="btn btn-danger" onclick="aDeleteSel()">Eliminar (<span id="a-del-n">0</span>)</button>
+          <button class="btn" onclick="aClearAll()">Limpiar</button>
+          <button class="btn btn-accent">Agregar a Feeds</button>
+        </div>
+        <div class="panel-footer" id="a-footer-normal">
+          <span class="footer-count">4 feeds listos</span>
+          <button class="btn" onclick="aClearAll()">Limpiar lista</button>
+          <button class="btn btn-accent">Agregar a Feeds</button>
+        </div>
+      </div>
+
+      <!-- anotacion A -->
+      <div style="margin-top:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--muted);line-height:1.6">
+        <strong style="color:var(--accent2)">Checkbox</strong> — seleccion independiente del borrado.<br>
+        <strong style="color:var(--text)">X</strong> — borra directo siempre, sin importar si hay checks activos.<br>
+        Footer con "Eliminar (N)" aparece solo cuando hay ≥1 checkbox activo.
+      </div>
+    </div>
+
+    <!-- ====== OPCION B: modo seleccion en toolbar ====== -->
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span class="variant-label">B</span>
+        <h2 style="margin:0">Modo seleccion — X cambia de rol</h2>
+      </div>
+      <div class="panel opt-b" id="panelB">
+        <div class="panel-head">
+          <span class="panel-title">Feeds preview</span>
+          <div class="panel-head-right">
+            <button class="btn btn-sel-toggle" id="b-mode-btn" onclick="bToggleMode()" title="Activar seleccion multiple">Seleccionar</button>
+            <span class="pill-count" id="b-count">4 feeds</span>
+          </div>
+        </div>
+
+        <!-- banner modo activo -->
+        <div class="toolbar-sel" id="b-toolbar" hidden>
+          <span class="toolbar-sel-label" id="b-toolbar-label">0 seleccionados — X marca/desmarca</span>
+          <button class="btn btn-danger" onclick="bDeleteSel()">Eliminar (<span id="b-del-n">0</span>)</button>
+          <button class="btn" onclick="bToggleAll()">Todos</button>
+          <button class="btn" onclick="bToggleMode()">Cancelar</button>
+        </div>
+
+        <div id="tableB">
+          <!-- HEADER B -->
+          <div class="trow thead">
+            <div class="tcell"></div>
+            <div class="tcell">Liga</div>
+            <div class="tcell">Feed</div>
+            <div class="tcell">Evo</div>
+            <div class="tcell" style="justify-content:center">Lvl</div>
+            <div class="tcell" style="justify-content:center">IVs</div>
+            <div class="tcell" style="justify-content:center">INV</div>
+            <div class="tcell"></div>
+          </div>
+          <!-- fila 1 -->
+          <div class="trow trow-data" data-id="b1">
+            <div class="tcell"><div class="drag-handle"><span></span><span></span><span></span></div></div>
+            <div class="tcell"><span class="badge badge-gl">GL</span></div>
+            <div class="tcell"><span class="feed-name">Deci GL 582 – BAS<span class="feed-id">#B1</span></span></div>
+            <div class="tcell"><span class="evo-chain"><span class="evo-cur">Decidueye</span></span></div>
+            <div class="tcell"><span class="lvl-val">1–20</span></div>
+            <div class="tcell"><span class="ivs-val">14/14/11</span></div>
+            <div class="tcell"><button class="inv-btn">INV</button></div>
+            <div class="tcell"><button class="btn-x" onclick="bXClick(this,'b1')" title="Eliminar">✕</button></div>
+          </div>
+          <!-- fila 2 -->
+          <div class="trow trow-data" data-id="b2">
+            <div class="tcell"><div class="drag-handle"><span></span><span></span><span></span></div></div>
+            <div class="tcell"><span class="badge badge-ul">UL</span></div>
+            <div class="tcell"><span class="feed-name">Inci UL 413 – BAS<span class="feed-id">#B2</span></span></div>
+            <div class="tcell"><span class="evo-chain"><span class="evo-cur">Incineroar</span></span></div>
+            <div class="tcell"><span class="lvl-val">1–19</span></div>
+            <div class="tcell"><span class="ivs-val">15/15/9</span></div>
+            <div class="tcell"><button class="inv-add">+INV</button></div>
+            <div class="tcell"><button class="btn-x" onclick="bXClick(this,'b2')" title="Eliminar">✕</button></div>
+          </div>
+          <!-- grupo padre -->
+          <div class="trow trow-group" data-id="bg1">
+            <div class="tcell"><div class="drag-handle"><span></span><span></span><span></span></div></div>
+            <div class="tcell"><span class="badge badge-gl">GL</span></div>
+            <div class="tcell"><span class="feed-name">x2 GL 359 – BAS<span class="feed-id">#B3</span></span></div>
+            <div class="tcell"><span class="iv-grp">x2 ▼</span></div>
+            <div class="tcell"><span class="lvl-val">1–18</span></div>
+            <div class="tcell"><span class="ivs-val">15/15/15</span></div>
+            <div class="tcell"><span style="font-size:9px;color:var(--muted)">2/2</span></div>
+            <div class="tcell"><button class="btn-x" onclick="bXClick(this,'bg1')" title="Eliminar">✕</button></div>
+          </div>
+          <!-- hijo -->
+          <div class="trow trow-child" data-id="bc1">
+            <div class="tcell"><div class="drag-handle" style="opacity:0"><span></span><span></span><span></span></div></div>
+            <div class="tcell"><span class="badge badge-gl">GL</span></div>
+            <div class="tcell"><span class="feed-name">Primarina</span></div>
+            <div class="tcell"><span class="evo-chain">Popplio › <span class="evo-cur">Primarina</span></span></div>
+            <div class="tcell"><span class="lvl-val">1–17</span></div>
+            <div class="tcell"><span class="ivs-val">15/14/14</span></div>
+            <div class="tcell"><button class="inv-btn">INV</button></div>
+            <div class="tcell"><button class="btn-x" onclick="bXClick(this,'bc1')" title="Eliminar">✕</button></div>
+          </div>
+        </div>
+
+        <!-- footer B normal -->
+        <div class="panel-footer" id="b-footer-normal">
+          <span class="footer-count">4 feeds listos</span>
+          <button class="btn" onclick="bClearAll()">Limpiar lista</button>
+          <button class="btn btn-accent">Agregar a Feeds</button>
+        </div>
+      </div>
+
+      <!-- anotacion B -->
+      <div style="margin-top:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--muted);line-height:1.6">
+        <strong style="color:var(--accent2)">Modo off</strong> — X borra directo. Sin seleccion.<br>
+        <strong style="color:var(--accent2)">Modo on</strong> (boton "Seleccionar") — X cambia a toggle de seleccion. Banner rojo visible. "Cancelar" vuelve al modo normal.<br>
+        Cero columnas extra.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ===== OPCION A ===== */
+const aSelected = new Set();
+
+function aToggle(btn, id) {
+  if (aSelected.has(id)) { aSelected.delete(id); btn.classList.remove('chk-on'); }
+  else { aSelected.add(id); btn.classList.add('chk-on'); }
+  const row = document.querySelector(`[data-id="${id}"]`);
+  if (row) row.classList.toggle('row-sel', aSelected.has(id));
+  aUpdateFooter();
+}
+
+function aToggleAll() {
+  const allChks = document.querySelectorAll('#tableA .chk:not(#a-chk-all)');
+  const allRows = document.querySelectorAll('#tableA [data-id]');
+  const allOn = aSelected.size === allRows.length;
+  aSelected.clear();
+  allChks.forEach(c => c.classList.remove('chk-on'));
+  if (!allOn) {
+    allRows.forEach(r => { aSelected.add(r.dataset.id); r.classList.add('row-sel'); });
+    allChks.forEach(c => c.classList.add('chk-on'));
+  } else {
+    allRows.forEach(r => r.classList.remove('row-sel'));
+  }
+  aUpdateFooter();
+}
+
+function aDelRow(btn, id) {
+  const row = document.querySelector(`[data-id="${id}"]`);
+  if (!row) return;
+  row.style.cssText += 'opacity:0;transition:opacity .18s';
+  setTimeout(() => { row.remove(); aSelected.delete(id); aUpdateFooter(); }, 200);
+}
+
+function aDeleteSel() {
+  [...aSelected].forEach(id => {
+    const row = document.querySelector(`[data-id="${id}"]`);
+    if (row) { row.style.cssText += 'opacity:0;transition:opacity .18s'; setTimeout(() => row.remove(), 200); }
+  });
+  setTimeout(() => { aSelected.clear(); aUpdateFooter(); }, 250);
+}
+
+function aClearAll() {
+  document.querySelectorAll('#tableA [data-id]').forEach(r => r.remove());
+  aSelected.clear(); aUpdateFooter();
+}
+
+function aUpdateFooter() {
+  const n = aSelected.size;
+  document.getElementById('a-footer').hidden = n === 0;
+  document.getElementById('a-footer-normal').hidden = n > 0;
+  document.getElementById('a-sel-n').textContent = n;
+  document.getElementById('a-del-n').textContent = n;
+  const total = document.querySelectorAll('#tableA [data-id]').length;
+  document.getElementById('a-count').textContent = total + ' feeds';
+}
+
+/* ===== OPCION B ===== */
+let bMode = false;
+const bSelected = new Set();
+
+function bToggleMode() {
+  bMode = !bMode;
+  const panel = document.getElementById('panelB');
+  const toolbar = document.getElementById('b-toolbar');
+  const modeBtn = document.getElementById('b-mode-btn');
+  panel.classList.toggle('sel-mode', bMode);
+  toolbar.hidden = !bMode;
+  modeBtn.classList.toggle('active', bMode);
+  modeBtn.textContent = bMode ? 'Modo activo' : 'Seleccionar';
+  if (!bMode) {
+    bSelected.clear();
+    document.querySelectorAll('#tableB .btn-x').forEach(b => b.classList.remove('x-sel'));
+    document.querySelectorAll('#tableB [data-id]').forEach(r => r.classList.remove('row-sel'));
+    bUpdateToolbar();
+  }
+}
+
+function bXClick(btn, id) {
+  if (!bMode) {
+    // delete directo
+    const row = document.querySelector(`#tableB [data-id="${id}"]`);
+    if (!row) return;
+    row.style.cssText += 'opacity:0;transition:opacity .18s';
+    setTimeout(() => { row.remove(); bUpdateCount(); }, 200);
+  } else {
+    // toggle seleccion
+    if (bSelected.has(id)) { bSelected.delete(id); btn.classList.remove('x-sel'); }
+    else { bSelected.add(id); btn.classList.add('x-sel'); }
+    const row = document.querySelector(`#tableB [data-id="${id}"]`);
+    if (row) row.classList.toggle('row-sel', bSelected.has(id));
+    bUpdateToolbar();
+  }
+}
+
+function bToggleAll() {
+  const rows = document.querySelectorAll('#tableB [data-id]');
+  const allOn = bSelected.size === rows.length;
+  bSelected.clear();
+  document.querySelectorAll('#tableB .btn-x').forEach(b => b.classList.remove('x-sel'));
+  rows.forEach(r => r.classList.remove('row-sel'));
+  if (!allOn) {
+    rows.forEach(r => {
+      bSelected.add(r.dataset.id);
+      r.classList.add('row-sel');
+      r.querySelector('.btn-x')?.classList.add('x-sel');
+    });
+  }
+  bUpdateToolbar();
+}
+
+function bDeleteSel() {
+  [...bSelected].forEach(id => {
+    const row = document.querySelector(`#tableB [data-id="${id}"]`);
+    if (row) { row.style.cssText += 'opacity:0;transition:opacity .18s'; setTimeout(() => row.remove(), 200); }
+  });
+  setTimeout(() => { bSelected.clear(); bUpdateToolbar(); bUpdateCount(); if (!document.querySelectorAll('#tableB [data-id]').length) bToggleMode(); }, 250);
+}
+
+function bClearAll() {
+  document.querySelectorAll('#tableB [data-id]').forEach(r => r.remove());
+  bSelected.clear(); bUpdateCount();
+}
+
+function bUpdateToolbar() {
+  const n = bSelected.size;
+  document.getElementById('b-del-n').textContent = n;
+  document.getElementById('b-toolbar-label').textContent = n === 0 ? 'Pulsa X para seleccionar — X = toggle seleccion' : `${n} seleccionado${n!==1?'s':''} — X marca/desmarca`;
+}
+
+function bUpdateCount() {
+  const total = document.querySelectorAll('#tableB [data-id]').length;
+  document.getElementById('b-count').textContent = total + ' feeds';
+}
+</script>

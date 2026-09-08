@@ -1,0 +1,316 @@
+<title>Delete Toast</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  :root {
+    --bg: #0a0c14;
+    --surface: #16181c;
+    --surface2: #1e2128;
+    --border: #2a2f4a;
+    --text: #e8eaf6;
+    --muted: #5c6385;
+    --accent: #ff3d6b;
+    --accent-ul: #00e5ff;
+    --accent-ml: #c6a500;
+    --success: #00e676;
+    --sans: 'DM Sans', sans-serif;
+    --mono: 'Space Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    font-family: var(--sans);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 32px 16px;
+  }
+
+  .demo-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* ─── Lista de referencia (contexto) ─── */
+  .feed-list {
+    width: 540px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .feed-row {
+    display: grid;
+    grid-template-columns: 36px 1fr auto auto 28px;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .feed-row:first-child { border-top: none; }
+  .feed-row.ghost { opacity: .25; }
+  .league-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .gl { color: #ff3d6b; background: rgba(255,61,107,.12); border: 1px solid rgba(255,61,107,.25); }
+  .ul { color: #00e5ff; background: rgba(0,229,255,.1); border: 1px solid rgba(0,229,255,.22); }
+  .ml { color: #c6a500; background: rgba(198,165,0,.12); border: 1px solid rgba(198,165,0,.25); }
+  .feed-name { font-weight: 600; font-size: 13px; }
+  .feed-ivs  { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .feed-pct  { font-family: var(--mono); font-size: 11px; color: var(--success); }
+  .feed-x    { font-size: 11px; color: var(--muted); cursor: pointer; }
+
+  /* ─── TOAST ─── */
+  .toast-wrap {
+    position: relative;
+    width: 540px;
+  }
+
+  .toast {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.45);
+  }
+
+  /* Variante GL */
+  .toast.gl-toast { border-left: 3px solid #ff3d6b; }
+  /* Variante UL */
+  .toast.ul-toast { border-left: 3px solid #00e5ff; }
+  /* Variante ML */
+  .toast.ml-toast { border-left: 3px solid #c6a500; }
+
+  .toast-icon {
+    font-size: 14px;
+    opacity: .65;
+    flex-shrink: 0;
+  }
+
+  .toast-body { flex: 1; min-width: 0; }
+
+  .toast-action {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .toast-pokemon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .toast-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .toast-data {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .toast-pct {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--success);
+  }
+
+  .toast-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .undo-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(255,61,107,.35);
+    background: rgba(255,61,107,.08);
+    color: #ff3d6b;
+    cursor: pointer;
+  }
+  .undo-btn.ul-undo {
+    border-color: rgba(0,229,255,.35);
+    background: rgba(0,229,255,.07);
+    color: #00e5ff;
+  }
+  .undo-btn.ml-undo {
+    border-color: rgba(198,165,0,.35);
+    background: rgba(198,165,0,.08);
+    color: #c6a500;
+  }
+
+  .dismiss-btn {
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 4px;
+    opacity: .7;
+  }
+
+  /* progress bar */
+  .toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255,61,107,.18);
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+  .toast-progress-bar {
+    height: 100%;
+    background: #ff3d6b;
+    width: 100%;
+    animation: shrink 3.2s linear forwards;
+  }
+  .ul-toast ~ .toast-progress { background: rgba(0,229,255,.15); }
+  .ul-toast ~ .toast-progress .toast-progress-bar { background: #00e5ff; }
+  .ml-toast ~ .toast-progress { background: rgba(198,165,0,.15); }
+  .ml-toast ~ .toast-progress .toast-progress-bar { background: #c6a500; }
+  @keyframes shrink { from { width: 100%; } to { width: 0; } }
+
+  /* grupo eliminado -- variant */
+  .toast.group-toast .toast-action { color: rgba(255,61,107,.7); }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    align-self: flex-start;
+    width: 540px;
+  }
+</style>
+
+<!-- Contexto: lista con una fila borrada -->
+<div class="demo-label">contexto -- lista al eliminar</div>
+<div class="feed-list">
+  <div class="feed-row">
+    <span class="league-badge gl">GL</span>
+    <span class="feed-name">Medicham</span>
+    <span class="feed-pct">99.2%</span>
+    <span class="feed-ivs">5/14/15</span>
+    <span class="feed-x">✕</span>
+  </div>
+  <div class="feed-row ghost">
+    <!-- fila que se acaba de eliminar: placeholder fantasma opcional -->
+    <span class="league-badge gl">GL</span>
+    <span class="feed-name" style="color:var(--muted)">Medicham</span>
+    <span class="feed-pct" style="color:var(--muted)">98.9%</span>
+    <span class="feed-ivs">4/15/15</span>
+    <span class="feed-x">✕</span>
+  </div>
+  <div class="feed-row">
+    <span class="league-badge ul">UL</span>
+    <span class="feed-name">Registeel</span>
+    <span class="feed-pct">97.4%</span>
+    <span class="feed-ivs">0/15/14</span>
+    <span class="feed-x">✕</span>
+  </div>
+</div>
+
+<!-- ─── TOAST: hijo eliminado (GL) ─── -->
+<div class="section-title">caso 1 -- eliminado un hijo de grupo (GL)</div>
+<div class="toast-wrap">
+  <div class="toast gl-toast">
+    <span class="toast-icon">🗑</span>
+    <div class="toast-body">
+      <div class="toast-action">Eliminado del grupo</div>
+      <div class="toast-pokemon">
+        <span class="league-badge gl">GL</span>
+        <span class="toast-name">Medicham</span>
+        <span class="toast-pct">98.9%</span>
+        <span class="toast-data">4/15/15 · Nv 40</span>
+      </div>
+    </div>
+    <div class="toast-actions">
+      <button class="undo-btn">Deshacer</button>
+      <span class="dismiss-btn">✕</span>
+    </div>
+  </div>
+  <div class="toast-progress"><div class="toast-progress-bar"></div></div>
+</div>
+
+<!-- ─── TOAST: grupo completo eliminado (UL) ─── -->
+<div class="section-title">caso 2 -- grupo completo eliminado (UL)</div>
+<div class="toast-wrap">
+  <div class="toast ul-toast">
+    <span class="toast-icon">🗑</span>
+    <div class="toast-body">
+      <div class="toast-action" style="color:rgba(0,229,255,.7)">Grupo eliminado · 3 pokemon</div>
+      <div class="toast-pokemon">
+        <span class="league-badge ul">UL</span>
+        <span class="toast-name">Cresselia</span>
+        <span class="toast-data" style="color:var(--muted)">98.1% · 96.4% · 94.8%</span>
+      </div>
+    </div>
+    <div class="toast-actions">
+      <button class="undo-btn ul-undo">Deshacer</button>
+      <span class="dismiss-btn">✕</span>
+    </div>
+  </div>
+  <div class="toast-progress" style="background:rgba(0,229,255,.12)">
+    <div class="toast-progress-bar" style="background:#00e5ff;animation:shrink 3.2s linear forwards"></div>
+  </div>
+</div>
+
+<!-- ─── TOAST: hijo eliminado (ML) ─── -->
+<div class="section-title">caso 3 -- eliminado un hijo de grupo (ML)</div>
+<div class="toast-wrap">
+  <div class="toast ml-toast">
+    <span class="toast-icon">🗑</span>
+    <div class="toast-body">
+      <div class="toast-action" style="color:rgba(198,165,0,.7)">Eliminado del grupo</div>
+      <div class="toast-pokemon">
+        <span class="league-badge ml">ML</span>
+        <span class="toast-name">Garchomp</span>
+        <span class="toast-pct" style="color:var(--success)">99.1%</span>
+        <span class="toast-data">15/15/14 · Nv 50</span>
+      </div>
+    </div>
+    <div class="toast-actions">
+      <button class="undo-btn ml-undo">Deshacer</button>
+      <span class="dismiss-btn">✕</span>
+    </div>
+  </div>
+  <div class="toast-progress" style="background:rgba(198,165,0,.12)">
+    <div class="toast-progress-bar" style="background:#c6a500;animation:shrink 3.2s linear forwards"></div>
+  </div>
+</div>

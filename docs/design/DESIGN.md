@@ -1,6 +1,6 @@
 # PGSharp Manager -- Design System
 > Fuente de verdad. Generado desde el codigo real. No inventar tokens.
-> Ultima actualizacion: 2026-08-28
+> Ultima actualizacion: 2026-09-08
 
 ---
 
@@ -489,19 +489,101 @@ Label uppercase `0.7rem`, input Oxanium. Focus con glow `rgba(255,61,107,0.3)`.
 
 ### 8.7 Busqueda
 
-#### `.search-wrap`
+#### `.search-wrap` con SVG inline
 ```html
 <div class="search-wrap">
-  <span class="search-icon">i</span>
-  <input type="text" placeholder="Buscar...">
+  <span class="search-icon">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+  </span>
+  <input type="text" [ngModel]="searchQ()" (ngModelChange)="searchQ.set($event)" placeholder="Buscar...">
 </div>
 ```
 - Icon posicion absolute left `12px`
 - Input padding-left `36px`
+- **REGLA**: usar SVG inline siempre. No usar emoji ni icon font (`&#128269;` esta roto en algunos entornos).
+- `searchQ` debe ser `signal('')` para reactividad Angular signals. Usar `[ngModel]` + `(ngModelChange)` en lugar de `[(ngModel)]` con signals.
 
 ---
 
-### 8.8 Tabs
+### 8.8 Acciones de tabla -- `.tb-action-btn`
+
+Botones de accion secundaria usados en toolbars de tabla (Import / Exportar). Definidos con `styles:[]` en el componente (no global).
+
+```html
+<!-- Estilos en el componente -->
+<!-- .tb-action-btn { display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; padding:4px 12px; border-radius:6px; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); cursor:pointer; } -->
+
+<!-- Import -->
+<button class="tb-action-btn" (click)="openPaste()">
+  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/>
+  </svg>
+  Importar
+</button>
+
+<!-- Export -->
+<button class="tb-action-btn" [disabled]="state.items().length === 0" (click)="doExport()">
+  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/>
+  </svg>
+  Exportar
+</button>
+```
+- Siempre en par: Importar + Exportar
+- SVG `10x10`, `opacity:.6` normal, `opacity:1` en hover
+- `doExport()`: crea Blob JSON, descarga via `<a>` temporal
+
+---
+
+### 8.9 Multiseleccion en tabla
+
+Patron para seleccionar y eliminar multiples filas. Usa `selected = signal<Set<number>>(new Set())`.
+
+```html
+<!-- TH checkbox column -->
+<th style="width:36px">
+  <span class="sel-icon" [class.sel-active]="allSelected()" (click)="toggleAll()" title="Seleccionar todos">&#10006;</span>
+</th>
+
+<!-- TD por fila -->
+<td>
+  <span class="sel-icon" [class.sel-active]="selected().has(f._i)" (click)="toggleSelect(f._i)">&#10006;</span>
+</td>
+
+<!-- Boton bulk delete (mostrar solo cuando selected().size > 0) -->
+@if (selected().size > 0) {
+  <button class="btn btn-danger btn-sm" (click)="deleteSelected()">
+    <svg width="13" height="13" ...trash SVG...></svg>
+    Eliminar ({{ selected().size }})
+  </button>
+}
+```
+- `.sel-icon`: borde `--border`, color `--muted`. Hover: borde+color `--danger`. Active: fondo `--danger`, color `#fff`
+- `.row-selected`: clase en `<tr>` cuando `selected().has(f._i)`
+- En mobile: tap en el item hace toggle; boton de eliminar al fondo de la lista
+
+---
+
+### 8.10 Trash icon SVG inline
+
+```html
+<button class="btn btn-sm btn-danger" (click)="deleteItem(i)">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14H6L5 6"/>
+    <path d="M10 11v6M14 11v6"/>
+    <path d="M9 6V4h6v2"/>
+  </svg>
+</button>
+```
+- **REGLA**: usar SVG inline siempre. `&#128465;` (emoji papelera) esta roto en algunos entornos.
+
+---
+
+### 8.12 Tabs
 
 #### `.pvp-tabs` / `.pvp-tab`
 ```html
@@ -516,24 +598,54 @@ Label uppercase `0.7rem`, input Oxanium. Focus con glow `rgba(255,61,107,0.3)`.
 
 ---
 
-### 8.9 Feeds (mobile)
+### 8.13 Feeds (mobile)
 
-#### `.feeds-list` / `.feed-item`
+#### `.feeds-list` / `.feed-item` (expandible + multiseleccion)
+
+Card colapsada: dot-liga + nombre + chevron + chips de datos.
+Card expandida (tap): detalle stats + botones Editar/Eliminar.
+Modo seleccion (long-press 500ms): dot → circulo check; tap = toggle seleccion.
+
 ```html
 <div class="feeds-list">
-  <div class="feed-item">
+  <div class="feed-item" [class.row-selected]="selected().has(f._i)" [class.feed-expanded]="expanded().has(f._i)">
     <div class="feed-league-dot fld-gl"></div>
     <div class="feed-info">
       <span class="feed-name">Nombre</span>
-      <span class="feed-meta">meta</span>
+      <!-- chips fila -->
+      <span><!-- chip IV --></span>
+      <span><!-- chip Nivel --></span>
+      <span><!-- chip Distancia --></span>
+      <span><!-- chip Notif (solo si f.notif) --></span>
+      <span><!-- chip pkm count (solo si f.pokemons?.length) --></span>
     </div>
-    <span class="feed-count">12</span>
+  </div>
+  <!-- detalle expandido (fuera del feed-item, condicional) -->
+  <div class="card-detail">
+    <!-- grid 3 col: ATK / DEF / STA -->
+    <!-- botones Editar + Eliminar -->
   </div>
 </div>
 ```
-- Lista: gap `1px`, fondo `--border` (crea separadores)
-- GL dot `#4caf50`, UL dot `#9c27b0`, ML dot `#f44336`
-- `::after` content con texto `GL` / `UL` / `ML`
+
+**Liga dots** (`.feed-league-dot`) -- patron identico a `.league-chip` del PVP:
+- Shape: `border-radius: 100px`, `border: 1.5px solid`, padding `0 6px`, height `22px`
+- GL: `border-color: #ff3d6b`, `background: rgba(255,61,107,.10)`, `color: #ff3d6b`
+- UL: `border-color: #00e5ff`, `background: rgba(0,229,255,.10)`, `color: #00e5ff`
+- ML: `border-color: #c6a500`, `background: rgba(198,165,0,.10)`, `color: #c6a500`
+- `::after` content: `'GL'` / `'UL'` / `'ML'`
+
+**Chips de datos** -- inline-flex, `font-size:10px`, `font-family:var(--mono)`, `border-radius:4px`, `padding:2px 6px`:
+- IV / Nivel / Distancia: `background:var(--surface2)`, `border:1px solid var(--border)`, `color:var(--muted)`, icono SVG 9px
+- Notif: `background:rgba(0,229,160,.1)`, `border:rgba(0,229,160,.25)`, `color:var(--accent)`, icono campana SVG
+- Pokemon count: mismo estilo que Notif (cyan-verde `--accent`)
+
+**Seccion expandida** -- `background:var(--surface)`, `border-bottom:1px solid var(--border)`:
+- Label "Stats minimos": `9px`, mono, uppercase, `opacity:.5`
+- Grid 3 columnas ATK/DEF/STA: celda con label + valor, `background:var(--surface2)`, `border-radius:6px`
+
+**Barra contextual seleccion** (reemplaza stats/search cuando `selectMode`):
+- `[X]` salir | contador "N seleccionados" | `tb-action-btn` Todos/Ninguno | `btn-danger btn-sm` papelera
 
 ---
 

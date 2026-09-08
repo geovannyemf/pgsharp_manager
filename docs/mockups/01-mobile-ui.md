@@ -141,10 +141,11 @@ Clases nuevas -- nombres canonicos definidos en `01-mobile-ui.html`. Agregar a `
 
 - `.feeds-section-header` -- header con label (flex: 1) + count total
 - `.feeds-list` -- `gap: 1px; background: var(--border)` (mismo patron que card-list)
-- `.feed-item` -- flex row: feed-league-dot + feed-info + feed-count
-- `.feed-league-dot` -- circulo 28px con texto GL/UL/ML; estados: `.fld-gl`, `.fld-ul`, `.fld-ml`
-- `.feed-info` -- flex: 1, nombre del feed (ellipsis) + `.feed-meta` (evo chain, mono)
-- `.feed-count` -- pill redondeado con numero de pokemons
+- `.feed-item` -- flex row: dot-liga + feed-info + chevron. **Tap = expand/colapsa detalle. Long-press 500ms = activa modo seleccion.**
+- `.feed-league-dot` -- chip pill (borde + fondo rgba .10), patron identico a `.league-chip` PVP. GL=#ff3d6b, UL=#00e5ff, ML=#c6a500
+- `.feed-info` -- chips inline de IV, Nivel, Distancia, Notif (accent), pkm count (accent)
+- Detalle expandido: grid 3 col ATK/DEF/STA + botones Editar/Eliminar
+- Modo seleccion: barra contextual (X | contador | Todos | papelera). Dot reemplazado por circulo check. Tap = toggle.
 
 ### Busqueda Manual
 

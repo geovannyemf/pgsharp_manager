@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -42,6 +42,12 @@ function raidDotLabel(levels: number[], raidLevels: { val: number; label: string
 @Component({
   selector: 'app-raids',
   imports: [FormsModule, ModalComponent],
+  styles: [`
+    .tb-action-btn { display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; padding:4px 12px; border-radius:6px; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; }
+    .tb-action-btn:hover { border-color:var(--border2); color:var(--text); background:var(--surface3); }
+    .tb-action-btn svg { width:10px; height:10px; opacity:.6; flex-shrink:0; }
+    .tb-action-btn:hover svg { opacity:1; }
+  `],
   template: `
     <div class="page-header">
       <div class="page-title">Feeds de Raids</div>
@@ -57,18 +63,29 @@ function raidDotLabel(levels: number[], raidLevels: { val: number; label: string
       </div>
 
       <div class="card">
-        <div style="display:flex;gap:8px;margin-bottom:12px">
+        <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+          <div class="search-wrap" style="flex:1">
+            <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input type="text" [ngModel]="searchQ()" (ngModelChange)="searchQ.set($event)" placeholder="Buscar raid...">
+          </div>
           <button class="btn btn-accent" (click)="openModal()">+ Nuevo raid</button>
-          <button class="btn" (click)="openPaste()">&#128196; Pegar JSON</button>
+          <button class="tb-action-btn" (click)="openPaste()">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
+            Import
+          </button>
+          <button class="tb-action-btn" [disabled]="state.raids().length === 0" (click)="doExport()">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/></svg>
+            Export
+          </button>
         </div>
 
-        @if (state.raids().length === 0) {
+        @if (filtered().length === 0) {
           <div class="empty"><div class="empty-icon">&#9876;</div><div>Sin raids configurados</div></div>
         } @else {
           <div class="tbl-wrap"><table class="tbl">
             <thead><tr><th>Nombre</th><th>Niveles</th><th>Boost</th><th>Ex Gym</th><th>Distancia</th><th></th></tr></thead>
             <tbody>
-              @for (r of state.raids(); track $index) {
+              @for (r of filtered(); track r._i) {
                 <tr>
                   <td><strong>{{ r.name }}</strong></td>
                   <td>
@@ -81,8 +98,8 @@ function raidDotLabel(levels: number[], raidLevels: { val: number; label: string
                   <td>{{ r.distance || 'Libre' }}</td>
                   <td>
                     <div style="display:flex;gap:6px">
-                      <button class="btn btn-sm" (click)="openModal($index)">&#9998;</button>
-                      <button class="btn btn-sm btn-danger" (click)="deleteRaid($index)">&#128465;</button>
+                      <button class="btn btn-sm" (click)="openModal(r._i)">&#9998;</button>
+                      <button class="btn btn-sm btn-danger" (click)="deleteRaid(r._i)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
                     </div>
                   </td>
                 </tr>
@@ -98,15 +115,26 @@ function raidDotLabel(levels: number[], raidLevels: { val: number; label: string
         <div class="m-stat"><div class="m-stat-val">{{ countBoost() }}</div><div class="m-stat-lbl">Con boost</div></div>
         <div class="m-stat"><div class="m-stat-val">{{ countEx() }}</div><div class="m-stat-lbl">Ex Gym</div></div>
       </div>
-      <div class="m-action-bar">
-        <button class="btn btn-accent" (click)="openModal()">+ Nuevo raid</button>
-        <button class="btn" (click)="openPaste()">&#128196; JSON</button>
+      <div class="search-wrap">
+        <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input type="text" [ngModel]="searchQ()" (ngModelChange)="searchQ.set($event)" placeholder="Buscar raid...">
       </div>
-      @if (state.raids().length === 0) {
+      <div class="m-action-bar" style="margin-top:8px">
+        <button class="btn btn-accent" (click)="openModal()">+ Nuevo raid</button>
+        <button class="tb-action-btn" (click)="openPaste()">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
+          Import
+        </button>
+        <button class="tb-action-btn" [disabled]="state.raids().length === 0" (click)="doExport()">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/></svg>
+          Export
+        </button>
+      </div>
+      @if (filtered().length === 0) {
         <div class="empty"><div class="empty-icon">&#9876;</div><div>Sin raids configurados</div></div>
       } @else {
         <div class="raids-list">
-          @for (r of state.raids(); track $index) {
+          @for (r of filtered(); track r._i) {
             <div class="raid-item">
               <div class="raid-lvl-dot" [class]="dotClass(r.levels)">{{ dotLabel(r.levels) }}</div>
               <div class="raid-info">
@@ -121,8 +149,8 @@ function raidDotLabel(levels: number[], raidLevels: { val: number; label: string
                 </div>
               </div>
               <div class="raid-actions">
-                <button class="btn btn-sm" (click)="openModal($index)">&#9998;</button>
-                <button class="btn btn-sm btn-danger" (click)="deleteRaid($index)">&#128465;</button>
+                <button class="btn btn-sm" (click)="openModal(r._i)">&#9998;</button>
+                <button class="btn btn-sm btn-danger" (click)="deleteRaid(r._i)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
               </div>
             </div>
           }
@@ -187,12 +215,20 @@ export class RaidsComponent {
   );
 
   readonly raidLevels = RAID_LEVELS;
+  searchQ = signal('');
   modalOpen = signal(false);
   pasteOpen = signal(false);
   editIdx = signal(-1);
   pasteText = '';
   selectedLevels: number[] = [];
   form = { name: '', distance: 0, boost: 0, ex: 0 };
+
+  readonly filtered = computed(() => {
+    const q = this.searchQ().toLowerCase();
+    return this.state.raids()
+      .map((r, i) => ({ ...r, _i: i }))
+      .filter(r => !q || r.name.toLowerCase().includes(q));
+  });
 
   countBoost() { return this.state.raids().filter(r => r.boost).length; }
   countEx() { return this.state.raids().filter(r => r.ex).length; }
@@ -238,6 +274,16 @@ export class RaidsComponent {
     if (!confirm('Eliminar raid?')) return;
     this.state.deleteRaid(i);
     this.notif.show('Raid eliminado');
+  }
+
+  doExport() {
+    const data = this.state.raids();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'raids.json';
+    a.click();
+    this.notif.show(data.length + ' raids exportados');
   }
 
   openPaste() { this.pasteText = ''; this.pasteOpen.set(true); }

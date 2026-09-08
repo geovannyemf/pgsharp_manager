@@ -3,7 +3,59 @@
   <div class="page-sub">Mejores lugares para farmear &mdash; gyms, nidos, raids y pokeparadas.</div>
 </div>
 
-<!-- Stats -->
+@if (isMobile()) {
+  <!-- MOBILE -->
+  <div class="m-stat-row">
+    <div class="m-stat"><div class="m-stat-val">{{ totalSpots() }}</div><div class="m-stat-lbl">Total</div></div>
+    <div class="m-stat"><div class="m-stat-val">{{ totalCountries() }}</div><div class="m-stat-lbl">Paises</div></div>
+    <div class="m-stat"><div class="m-stat-val">{{ totalImported() }}</div><div class="m-stat-lbl">Del .dat</div></div>
+    <div class="m-stat"><div class="m-stat-val">{{ totalCurated() }}</div><div class="m-stat-lbl">Recom.</div></div>
+  </div>
+  <div class="search-wrap" style="margin-bottom:8px">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" placeholder="Buscar por nombre o pais..." [ngModel]="search()" (ngModelChange)="search.set($event)">
+  </div>
+  <div class="m-action-bar" style="margin-bottom:10px">
+    <button class="btn btn-accent" (click)="openAdd()">+ Agregar spot</button>
+    <button class="btn" (click)="showImport.set(true)">&#128203; Importar</button>
+  </div>
+  @if (filtered().length === 0) {
+    <div class="empty">No se encontraron spots para la busqueda actual.</div>
+  } @else {
+    @for (section of ['imported', 'curated', 'custom']; track section) {
+      @if (sectionItems(section).length > 0) {
+        <div class="m-section-lbl">{{ sectionLabel(section) }}</div>
+        <div class="farmspot-list">
+          @for (row of sectionItems(section); track row.i) {
+            <div class="farmspot-item">
+              <div class="farmspot-dot" [class.farmspot-dot-imported]="row.sp.source === 'imported'">
+                {{ row.sp.source === 'curated' ? '&#11088;' : row.sp.source === 'imported' ? '&#128196;' : '&#128205;' }}
+              </div>
+              <div class="farmspot-info">
+                <div class="farmspot-name">{{ row.sp.name }}</div>
+                <div class="farmspot-coords">{{ row.sp.lat }}, {{ row.sp.lng }}</div>
+                @if (row.sp.meta.types.length > 0) {
+                  <div class="farmspot-pkmn">
+                    @for (t of row.sp.meta.types; track t) {
+                      <span class="pkmn-chip">{{ t }}</span>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="farmspot-actions">
+                <button class="btn btn-sm" (click)="openEdit(row.i)">&#9998;</button>
+                @if (row.sp.source !== 'curated') {
+                  <button class="btn btn-sm btn-danger" (click)="deleteSpot(row.i)">&#128465;</button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+} @else {
+<!-- Stats desktop -->
 <div class="stat-row">
   <div class="stat"><div class="stat-val">{{ totalSpots() }}</div><div class="stat-lbl">Total spots</div></div>
   <div class="stat"><div class="stat-val">{{ totalCountries() }}</div><div class="stat-lbl">Paises</div></div>
@@ -142,6 +194,7 @@
     <div class="empty">No se encontraron spots para la busqueda actual.</div>
   }
 </div>
+} <!-- /else desktop -->
 
 <!-- Modal agregar/editar -->
 @if (showModal()) {

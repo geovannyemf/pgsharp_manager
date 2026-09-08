@@ -1,5 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { StateService } from '../services/state.service';
 import { NotifService } from '../services/notif.service';
 import { ModalComponent } from '../shared/modal.component';
@@ -11,6 +14,31 @@ const RAID_LEVELS = [
   { val: 53, label: 'T3+' }, { val: 55, label: 'T5+' }, { val: 56, label: 'Mega+' },
 ];
 
+const T5_VALS = new Set([5, 55]);
+const MEGA_VALS = new Set([6, 56]);
+const T3_VALS = new Set([3, 53]);
+const T1_VALS = new Set([1, 51]);
+
+function raidDotClass(levels: number[]): string {
+  if (!levels?.length) return 'mix';
+  if (levels.some(l => MEGA_VALS.has(l))) return 'mega';
+  if (levels.some(l => T5_VALS.has(l))) return 't5';
+  if (levels.every(l => T3_VALS.has(l))) return 't3';
+  if (levels.every(l => T1_VALS.has(l))) return 't1';
+  return 'mix';
+}
+
+function raidDotLabel(levels: number[], raidLevels: { val: number; label: string }[]): string {
+  if (!levels?.length) return 'MIX';
+  if (levels.length === 1) return raidLevels.find(l => l.val === levels[0])?.label ?? '?';
+  const cls = raidDotClass(levels);
+  if (cls === 'mega') return 'MEGA';
+  if (cls === 't5') return 'T5';
+  if (cls === 't3') return 'T3';
+  if (cls === 't1') return 'T1';
+  return 'MIX';
+}
+
 @Component({
   selector: 'app-raids',
   imports: [FormsModule, ModalComponent],
@@ -20,41 +48,87 @@ const RAID_LEVELS = [
       <div class="page-sub">Filtros de raids por nivel.</div>
     </div>
 
-    <div class="card">
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <button class="btn btn-accent" (click)="openModal()">+ Nuevo raid</button>
-        <button class="btn" (click)="openPaste()">&#128196; Pegar JSON</button>
+    @if (!isMobile()) {
+      <!-- STAT ROW desktop -->
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val">{{ state.raids().length }}</div><div class="stat-lbl">Raids</div></div>
+        <div class="stat"><div class="stat-val">{{ countBoost() }}</div><div class="stat-lbl">Con boost</div></div>
+        <div class="stat"><div class="stat-val">{{ countEx() }}</div><div class="stat-lbl">Ex Gym</div></div>
       </div>
 
+      <div class="card">
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="btn btn-accent" (click)="openModal()">+ Nuevo raid</button>
+          <button class="btn" (click)="openPaste()">&#128196; Pegar JSON</button>
+        </div>
+
+        @if (state.raids().length === 0) {
+          <div class="empty"><div class="empty-icon">&#9876;</div><div>Sin raids configurados</div></div>
+        } @else {
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>Nombre</th><th>Niveles</th><th>Boost</th><th>Ex Gym</th><th>Distancia</th><th></th></tr></thead>
+            <tbody>
+              @for (r of state.raids(); track $index) {
+                <tr>
+                  <td><strong>{{ r.name }}</strong></td>
+                  <td>
+                    @for (l of r.levels; track l) {
+                      <span class="tag tag-blue" style="margin:1px">{{ labelFor(l) }}</span>
+                    }
+                  </td>
+                  <td>@if (r.boost) {<span class="tag tag-green">Si</span>} @else {<span class="tag tag-gray">No</span>}</td>
+                  <td>@if (r.ex) {<span class="tag tag-orange">Si</span>} @else {<span class="tag tag-gray">No</span>}</td>
+                  <td>{{ r.distance || 'Libre' }}</td>
+                  <td>
+                    <div style="display:flex;gap:6px">
+                      <button class="btn btn-sm" (click)="openModal($index)">&#9998;</button>
+                      <button class="btn btn-sm btn-danger" (click)="deleteRaid($index)">&#128465;</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table></div>
+        }
+      </div>
+    } @else {
+      <!-- MOBILE -->
+      <div class="m-stat-row">
+        <div class="m-stat"><div class="m-stat-val">{{ state.raids().length }}</div><div class="m-stat-lbl">Raids</div></div>
+        <div class="m-stat"><div class="m-stat-val">{{ countBoost() }}</div><div class="m-stat-lbl">Con boost</div></div>
+        <div class="m-stat"><div class="m-stat-val">{{ countEx() }}</div><div class="m-stat-lbl">Ex Gym</div></div>
+      </div>
+      <div class="m-action-bar">
+        <button class="btn btn-accent" (click)="openModal()">+ Nuevo raid</button>
+        <button class="btn" (click)="openPaste()">&#128196; JSON</button>
+      </div>
       @if (state.raids().length === 0) {
         <div class="empty"><div class="empty-icon">&#9876;</div><div>Sin raids configurados</div></div>
       } @else {
-        <div class="tbl-wrap"><table class="tbl">
-          <thead><tr><th>Nombre</th><th>Niveles</th><th>Boost</th><th>Ex Gym</th><th>Distancia</th><th></th></tr></thead>
-          <tbody>
-            @for (r of state.raids(); track $index) {
-              <tr>
-                <td><strong>{{ r.name }}</strong></td>
-                <td>
+        <div class="raids-list">
+          @for (r of state.raids(); track $index) {
+            <div class="raid-item">
+              <div class="raid-lvl-dot" [class]="dotClass(r.levels)">{{ dotLabel(r.levels) }}</div>
+              <div class="raid-info">
+                <div class="raid-name">{{ r.name }}</div>
+                <div class="raid-meta">
                   @for (l of r.levels; track l) {
-                    <span class="tag tag-blue" style="margin:1px">{{ l }}</span>
+                    <span class="tag tag-blue">{{ labelFor(l) }}</span>
                   }
-                </td>
-                <td>@if (r.boost) {<span class="tag tag-green">Si</span>} @else {<span class="tag tag-gray">No</span>}</td>
-                <td>@if (r.ex) {<span class="tag tag-orange">Si</span>} @else {<span class="tag tag-gray">No</span>}</td>
-                <td>{{ r.distance || 'Libre' }}</td>
-                <td>
-                  <div style="display:flex;gap:6px">
-                    <button class="btn btn-sm" (click)="openModal($index)">&#9998;</button>
-                    <button class="btn btn-sm btn-danger" (click)="deleteRaid($index)">&#128465;</button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table></div>
+                  @if (r.boost) {<span class="tag tag-green">Boost</span>} @else {<span class="tag tag-gray">No boost</span>}
+                  @if (r.ex) {<span class="tag tag-orange">Ex Gym</span>}
+                  <span class="tag tag-gray">{{ r.distance ? r.distance + ' km' : 'Libre' }}</span>
+                </div>
+              </div>
+              <div class="raid-actions">
+                <button class="btn btn-sm" (click)="openModal($index)">&#9998;</button>
+                <button class="btn btn-sm btn-danger" (click)="deleteRaid($index)">&#128465;</button>
+              </div>
+            </div>
+          }
+        </div>
       }
-    </div>
+    }
 
     <app-modal [open]="modalOpen()" title="Filtro de Raid" (closed)="modalOpen.set(false)">
       <div class="form-row form-2">
@@ -105,6 +179,12 @@ const RAID_LEVELS = [
 export class RaidsComponent {
   readonly state = inject(StateService);
   private readonly notif = inject(NotifService);
+  private readonly bp = inject(BreakpointObserver);
+
+  readonly isMobile = toSignal(
+    this.bp.observe('(max-width: 768px)').pipe(map(r => r.matches)),
+    { initialValue: false }
+  );
 
   readonly raidLevels = RAID_LEVELS;
   modalOpen = signal(false);
@@ -113,6 +193,12 @@ export class RaidsComponent {
   pasteText = '';
   selectedLevels: number[] = [];
   form = { name: '', distance: 0, boost: 0, ex: 0 };
+
+  countBoost() { return this.state.raids().filter(r => r.boost).length; }
+  countEx() { return this.state.raids().filter(r => r.ex).length; }
+  dotClass(levels: number[]) { return raidDotClass(levels); }
+  dotLabel(levels: number[]) { return raidDotLabel(levels, RAID_LEVELS); }
+  labelFor(val: number) { return RAID_LEVELS.find(l => l.val === val)?.label ?? String(val); }
 
   isLevelSelected(val: number) { return this.selectedLevels.includes(val); }
   toggleLevel(val: number) {

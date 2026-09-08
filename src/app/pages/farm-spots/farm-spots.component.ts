@@ -1,6 +1,9 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { StateService } from '../../services/state.service';
 import { FarmSpotsService } from '../../services/farm-spots.service';
 import { NotifService } from '../../services/notif.service';
@@ -25,6 +28,12 @@ export class FarmSpotsComponent implements OnInit {
   readonly state = inject(StateService);
   readonly svc = inject(FarmSpotsService);
   private readonly notif = inject(NotifService);
+  private readonly bp = inject(BreakpointObserver);
+
+  readonly isMobile = toSignal(
+    this.bp.observe('(max-width: 768px)').pipe(map(r => r.matches)),
+    { initialValue: false }
+  );
 
   readonly search = signal('');
   readonly sortBy = signal<SortField>('name');
@@ -115,6 +124,8 @@ export class FarmSpotsComponent implements OnInit {
     { label: 'Gyms', value: 'gyms' },
     { label: 'Spawn', value: 'spawn' },
   ];
+
+  sectionItems(source: string) { return this.filtered().filter(x => x.sp.source === source); }
 
   ngOnInit() { this.svc.loadCurated(); }
 

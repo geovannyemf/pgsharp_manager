@@ -1,9 +1,23 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { StateService } from '../services/state.service';
 import { NotifService } from '../services/notif.service';
 import { ModalComponent } from '../shared/modal.component';
 import { Fav } from '../models/state.model';
+
+function favRegionClass(tz: string): string {
+  if (!tz) return '';
+  if (tz.startsWith('Asia/')) return 'reg-as';
+  if (tz.startsWith('Australia/') || tz.startsWith('Pacific/')) return 'reg-oc';
+  if (tz.startsWith('Europe/')) return 'reg-eu';
+  const la = ['America/Sao_Paulo','America/Argentina','America/Santiago','America/Bogota','America/Lima'];
+  if (la.some(p => tz.startsWith(p))) return 'reg-la';
+  if (tz.startsWith('America/')) return 'reg-na';
+  return '';
+}
 
 const TIMEZONES = [
   'America/Mexico_City','America/New_York','America/Los_Angeles','America/Chicago',
@@ -23,47 +37,84 @@ const TIMEZONES = [
       <div class="page-sub">Tus ubicaciones guardadas en PGSharp.</div>
     </div>
 
-    <div class="stat-row">
-      <div class="stat"><div class="stat-val">{{ state.favs().length }}</div><div class="stat-lbl">Total puntos</div></div>
-      <div class="stat"><div class="stat-val">{{ state.favZones() }}</div><div class="stat-lbl">Zonas horarias</div></div>
-      <div class="stat"><div class="stat-val">{{ state.favRegions() }}</div><div class="stat-lbl">Regiones</div></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
-        <div class="search-wrap" style="flex:1">
-          <span class="search-icon">&#128269;</span>
-          <input type="text" [(ngModel)]="searchQ" placeholder="Buscar ciudad...">
-        </div>
-        <button class="btn btn-accent" (click)="openModal()">+ Agregar punto</button>
-        <button class="btn" (click)="openPaste()">&#128196; Pegar lista JSON</button>
+    @if (!isMobile()) {
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val">{{ state.favs().length }}</div><div class="stat-lbl">Total puntos</div></div>
+        <div class="stat"><div class="stat-val">{{ state.favZones() }}</div><div class="stat-lbl">Zonas horarias</div></div>
+        <div class="stat"><div class="stat-val">{{ state.favRegions() }}</div><div class="stat-lbl">Regiones</div></div>
       </div>
 
+      <div class="card">
+        <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+          <div class="search-wrap" style="flex:1">
+            <span class="search-icon">&#128269;</span>
+            <input type="text" [(ngModel)]="searchQ" placeholder="Buscar ciudad...">
+          </div>
+          <button class="btn btn-accent" (click)="openModal()">+ Agregar punto</button>
+          <button class="btn" (click)="openPaste()">&#128196; Pegar lista JSON</button>
+        </div>
+
+        @if (filtered().length === 0) {
+          <div class="empty"><div class="empty-icon">&#128205;</div><div>No hay puntos. Agrega uno o carga un .dat</div></div>
+        } @else {
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th>#</th><th>Nombre</th><th>Latitud</th><th>Longitud</th><th>Zona horaria</th><th>Acciones</th></tr></thead>
+            <tbody>
+              @for (fav of filtered(); track fav._i) {
+                <tr>
+                  <td style="color:var(--muted);font-family:var(--mono);font-size:11px">{{ fav._i + 1 }}</td>
+                  <td><strong>{{ fav.name }}</strong></td>
+                  <td style="font-family:var(--mono);font-size:12px;color:var(--accent2)">{{ fav.lat }}</td>
+                  <td style="font-family:var(--mono);font-size:12px;color:var(--accent2)">{{ fav.lng }}</td>
+                  <td><span class="tag tag-gray">{{ fav.tz }}</span></td>
+                  <td>
+                    <div style="display:flex;gap:6px">
+                      <button class="btn btn-sm" (click)="openModal(fav._i)">&#9998;</button>
+                      <button class="btn btn-sm btn-danger" (click)="deleteFav(fav._i)">&#128465;</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table></div>
+        }
+      </div>
+    } @else {
+      <!-- MOBILE -->
+      <div class="m-stat-row">
+        <div class="m-stat"><div class="m-stat-val">{{ state.favs().length }}</div><div class="m-stat-lbl">Total</div></div>
+        <div class="m-stat"><div class="m-stat-val">{{ state.favZones() }}</div><div class="m-stat-lbl">Zonas</div></div>
+        <div class="m-stat"><div class="m-stat-val">{{ state.favRegions() }}</div><div class="m-stat-lbl">Regiones</div></div>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" [(ngModel)]="searchQ" placeholder="Buscar ciudad...">
+      </div>
+      <div class="m-action-bar" style="margin-top:8px">
+        <button class="btn btn-accent" (click)="openModal()">+ Agregar punto</button>
+        <button class="btn" (click)="openPaste()">&#128196; JSON</button>
+      </div>
       @if (filtered().length === 0) {
         <div class="empty"><div class="empty-icon">&#128205;</div><div>No hay puntos. Agrega uno o carga un .dat</div></div>
       } @else {
-        <div class="tbl-wrap"><table class="tbl">
-          <thead><tr><th>#</th><th>Nombre</th><th>Latitud</th><th>Longitud</th><th>Zona horaria</th><th>Acciones</th></tr></thead>
-          <tbody>
-            @for (fav of filtered(); track fav._i) {
-              <tr>
-                <td style="color:var(--muted);font-family:var(--mono);font-size:11px">{{ fav._i + 1 }}</td>
-                <td><strong>{{ fav.name }}</strong></td>
-                <td style="font-family:var(--mono);font-size:12px;color:var(--accent2)">{{ fav.lat }}</td>
-                <td style="font-family:var(--mono);font-size:12px;color:var(--accent2)">{{ fav.lng }}</td>
-                <td><span class="tag tag-gray">{{ fav.tz }}</span></td>
-                <td>
-                  <div style="display:flex;gap:6px">
-                    <button class="btn btn-sm" (click)="openModal(fav._i)">&#9998;</button>
-                    <button class="btn btn-sm btn-danger" (click)="deleteFav(fav._i)">&#128465;</button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table></div>
+        <div class="fav-list">
+          @for (fav of filtered(); track fav._i) {
+            <div class="fav-card" [class]="regionClass(fav.tz)">
+              <span class="fav-num">{{ fav._i + 1 }}</span>
+              <div class="fav-info">
+                <div class="fav-name">{{ fav.name }}</div>
+                <div class="fav-coords">{{ fav.lat }}, {{ fav.lng }}</div>
+                <div class="fav-tz"><span class="tag tag-gray">{{ fav.tz }}</span></div>
+              </div>
+              <div class="fav-actions">
+                <button class="btn btn-sm" (click)="openModal(fav._i)">&#9998;</button>
+                <button class="btn btn-sm btn-danger" (click)="deleteFav(fav._i)">&#128465;</button>
+              </div>
+            </div>
+          }
+        </div>
       }
-    </div>
+    }
 
     <!-- Modal editar/crear -->
     <app-modal [open]="modalOpen()" [title]="editIdx() < 0 ? 'Nuevo punto favorito' : 'Editar punto'" (closed)="modalOpen.set(false)">
@@ -104,9 +155,17 @@ const TIMEZONES = [
 export class FavsComponent {
   readonly state = inject(StateService);
   private readonly notif = inject(NotifService);
+  private readonly bp = inject(BreakpointObserver);
+
+  readonly isMobile = toSignal(
+    this.bp.observe('(max-width: 768px)').pipe(map(r => r.matches)),
+    { initialValue: false }
+  );
 
   readonly tzList = TIMEZONES;
   searchQ = '';
+
+  regionClass(tz: string) { return favRegionClass(tz); }
   modalOpen = signal(false);
   pasteOpen = signal(false);
   editIdx = signal(-1);

@@ -38,7 +38,10 @@ La tabla de Raids tiene 6 columnas (nombre, niveles, boost, ex gym, distancia, a
 - [x] Distancia visible: valor o "Libre"
 - [x] Botones editar y eliminar en cada fila
 - [x] Boton `+ Nuevo raid` abre `modalOpen`
-- [x] Boton `Pegar JSON` abre `pasteOpen`
+- [x] Botones Import/Export con `tb-action-btn` + SVG (mismo estilo que favs/feeds)
+- [x] Search text con `searchQ` signal + `filtered()` computed (desktop y mobile)
+- [x] Icono trash SVG inline en boton eliminar (desktop tabla y mobile cards)
+- [x] `doExport()` descarga `raids.json`
 - [x] Stat row visible: total feeds / con boost / ex gym
 - [x] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
 - [x] Zero regresion en desktop

@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-032 (bottom-nav), US-042 (patron `.raid-item` compartido)
 
 ---
@@ -22,19 +22,19 @@ La tabla de Misiones tiene 5 columnas (nombre, pokemon ID, distancia, prioridad,
 
 ## Acceptance Criteria
 
-- [ ] `@if (isMobile())` bifurca template: tabla en desktop, `.quests-list` en mobile
-- [ ] `.quests-list` muestra todos los quests de `state.quests()`
-- [ ] `.quest-item` por cada mision: badge pokemon + info + acciones
-- [ ] `.quest-pkmn-badge` muestra `#{{ q.r_i }}` del pokemon recompensa (color `var(--accent2)`)
-- [ ] `.quest-name` nombre de la mision con ellipsis
-- [ ] Distancia visible: valor en km o "Libre"
-- [ ] Prioridad visible: `Prio {{ q.priority || 0 }}`
-- [ ] Botones editar y eliminar en cada fila
-- [ ] Boton `+ Nueva mision` abre `modalOpen`
-- [ ] Boton `Pegar JSON` abre `pasteOpen`
-- [ ] Stat row visible: total misiones / con distancia / alta prioridad (priority >= 1)
-- [ ] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
-- [ ] Zero regresion en desktop
+- [x] `@if (isMobile())` bifurca template: tabla en desktop, `.quests-list` en mobile
+- [x] `.quests-list` muestra todos los quests de `state.quests()`
+- [x] `.quest-item` por cada mision: badge pokemon + info + acciones
+- [x] `.quest-pkmn-badge` muestra `#{{ q.r_i }}` del pokemon recompensa (color `var(--accent2)`)
+- [x] `.quest-name` nombre de la mision con ellipsis
+- [x] Distancia visible: valor en km o "Libre"
+- [x] Prioridad visible: `Prio {{ q.priority || 0 }}`
+- [x] Botones editar y eliminar en cada fila
+- [x] Boton `+ Nueva mision` abre `modalOpen`
+- [x] Boton `Pegar JSON` abre `pasteOpen`
+- [x] Stat row visible: total misiones / con distancia / alta prioridad (priority >= 1)
+- [x] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
+- [x] Zero regresion en desktop
 
 ---
 

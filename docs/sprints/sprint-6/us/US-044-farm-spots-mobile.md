@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-032 (bottom-nav), `BreakpointObserver` CDK
 
 ---
@@ -22,21 +22,21 @@
 
 ## Acceptance Criteria
 
-- [ ] `@if (isMobile())` bifurca template: tabla en desktop, `.farmspot-list` en mobile
-- [ ] `.farmspot-list` muestra `filtered()` completo -- misma logica de busqueda que desktop
-- [ ] `.farmspot-item` por cada spot: dot + info + pkmn chips + acciones
-- [ ] `.farmspot-dot` punto coloreado 8px (color `var(--accent)` por defecto)
-- [ ] `.farmspot-name` nombre del spot con ellipsis
-- [ ] `.farmspot-coords` muestra `lat, lng` en Space Mono
-- [ ] `.pkmn-chip` por cada pokemon del spot (si `spot.pokemons` o campo equivalente existe)
-- [ ] Botones editar y eliminar en cada fila
-- [ ] Boton editar abre el modal existente con todos los campos (incluye stops/gyms/spawnRate)
-- [ ] Search input funcional -- filtra por nombre y pais igual que desktop
-- [ ] Boton `+ Agregar spot` abre `showModal`
-- [ ] Sort por columnas omitido en mobile -- no es critico
-- [ ] `allExpanded` / `expandedRows` ignorados en mobile -- no aplica en lista plana
-- [ ] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
-- [ ] Zero regresion en desktop
+- [x] `@if (isMobile())` bifurca template: tabla en desktop, `.farmspot-list` en mobile
+- [x] `.farmspot-list` muestra `filtered()` completo -- misma logica de busqueda que desktop
+- [x] `.farmspot-item` por cada spot: dot + info + pkmn chips + acciones
+- [x] `.farmspot-dot` punto coloreado 8px (color `var(--accent)` por defecto)
+- [x] `.farmspot-name` nombre del spot con ellipsis
+- [x] `.farmspot-coords` muestra `lat, lng` en Space Mono
+- [x] `.pkmn-chip` por cada pokemon del spot (si `spot.pokemons` o campo equivalente existe)
+- [x] Botones editar y eliminar en cada fila
+- [x] Boton editar abre el modal existente con todos los campos (incluye stops/gyms/spawnRate)
+- [x] Search input funcional -- filtra por nombre y pais igual que desktop
+- [x] Boton `+ Agregar spot` abre `showModal`
+- [x] Sort por columnas omitido en mobile -- no es critico
+- [x] `allExpanded` / `expandedRows` ignorados en mobile -- no aplica en lista plana
+- [x] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
+- [x] Zero regresion en desktop
 
 ---
 

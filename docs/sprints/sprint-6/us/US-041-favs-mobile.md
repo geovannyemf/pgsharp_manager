@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** High
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-032 (bottom-nav), `BreakpointObserver` CDK
 
 ---
@@ -22,26 +22,26 @@ La tabla de Favoritos tiene 6 columnas (indice, nombre, lat, lng, zona, acciones
 
 ## Acceptance Criteria
 
-- [ ] `@if (isMobile())` bifurca template: tabla en desktop, `.fav-list` en mobile
-- [ ] `.fav-list` muestra todas las filas de `filtered()` -- mismo filtro que desktop
-- [ ] `.fav-card::before` franja lateral 3px con `--card-rc` por region:
+- [x] `@if (isMobile())` bifurca template: tabla en desktop, `.fav-list` en mobile
+- [x] `.fav-list` muestra todas las filas de `filtered()` -- mismo filtro que desktop
+- [x] `.fav-card::before` franja lateral 3px con `--card-rc` por region:
   - NA (`America/...`) = `var(--accent2)` azul
   - LA (`America/Sao_Paulo`, `Argentina`, `Santiago`, `Bogota`, `Lima`) = `var(--accent)` verde
   - EU (`Europe/...`) = `var(--warn)` naranja
   - AS (`Asia/...`) = `#a855f7` purpura
   - OC (`Australia/...`, `Pacific/...`) = `#f59e0b` amarillo
   - Default = `var(--border)` gris
-- [ ] `.fav-num` muestra indice (`fav._i + 1`)
-- [ ] `.fav-name` muestra nombre con `text-overflow: ellipsis`
-- [ ] `.fav-coords` muestra `lat, lng` en Space Mono
-- [ ] `.fav-tz` muestra zona horaria como tag
-- [ ] Botones editar y eliminar visibles en cada fila
-- [ ] Search input funcional -- filtra igual que en desktop
-- [ ] Boton `+ Agregar` abre `modalOpen`
-- [ ] Boton `Pegar JSON` abre `pasteOpen`
-- [ ] Stat row visible: total puntos / zonas / regiones
-- [ ] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
-- [ ] Zero regresion en desktop -- todo el CSS mobile dentro de `@media (max-width: 768px)`
+- [x] `.fav-num` muestra indice (`fav._i + 1`)
+- [x] `.fav-name` muestra nombre con `text-overflow: ellipsis`
+- [x] `.fav-coords` muestra `lat, lng` en Space Mono
+- [x] `.fav-tz` muestra zona horaria como tag
+- [x] Botones editar y eliminar visibles en cada fila
+- [x] Search input funcional -- filtra igual que en desktop
+- [x] Boton `+ Agregar` abre `modalOpen`
+- [x] Boton `Pegar JSON` abre `pasteOpen`
+- [x] Stat row visible: total puntos / zonas / regiones
+- [x] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
+- [x] Zero regresion en desktop -- todo el CSS mobile dentro de `@media (max-width: 768px)`
 
 ---
 

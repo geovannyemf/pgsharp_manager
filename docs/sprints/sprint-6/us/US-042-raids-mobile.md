@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** High
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-032 (bottom-nav), `BreakpointObserver` CDK
 
 ---
@@ -22,26 +22,26 @@ La tabla de Raids tiene 6 columnas (nombre, niveles, boost, ex gym, distancia, a
 
 ## Acceptance Criteria
 
-- [ ] `@if (isMobile())` bifurca template: tabla en desktop, `.raids-list` en mobile
-- [ ] `.raids-list` muestra todos los raids de `state.raids()`
-- [ ] `.raid-item` por cada raid: dot de nivel + info + acciones
-- [ ] `.raid-lvl-dot` color segun nivel dominante del raid:
+- [x] `@if (isMobile())` bifurca template: tabla en desktop, `.raids-list` en mobile
+- [x] `.raids-list` muestra todos los raids de `state.raids()`
+- [x] `.raid-item` por cada raid: dot de nivel + info + acciones
+- [x] `.raid-lvl-dot` color segun nivel dominante del raid:
   - Solo T1/T1+ = `.t1` verde `#00e676`
   - Solo T3/T3+ = `.t3` azul `#0099ff`
   - T5/T5+ (con o sin otros) = `.t5` rojo `#ef4444`
   - Mega/Mega+ (con o sin otros) = `.mega` purpura `#a855f7`
   - Mezcla sin T5/Mega = `.mix` gris
-- [ ] `.raid-name` nombre del feed visible
-- [ ] Niveles como tags individuales en `.raid-meta`
-- [ ] Boost visible: tag verde "Si" o tag gris "No"
-- [ ] Ex Gym visible: tag naranja "Si" o tag gris "No"
-- [ ] Distancia visible: valor o "Libre"
-- [ ] Botones editar y eliminar en cada fila
-- [ ] Boton `+ Nuevo raid` abre `modalOpen`
-- [ ] Boton `Pegar JSON` abre `pasteOpen`
-- [ ] Stat row visible: total feeds / con boost / ex gym
-- [ ] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
-- [ ] Zero regresion en desktop
+- [x] `.raid-name` nombre del feed visible
+- [x] Niveles como tags individuales en `.raid-meta`
+- [x] Boost visible: tag verde "Si" o tag gris "No"
+- [x] Ex Gym visible: tag naranja "Si" o tag gris "No"
+- [x] Distancia visible: valor o "Libre"
+- [x] Botones editar y eliminar en cada fila
+- [x] Boton `+ Nuevo raid` abre `modalOpen`
+- [x] Boton `Pegar JSON` abre `pasteOpen`
+- [x] Stat row visible: total feeds / con boost / ex gym
+- [x] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
+- [x] Zero regresion en desktop
 
 ---
 

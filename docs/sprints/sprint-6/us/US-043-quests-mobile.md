@@ -35,6 +35,9 @@ La tabla de Misiones tiene 5 columnas (nombre, pokemon ID, distancia, prioridad,
 - [x] Stat row visible: total misiones / con distancia / alta prioridad (priority >= 1)
 - [x] `isMobile` via `BreakpointObserver('(max-width: 768px)')`
 - [x] Zero regresion en desktop
+- [x] Search text input con lupa SVG (paridad raids/favs/feeds) -- desktop y mobile
+- [x] Boton eliminar usa SVG trash inline (paridad raids/feeds) -- desktop y mobile
+- [x] Botones Import/Export con diseno `tb-action-btn` + SVG (paridad raids); `doExport()` descarga quests.json
 
 ---
 

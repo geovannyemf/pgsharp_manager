@@ -41,6 +41,25 @@
   color: var(--accent);
 }
 
+/* ── Liga group header ── */
+.league-group { margin-bottom: 12px; }
+
+.league-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.league-emoji { font-size: 0.95rem; line-height: 1; flex-shrink: 0; }
+.league-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text); }
+.league-count { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-left: auto; }
+.league-chevron { width: 12px; height: 12px; color: var(--muted); transition: transform 0.15s; flex-shrink: 0; }
+.league-chevron.collapsed { transform: rotate(-90deg); }
+
 .format-panel {
   display: flex;
   align-items: center;

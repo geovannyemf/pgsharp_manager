@@ -28,6 +28,9 @@
 
   <!-- Tab: Generador -->
   @if (activeTab() === 'generator') {
+    <div style="display:flex;justify-content:flex-end;padding:4px 0 8px">
+      <button class="btn" (click)="openImport()">&#8593; Import JSON</button>
+    </div>
     <app-league-selector
       [cups]="cups()"
       [selectedLeagues]="selectedLeagues()"
@@ -43,15 +46,28 @@
       [visible]="isLoading()"
     ></app-progress-indicator>
     @for (entry of leagueEntries(); track entry.key) {
-      <h3 class="league-section-title">{{ entry.emoji }} {{ entry.title }}</h3>
-      <app-results-table
-        [rankings]="entry.rows"
-        [league]="entry.key"
-        [niveles]="nivelesModes()"
-        [distances]="feedDistances()"
-        [groupByIvs]="groupByIvs()"
-        (rankingsEnriched)="onRankingsEnriched(entry.key, $event)"
-      ></app-results-table>
+      <div class="league-group">
+        <div class="league-header" (click)="toggleLeagueCollapse(entry.key)">
+          <span class="league-emoji">{{ entry.emoji }}</span>
+          <span class="league-title">{{ entry.title }}</span>
+          <span class="league-count">{{ feedCountByLeague()[entry.key] ?? entry.rows.length }} feeds</span>
+          <svg class="league-chevron" [class.collapsed]="isLeagueCollapsed(entry.key)" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 5l4 4 4-4"/>
+          </svg>
+        </div>
+        @if (!isLeagueCollapsed(entry.key)) {
+          <app-results-table
+            [rankings]="entry.rows"
+            [league]="entry.key"
+            [leagueGroup]="entry.group"
+            [niveles]="nivelesModes()"
+            [distances]="feedDistances()"
+            [groupByIvs]="groupByIvs()"
+            (rankingsEnriched)="onRankingsEnriched(entry.key, $event)"
+            (feedsCount)="onFeedsCount(entry.key, $event)"
+          ></app-results-table>
+        }
+      </div>
     }
     @if (currentJsonData().length > 0) {
       <div class="format-panel">
@@ -77,11 +93,6 @@
         (addToFeeds)="onAddToFeeds()"
         (importJson)="openImport()"
       ></app-json-output>
-    }
-    @if (currentJsonData().length === 0) {
-      <div style="display:flex;justify-content:center;padding:12px 0">
-        <button class="btn" (click)="openImport()">&#8593; Import JSON</button>
-      </div>
     }
   }
 

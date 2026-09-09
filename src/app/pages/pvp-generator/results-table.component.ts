@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, signal, computed } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -6,6 +6,16 @@ import { map } from 'rxjs';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
 import { buildFeedRows, FeedSource, NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
+
+interface TableRow {
+  feedLabel: string;
+  feedKey: string;
+  rank: number;
+  pokemon: PvpRanking;
+  isGroup: boolean;
+  groupCount?: number;
+  subRows: PvpRanking[];
+}
 
 interface RankingBlock {
   key: string;
@@ -56,6 +66,7 @@ export class ResultsTableComponent {
   }
 
   @Output() rankingsEnriched = new EventEmitter<PvpRanking[]>();
+  @Output() feedsCount = new EventEmitter<number>();
 
   private calculateIVsForAll(data: PvpRanking[]): void {
     const cpLimits: Record<string, number> = { great: 1500, ultra: 2500, master: Infinity };
@@ -86,6 +97,7 @@ export class ResultsTableComponent {
     this.rankingsEnriched.emit(enriched);
   }
 
+  @Input() leagueGroup: string = '';
   @Input() niveles: Set<NivelMode> = new Set(['base']);
   @Input() distances: Set<number> = new Set([0]);
   @Input() groupByIvs: boolean = true;
@@ -144,6 +156,44 @@ export class ResultsTableComponent {
     return 'rank-other';
   }
 
+  getLeagueGroupClass(): string {
+    const map: Record<string, string> = { great: 'lg-gl', ultra: 'lg-ul', master: 'lg-ml' };
+    return map[this.currentLeague] ?? 'lg-retro';
+  }
+
+  getLeagueDotClass(): string {
+    const map: Record<string, string> = { great: 'fld-gl', ultra: 'fld-ul', master: 'fld-ml' };
+    return map[this.currentLeague] ?? 'fld-rt';
+  }
+
+  getLeagueBadgeClass(): string {
+    const key = this.leagueGroup || this.currentLeague;
+    const map: Record<string, string> = { great: 'badge-gl', ultra: 'badge-ul', master: 'badge-ml' };
+    return map[key] ?? 'badge-rt';
+  }
+
+  getLeagueAbbr(): string {
+    const key = this.leagueGroup || this.currentLeague;
+    const map: Record<string, string> = { great: 'GL', ultra: 'UL', master: 'ML' };
+    return map[key] ?? key.toUpperCase().substring(0, 2);
+  }
+
+  getRankMedalFill(rank: number): string {
+    if (rank === 1) return 'rgba(198,165,0,0.15)';
+    if (rank === 2) return 'rgba(176,176,176,0.10)';
+    return 'rgba(217,119,6,0.12)';
+  }
+
+  getRankMedalStroke(rank: number): string {
+    if (rank === 1) return '#c6a500';
+    if (rank === 2) return '#b0b0b0';
+    return '#d97706';
+  }
+
+  getEvoChain(pokemon: PvpRanking): { name: string; isCurrent: boolean }[] {
+    return [{ name: pokemon.pokemon, isCurrent: true }];
+  }
+
   selectLeague(leagueId: string) {
     this.currentLeague = leagueId;
   }
@@ -171,6 +221,13 @@ export class ResultsTableComponent {
     this.selectedPokemon.clear();
   }
 
+  toggleAllRows(selectAll: boolean) {
+    this.tableRows().forEach(r => {
+      if (!r.pokemon.id) return;
+      selectAll ? this.selectedPokemon.add(r.pokemon.id) : this.selectedPokemon.delete(r.pokemon.id);
+    });
+  }
+
   toggleBlock(rows: PvpRanking[], selectAll: boolean) {
     rows.forEach(p => {
       if (!p.id) return;
@@ -182,9 +239,26 @@ export class ResultsTableComponent {
     return this.selectedPokemon.size;
   }
 
-  collapsedGroups = signal<Set<string>>(new Set());
+  constructor() {
+    effect(() => {
+      const count = this.tableRows().length;
+      this.feedsCount.emit(count);
+    });
+  }
 
-  readonly groupedBlocks = computed((): RankingBlock[] => {
+  expandedIvGroups = signal<Set<string>>(new Set());
+
+  toggleIvGroup(key: string) {
+    const s = new Set(this.expandedIvGroups());
+    s.has(key) ? s.delete(key) : s.add(key);
+    this.expandedIvGroups.set(s);
+  }
+
+  isIvGroupExpanded(key: string): boolean {
+    return this.expandedIvGroups().has(key);
+  }
+
+  readonly tableRows = computed((): TableRow[] => {
     const data = this.mockData();
     if (data.length === 0) return [];
     const league = this.currentLeague.substring(0, 2).toUpperCase();
@@ -211,26 +285,22 @@ export class ResultsTableComponent {
       ivKeyToRows.set(k, arr);
     }
     const seen = new Set<string>();
-    const blocks: RankingBlock[] = [];
+    const rows: TableRow[] = [];
+    let rankCounter = 0;
     for (const feed of feedRows) {
-      const blockKey = `${feed.label}|${feed.nivel}|${feed.distance}`;
-      if (seen.has(blockKey)) continue;
-      seen.add(blockKey);
-      const rows = feed.isGroup
-        ? (ivKeyToRows.get(feed.ivKey) ?? [])
-        : data.filter(p => p.pokemon === feed.pokemonName);
-      blocks.push({ key: blockKey, label: feed.label, rows });
+      const feedKey = `${feed.label}|${feed.nivel}|${feed.distance}`;
+      if (seen.has(feedKey)) continue;
+      seen.add(feedKey);
+      rankCounter++;
+      if (feed.isGroup) {
+        const subRows = ivKeyToRows.get(feed.ivKey) ?? [];
+        const rep = subRows[0] ?? data[0];
+        rows.push({ feedLabel: feed.label, feedKey, rank: rankCounter, pokemon: rep, isGroup: true, groupCount: feed.groupCount ?? subRows.length, subRows });
+      } else {
+        const pokemon = data.find(p => p.pokemon === feed.pokemonName) ?? data[0];
+        rows.push({ feedLabel: feed.label, feedKey, rank: rankCounter, pokemon, isGroup: false, subRows: [] });
+      }
     }
-    return blocks;
+    return rows;
   });
-
-  toggleCollapse(key: string) {
-    const s = new Set(this.collapsedGroups());
-    s.has(key) ? s.delete(key) : s.add(key);
-    this.collapsedGroups.set(s);
-  }
-
-  isCollapsed(key: string): boolean {
-    return this.collapsedGroups().has(key);
-  }
 }

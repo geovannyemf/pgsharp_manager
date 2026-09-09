@@ -81,8 +81,42 @@ export class PvpGeneratorComponent implements OnInit {
       rows,
       title: cupsMap.get(key)?.title ?? key,
       emoji: cupsMap.get(key)?.emoji ?? '',
+      group: cupsMap.get(key)?.group ?? key,
     }));
   });
+
+  feedCountByLeague = signal<Record<string, number>>({});
+
+  onFeedsCount(key: string, count: number) {
+    this.feedCountByLeague.update(m => ({ ...m, [key]: count }));
+  }
+
+  collapsedLeagues = signal<Set<string>>(new Set());
+
+  toggleLeagueCollapse(key: string) {
+    const s = new Set(this.collapsedLeagues());
+    s.has(key) ? s.delete(key) : s.add(key);
+    this.collapsedLeagues.set(s);
+  }
+
+  isLeagueCollapsed(key: string): boolean {
+    return this.collapsedLeagues().has(key);
+  }
+
+  getLeagueGroupClass(key: string): string {
+    const map: Record<string, string> = { great: 'lg-gl', ultra: 'lg-ul', master: 'lg-ml' };
+    return map[key] ?? 'lg-retro';
+  }
+
+  getLeagueDotClass(key: string): string {
+    const map: Record<string, string> = { great: 'fld-gl', ultra: 'fld-ul', master: 'fld-ml' };
+    return map[key] ?? 'fld-rt';
+  }
+
+  getLeagueAbbr(key: string): string {
+    const map: Record<string, string> = { great: 'GL', ultra: 'UL', master: 'ML' };
+    return map[key] ?? 'RT';
+  }
 
   async ngOnInit() {
     try {

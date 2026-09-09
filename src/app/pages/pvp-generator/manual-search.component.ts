@@ -1289,7 +1289,7 @@ interface GroupBlock {
                       [class.flash]="flashingGroups().has(row.rowId!)"
                     >
                       @for (gf of row.groupedFeeds!; track gf.dex) {
-                        <div class="manual-feed-row child-feed-row" [class.row-sel]="selectedFeeds().has(gf)" (click)="toggleSelectFeed(gf)">
+                        <div class="manual-feed-row child-feed-row" [class.row-sel]="selectedFeeds().has(gf)" (click)="tapFeed(gf)" (touchstart)="startLongPressFeed(gf)" (touchend)="cancelLongPressFeed()" (touchmove)="cancelLongPressFeed()">
                           <span class="col-chk"><button class="chk" [class.chk-on]="selectedFeeds().has(gf)" (click)="$event.stopPropagation(); toggleSelectFeed(gf)" title="Seleccionar"></button></span>
                           <div class="drag-handle" style="opacity:0;pointer-events:none;"><span></span><span></span><span></span></div>
                           <span class="manual-badge"
@@ -1328,7 +1328,10 @@ interface GroupBlock {
                     class="manual-feed-row"
                     [class.highlight-row]="inventorySvc.isOwned(dexPad(row.feed.dex), row.feed.league)"
                     [class.row-sel]="selectedFeeds().has(row.feed)"
-                    (click)="toggleSelectFeed(row.feed)"
+                    (click)="tapFeed(row.feed)"
+                    (touchstart)="startLongPressFeed(row.feed)"
+                    (touchend)="cancelLongPressFeed()"
+                    (touchmove)="cancelLongPressFeed()"
                     cdkDrag
                     [cdkDragData]="row"
                   >
@@ -1454,7 +1457,7 @@ interface GroupBlock {
                               [class.flash]="flashingGroups().has(row.rowId!)"
                             >
                               @for (gf of row.groupedFeeds!; track gf.dex) {
-                                <div class="manual-feed-row child-feed-row" [class.row-sel]="selectedFeeds().has(gf)" (click)="toggleSelectFeed(gf)">
+                                <div class="manual-feed-row child-feed-row" [class.row-sel]="selectedFeeds().has(gf)" (click)="tapFeed(gf)" (touchstart)="startLongPressFeed(gf)" (touchend)="cancelLongPressFeed()" (touchmove)="cancelLongPressFeed()">
                                   <span class="col-chk"><button class="chk" [class.chk-on]="selectedFeeds().has(gf)" (click)="$event.stopPropagation(); toggleSelectFeed(gf)" title="Seleccionar"></button></span>
                                   <div class="drag-handle" style="opacity:0;pointer-events:none;"><span></span><span></span><span></span></div>
                                   <span class="manual-badge"
@@ -1721,6 +1724,26 @@ export class ManualSearchComponent implements AfterViewInit {
   filterInv = signal<Set<'owned' | 'missing'>>(new Set());
   selectedFeeds = signal<Set<ManualFeed>>(new Set());
 
+  private _lpTimer: any = null;
+  private _lpFired = false;
+
+  startLongPressFeed(feed: ManualFeed) {
+    this._lpFired = false;
+    this._lpTimer = setTimeout(() => {
+      this._lpFired = true;
+      this.toggleSelectFeed(feed);
+    }, 500);
+  }
+
+  cancelLongPressFeed() {
+    if (this._lpTimer) { clearTimeout(this._lpTimer); this._lpTimer = null; }
+  }
+
+  tapFeed(feed: ManualFeed) {
+    if (this._lpFired) { this._lpFired = false; return; }
+    this.toggleSelectFeed(feed);
+  }
+
   toggleSelectFeed(feed: ManualFeed) {
     const s = new Set(this.selectedFeeds());
     s.has(feed) ? s.delete(feed) : s.add(feed);
@@ -1755,10 +1778,13 @@ export class ManualSearchComponent implements AfterViewInit {
   deleteSelectedFeeds() {
     const sel = this.selectedFeeds();
     if (!sel.size) return;
-    if (!confirm(`Eliminar ${sel.size} feed(s)?`)) return;
+    const snapshot = [...sel];
     this.pendingFeeds.update(prev => prev.filter(f => !sel.has(f)));
     this.selectedFeeds.set(new Set());
-    this.notif.show(`${sel.size} feed(s) eliminados`);
+    this.notif.showDelete(
+      { name: `${snapshot.length} feed(s)`, league: '' },
+      () => { this.pendingFeeds.update(prev => [...prev, ...snapshot]); }
+    );
   }
 
   readonly hasSelection = computed(() => this.selectedFeeds().size > 0);

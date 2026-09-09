@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** Pending
+**Status:** In-Progress
 **Dependencies:** US-036
 
 ---
@@ -22,9 +22,9 @@ La pantalla de Busqueda Manual no tiene multiseleccion ni forma de eliminar vari
 
 ## Acceptance Criteria
 
-- [ ] Existe mecanismo de seleccion multiple en la lista de resultados de Busqueda Manual
-- [ ] Cada fila tiene un indicador de seleccion (checkbox o X button segun variante elegida)
-- [ ] Al seleccionar items aparece toolbar contextual con contador + boton "Eliminar seleccionados"
+- [x] Existe mecanismo de seleccion multiple en la lista de resultados de Busqueda Manual
+- [x] Cada fila tiene un indicador de seleccion (checkbox `.chk` con toggle)
+- [x] Al seleccionar items aparece toolbar contextual con contador + boton "Eliminar seleccionados"
 - [ ] "Seleccionar todos" disponible en el toolbar
 - [ ] El bulk delete usa el patron toast + undo (US-061) -- sin confirm() bloqueante
 - [ ] Fila seleccionada tiene fondo `rgba(239,68,68,.06)` (--danger alpha)

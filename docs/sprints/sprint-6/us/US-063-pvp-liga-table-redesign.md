@@ -60,3 +60,11 @@ The current results table uses feed name as a group separator/block header. This
 - `selectedPokemon`: era `Set` plain mutable, Angular no detectaba cambios -- convertido a `signal<Set<string>>`
 - Checkbox fila padre grupo IV: llamaba `togglePokemon(rep.id)` (solo primer hijo) -- corregido a `toggleBlock(subRows)`
 - Dot subfilas: usaba clase `fld-*` sin color -- corregido a `manual-badge` + `getLeagueBadgeClass()`
+
+## Bugfixes post-implementacion 2 (sesion 2026-09-09)
+
+- Boton INV no tenia funcionalidad -- solo `$event.stopPropagation()`
+- Implementado patron identico a `manual-search`: `inv-col-add-btn` (agregar) / `inv-col-btn` + fecha (owned, abre popup)
+- Popup detalle inventario: chips liga, IVS/CP/NIVEL/CADENA/AGREGADO, boton "Ver en inventario" navega a tab inventory
+- Grupo IV: contador `X/Y` en verde cuando al menos uno owned
+- Inyectado `PvpInventoryService` en `ResultsTableComponent`; `@Output goToInventory` conectado a `pvp-generator`

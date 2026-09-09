@@ -12,9 +12,11 @@ import { NotifService } from '../services/notif.service';
          [class.notif-ml]="s.deleted?.league === 'ML'">
       @if (s.deleted) {
         <div class="notif-body">
-          <div class="notif-label">{{ s.deleted.count ? 'Grupo eliminado · ' + s.deleted.count + ' pokemon' : 'Eliminado del grupo' }}</div>
+          <div class="notif-label">{{ s.deleted.count ? 'Grupo eliminado · ' + s.deleted.count + ' pokemon' : s.deleted.league ? 'Eliminado del grupo' : 'Eliminado' }}</div>
           <div class="notif-row">
-            <span class="notif-badge" [class.nb-gl]="s.deleted.league==='GL'" [class.nb-ul]="s.deleted.league==='UL'" [class.nb-ml]="s.deleted.league==='ML'">{{ s.deleted.league }}</span>
+            @if (s.deleted.league) {
+              <span class="notif-badge" [class.nb-gl]="s.deleted.league==='GL'" [class.nb-ul]="s.deleted.league==='UL'" [class.nb-ml]="s.deleted.league==='ML'">{{ s.deleted.league }}</span>
+            }
             <span class="notif-name">{{ s.deleted.name }}</span>
             @if (s.deleted.pct) { <span class="notif-pct">{{ s.deleted.pct }}</span> }
             @if (s.deleted.ivs) { <span class="notif-ivs">{{ s.deleted.ivs }}{{ s.deleted.level ? ' · Nv ' + s.deleted.level : '' }}</span> }

@@ -450,11 +450,14 @@ export class FeedsComponent {
   deleteSelected() {
     const ids = [...this.selected()];
     if (!ids.length) return;
-    if (!confirm(`Eliminar ${ids.length} filtro(s)?`)) return;
+    const snapshot = this.state.feeds().filter((_, i) => ids.includes(i));
     const sorted = ids.sort((a, b) => b - a);
     sorted.forEach(i => this.state.deleteFeed(i));
     this.selected.set(new Set());
-    this.notif.show(`${ids.length} filtro(s) eliminados`);
+    this.notif.showDelete(
+      { name: `${ids.length} filtro(s)`, league: '' },
+      () => { snapshot.forEach(f => this.state.addFeed(f)); }
+    );
   }
 
   private defaultForm() {
@@ -522,10 +525,13 @@ export class FeedsComponent {
   }
 
   deleteFeed(i: number) {
-    if (!confirm('Eliminar filtro?')) return;
+    const f = this.state.feeds()[i];
     this.state.deleteFeed(i);
     this.selected.set(new Set());
-    this.notif.show('Filtro eliminado');
+    this.notif.showDelete(
+      { name: f.name || 'Filtro', league: '' },
+      () => { this.state.addFeed(f); }
+    );
   }
 
   doExport() {

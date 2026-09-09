@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** In-Progress
+**Status:** Done
 **Dependencies:** US-036
 
 ---
@@ -25,11 +25,11 @@ La pantalla de Busqueda Manual no tiene multiseleccion ni forma de eliminar vari
 - [x] Existe mecanismo de seleccion multiple en la lista de resultados de Busqueda Manual
 - [x] Cada fila tiene un indicador de seleccion (checkbox `.chk` con toggle)
 - [x] Al seleccionar items aparece toolbar contextual con contador + boton "Eliminar seleccionados"
-- [ ] "Seleccionar todos" disponible en el toolbar
-- [ ] El bulk delete usa el patron toast + undo (US-061) -- sin confirm() bloqueante
-- [ ] Fila seleccionada tiene fondo `rgba(239,68,68,.06)` (--danger alpha)
-- [ ] En mobile: mismo patron long-press que feeds (US-060)
-- [ ] El drag-handle de reordenacion sigue funcionando en modo normal
+- [x] "Seleccionar todos" disponible en el header de tabla (checkbox `toggleAllFeeds`)
+- [x] El bulk delete usa el patron toast + undo -- sin confirm() bloqueante
+- [x] Fila seleccionada tiene fondo `rgba(239,68,68,.06)` (`.row-sel`)
+- [x] En mobile: longpress 500ms en filas activa seleccion (`startLongPressFeed`)
+- [x] El drag-handle de reordenacion sigue funcionando (cdkDrag activo)
 
 ---
 

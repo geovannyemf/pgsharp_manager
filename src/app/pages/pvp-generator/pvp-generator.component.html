@@ -65,6 +65,7 @@
             [groupByIvs]="groupByIvs()"
             (rankingsEnriched)="onRankingsEnriched(entry.key, $event)"
             (feedsCount)="onFeedsCount(entry.key, $event)"
+            (goToInventory)="inventoryHighlightDex.set($event); activeTab.set('inventory')"
           ></app-results-table>
         }
       </div>

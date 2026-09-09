@@ -7,6 +7,7 @@ import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
 import { buildFeedRows, FeedSource, NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
 import { POKEMON_NAMES } from '../../data/pokemon.data';
+import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
 
 interface TableRow {
   feedLabel: string;
@@ -34,6 +35,7 @@ interface RankingBlock {
 export class ResultsTableComponent {
   private pvpIv = inject(PvpIvService);
   private bp = inject(BreakpointObserver);
+  readonly inventorySvc = inject(PvpInventoryService);
   readonly isMobile = toSignal(
     this.bp.observe('(max-width: 768px)').pipe(map(r => r.matches)),
     { initialValue: false }
@@ -239,6 +241,75 @@ export class ResultsTableComponent {
       }
     });
     this.selectedPokemon.set(s);
+  }
+
+  @Output() goToInventory = new EventEmitter<string>();
+
+  invDetailDex = signal<string | null>(null);
+  invDetailLiga = signal<Liga>('GL');
+
+  dexPad(pokemon: PvpRanking): string {
+    const dex = pokemon.dex ?? (pokemon.speciesId as number);
+    return String(dex).padStart(3, '0');
+  }
+
+  currentLiga(): Liga {
+    const map: Record<string, Liga> = { great: 'GL', ultra: 'UL', master: 'ML' };
+    return map[this.currentLeague] ?? 'GL';
+  }
+
+  isOwnedPokemon(pokemon: PvpRanking): boolean {
+    return this.inventorySvc.isOwned(this.dexPad(pokemon), this.currentLiga());
+  }
+
+  invGroupCount(subRows: PvpRanking[]): number {
+    return subRows.filter(s => this.isOwnedPokemon(s)).length;
+  }
+
+  addPokemonToInventory(event: Event, pokemon: PvpRanking): void {
+    event.stopPropagation();
+    const dex = this.dexPad(pokemon);
+    const liga = this.currentLiga();
+    if (this.inventorySvc.isOwned(dex, liga)) return;
+    const entry: InventoryEntry = {
+      name: pokemon.pokemon,
+      rank: pokemon.rank ?? null,
+      atkIV: pokemon.atkIV ?? null,
+      defIV: pokemon.defIV ?? null,
+      hpIV: pokemon.hpIV ?? null,
+      level: pokemon.level ?? null,
+      cp: pokemon.cp ?? null,
+      evolutionChain: pokemon.evolutionChainDexes ?? null,
+    };
+    this.inventorySvc.bulkAdd([{ dex, liga, entry }]);
+  }
+
+  openInvPopup(event: Event, dexPadded: string): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const firstLiga = this.inventorySvc.ligsOwned(dexPadded)[0] ?? 'GL';
+    this.invDetailLiga.set(firstLiga);
+    this.invDetailDex.set(dexPadded);
+  }
+
+  closeInvPopup(): void {
+    this.invDetailDex.set(null);
+  }
+
+  goToInventoryTab(): void {
+    const dex = this.invDetailDex();
+    this.invDetailDex.set(null);
+    this.goToInventory.emit(dex ?? '');
+  }
+
+  invEntry(): InventoryEntry | null {
+    const dex = this.invDetailDex();
+    if (!dex) return null;
+    return this.inventorySvc.getEntry(dex, this.invDetailLiga());
+  }
+
+  dexName(dex: number): string {
+    return POKEMON_NAMES[dex - 1] ?? `#${dex}`;
   }
 
   toggleBlock(rows: PvpRanking[], selectAll: boolean) {

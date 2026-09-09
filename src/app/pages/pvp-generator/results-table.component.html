@@ -144,14 +144,18 @@
             </span>
           </span>
           <span class="col-inv">
-            <button class="btn-inv-ghost" (click)="$event.stopPropagation()">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                <rect x="2" y="4" width="12" height="9" rx="1.5"/>
-                <path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/>
-                <path d="M8 8v2M7 9h2"/>
-              </svg>
-              + INV
-            </button>
+            @if (row.isGroup) {
+              <span class="inv-group-count" [class.inv-owned]="invGroupCount(row.subRows) > 0">
+                {{ invGroupCount(row.subRows) }}/{{ row.subRows.length }}
+              </span>
+            } @else if (isOwnedPokemon(row.pokemon)) {
+              <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(row.pokemon))" title="Ver en inventario">
+                <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
+                <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(row.pokemon), currentLiga())?.addedAt) }}</span>
+              </a>
+            } @else {
+              <button class="inv-col-add-btn" (click)="$event.stopPropagation(); addPokemonToInventory($event, row.pokemon)" title="Agregar al inventario">+ INV</button>
+            }
           </span>
           <span class="col-del">
             <button class="btn-x" (click)="$event.stopPropagation()">
@@ -193,14 +197,14 @@
               <span class="col-lv">{{ sub.level }}</span>
               <span class="col-ivs"><span class="ivs">{{ sub.atkIV ?? '?' }}/{{ sub.defIV ?? '?' }}/{{ sub.hpIV ?? '?' }}</span></span>
               <span class="col-inv">
-                <button class="btn-inv-ghost" (click)="$event.stopPropagation()">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                    <rect x="2" y="4" width="12" height="9" rx="1.5"/>
-                    <path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/>
-                    <path d="M8 8v2M7 9h2"/>
-                  </svg>
-                  + INV
-                </button>
+                @if (isOwnedPokemon(sub)) {
+                  <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(sub))" title="Ver en inventario">
+                    <span class="inv-col-label"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="10" height="8" rx="1.5"/><path d="M4 3V2a2 2 0 014 0v1"/><path d="M4 7h4M6 5.5v3"/></svg> INV</span>
+                    <span class="inv-col-date">{{ inventorySvc.formatDate(inventorySvc.getEntry(dexPad(sub), currentLiga())?.addedAt) }}</span>
+                  </a>
+                } @else {
+                  <button class="inv-col-add-btn" (click)="$event.stopPropagation(); addPokemonToInventory($event, sub)" title="Agregar al inventario">+ INV</button>
+                }
               </span>
               <span class="col-del">
                 <button class="btn-x" (click)="$event.stopPropagation()">
@@ -219,4 +223,65 @@
   <div class="table-footer">
     Mostrando {{ mockData().length }} de {{ mockData().length }} resultados
   </div>
+
+  <!-- Modal detalle inventario -->
+  @if (invDetailDex()) {
+    <div class="detail-overlay" (click)="closeInvPopup()">
+      <div class="detail-modal inv-detail-modal" (click)="$event.stopPropagation()">
+        <div class="detail-header">
+          <span class="detail-title">#{{ invDetailDex() }} {{ inventorySvc.getEntry(invDetailDex()!, invDetailLiga())?.name ?? '' }}</span>
+          <button class="detail-close" (click)="closeInvPopup()">&#10005;</button>
+        </div>
+        <div class="inv-liga-chips">
+          @for (liga of inventorySvc.ligsOwned(invDetailDex()!); track liga) {
+            <button class="inv-liga-chip"
+              [class.active]="invDetailLiga() === liga"
+              [class.liga-gl]="liga === 'GL'"
+              [class.liga-ul]="liga === 'UL'"
+              [class.liga-ml]="liga === 'ML'"
+              (click)="invDetailLiga.set(liga)">
+              {{ liga }}
+              @if (inventorySvc.getEntry(invDetailDex()!, liga)?.rank) {
+                <span class="inv-chip-rank">#{{ inventorySvc.getEntry(invDetailDex()!, liga)!.rank }}</span>
+              }
+            </button>
+          }
+        </div>
+        @if (invEntry(); as e) {
+          <div class="detail-body">
+            <div class="detail-row">
+              <span class="detail-lbl">IVS</span>
+              <span class="detail-val">{{ e.atkIV ?? '--' }} / {{ e.defIV ?? '--' }} / {{ e.hpIV ?? '--' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-lbl">CP</span>
+              <span class="detail-val">{{ e.cp ?? '--' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-lbl">NIVEL</span>
+              <span class="detail-val">{{ e.level ?? '--' }}</span>
+            </div>
+            @if (e.evolutionChain && e.evolutionChain.length > 0) {
+              <div class="detail-row" style="align-items:flex-start;">
+                <span class="detail-lbl">CADENA</span>
+                <span class="evo-chain">
+                  @for (dex of e.evolutionChain; track dex; let last = $last) {
+                    <span class="evo-chip" [class.current]="dex === +invDetailDex()!">{{ dexName(dex) }}</span>
+                    @if (!last) { <span class="evo-sep">›</span> }
+                  }
+                </span>
+              </div>
+            }
+            <div class="detail-row">
+              <span class="detail-lbl">AGREGADO</span>
+              <span class="detail-val">{{ e.addedAt ? inventorySvc.formatDate(e.addedAt) : '--' }}</span>
+            </div>
+          </div>
+        }
+        <div class="inv-detail-footer">
+          <button class="btn btn-sm btn-accent" (click)="goToInventoryTab()">Ver en inventario &rarr;</button>
+        </div>
+      </div>
+    </div>
+  }
 </section>

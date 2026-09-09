@@ -174,6 +174,49 @@
   font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
 }
 .btn-inv-ghost svg { width: 11px; height: 11px; }
+.btn-inv-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Patron identico a manual-search */
+.inv-col-btn { display:inline-flex; flex-direction:column; align-items:center; gap:1px; background:rgba(0,230,118,.07); border:1px solid rgba(0,230,118,.35); border-radius:6px; padding:4px 8px; cursor:pointer; text-decoration:none; color:rgba(0,230,118,.9); transition:background .15s,border-color .15s; min-width:72px; }
+.inv-col-btn:hover { background:rgba(0,230,118,.14); border-color:rgba(0,230,118,.6); }
+.inv-col-label { display:flex; align-items:center; gap:4px; font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.5px; }
+.inv-col-date { font-family:var(--mono); font-size:9px; color:var(--muted); }
+.inv-col-add-btn { font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.5px; padding:4px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .15s; min-width:72px; white-space:nowrap; }
+.inv-col-add-btn:hover { border-color:rgba(0,230,118,.4); color:rgba(0,230,118,.8); }
+
+.inv-group-count {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border);
+}
+.inv-group-count.inv-owned { color: rgba(0,230,118,.9); border-color: rgba(0,230,118,.35); }
+
+/* Popup detalle inventario -- identico a manual-search */
+.detail-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); display:flex; align-items:center; justify-content:center; z-index:9999; }
+.detail-modal { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; min-width:320px; max-width:420px; width:100%; box-shadow:0 16px 48px rgba(0,0,0,0.4); }
+.detail-header { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.detail-title { flex:1; font-weight:700; font-size:14px; color:var(--text); font-family:var(--mono); }
+.detail-close { background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; padding:2px 6px; }
+.detail-close:hover { color:#ef4444; }
+.detail-body { display:flex; flex-direction:column; gap:8px; }
+.detail-row { display:flex; justify-content:space-between; font-size:13px; }
+.detail-lbl { color:var(--muted); font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.5px; }
+.detail-val { color:var(--text); font-family:var(--mono); font-size:13px; }
+.inv-detail-modal { min-width:260px; max-width:320px; }
+.inv-detail-modal .detail-row { align-items:flex-start; gap:8px; }
+.inv-detail-modal .detail-val { text-align:right; word-break:break-word; max-width:200px; line-height:1.4; }
+.inv-liga-chips { display:flex; gap:6px; margin-bottom:14px; }
+.inv-liga-chip { padding:3px 10px; border-radius:12px; font-size:11px; font-family:var(--mono); border:1px solid var(--border); background:var(--surface2); color:var(--muted); cursor:pointer; display:flex; align-items:center; gap:4px; }
+.inv-liga-chip.active.liga-gl { border-color:#ff3d6b; color:#ff3d6b; background:rgba(255,61,107,0.08); }
+.inv-liga-chip.active.liga-ul { border-color:#00e5ff; color:#00e5ff; background:rgba(0,229,255,0.08); }
+.inv-liga-chip.active.liga-ml { border-color:#c6a500; color:#c6a500; background:rgba(198,165,0,0.08); }
+.inv-chip-rank { font-size:10px; opacity:0.8; }
+.evo-chain { display:flex; flex-wrap:wrap; gap:4px; justify-content:flex-end; }
+.evo-chip { font-family:var(--mono); font-size:11px; padding:2px 7px; border-radius:10px; border:1px solid var(--border); color:var(--muted); white-space:nowrap; }
+.evo-chip.current { border-color:rgba(0,230,118,.35); color:rgba(0,230,118,.9); background:rgba(0,230,118,.07); font-weight:700; }
+.evo-sep { color:var(--muted); font-size:11px; line-height:1.8; }
+.inv-detail-footer { margin-top:14px; display:flex; justify-content:flex-end; }
+.btn-sm { font-size:11px; padding:4px 10px; }
+.btn-accent { background:var(--accent); color:#000; border-color:var(--accent); font-weight:600; }
 
 /* ── Delete button ── */
 .btn-x {

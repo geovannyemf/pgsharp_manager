@@ -93,11 +93,11 @@
     <div class="feed-rows-list">
       @for (row of tableRows(); track row.feedKey) {
         <!-- Row principal -->
-        <div class="feed-row" [class.row-sel]="isPokemonSelected(row.pokemon.id)"
-          (click)="togglePokemon(row.pokemon.id)">
+        <div class="feed-row" [class.row-sel]="row.isGroup ? isGroupSelected(row.subRows) : isPokemonSelected(row.pokemon.id)"
+          (click)="row.isGroup ? toggleBlock(row.subRows, !isGroupSelected(row.subRows)) : togglePokemon(row.pokemon.id)">
           <span class="col-chk">
-            <button class="chk" [class.chk-on]="isPokemonSelected(row.pokemon.id)"
-              (click)="$event.stopPropagation(); togglePokemon(row.pokemon.id)"></button>
+            <button class="chk" [class.chk-on]="row.isGroup ? isGroupSelected(row.subRows) : isPokemonSelected(row.pokemon.id)"
+              (click)="$event.stopPropagation(); row.isGroup ? toggleBlock(row.subRows, !isGroupSelected(row.subRows)) : togglePokemon(row.pokemon.id)"></button>
           </span>
           <span class="col-rank">
             @if (row.rank <= 3) {
@@ -173,7 +173,7 @@
               </span>
               <span class="col-rank"></span>
               <span class="col-liga">
-                <span class="fld" [ngClass]="getLeagueDotClass()">{{ getLeagueAbbr() }}</span>
+                <span class="manual-badge" [ngClass]="getLeagueBadgeClass()">{{ getLeagueAbbr() }}</span>
               </span>
               <span class="col-feed">
                 <span class="subfila-name">{{ sub.pokemon }}</span>

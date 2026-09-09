@@ -183,7 +183,7 @@ export class PvpGeneratorComponent implements OnInit {
           this.currentTableRankings.set(tableData);
 
           // Clear selections
-          this.resultsTables?.forEach(t => t.selectedPokemon.clear());
+          this.resultsTables?.forEach(t => t.selectedPokemon.set(new Set()));
         }
 
         // Generate JSON output (reactive via signal)
@@ -209,7 +209,7 @@ export class PvpGeneratorComponent implements OnInit {
 
   onAddToFeeds() {
     const allSelected = new Set<string>();
-    this.resultsTables?.forEach(t => t.selectedPokemon.forEach(id => allSelected.add(id)));
+    this.resultsTables?.forEach(t => t.selectedPokemon().forEach(id => allSelected.add(id)));
     const selectedCount = allSelected.size;
     if (selectedCount === 0) {
       this.notif.show('Selecciona al menos un pokémon', false);

@@ -6,6 +6,7 @@ import { map } from 'rxjs';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
 import { buildFeedRows, FeedSource, NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
+import { POKEMON_NAMES } from '../../data/pokemon.data';
 
 interface TableRow {
   feedLabel: string;
@@ -103,7 +104,7 @@ export class ResultsTableComponent {
   @Input() groupByIvs: boolean = true;
 
   currentLeague: string = 'great';
-  selectedPokemon = new Set<string>();
+  selectedPokemon = signal<Set<string>>(new Set());
   mockData = signal<PvpRanking[]>([]);
 
   private readonly LEVEL_ORDER: NivelMode[] = ['base', 'mid', 'max'];
@@ -191,7 +192,12 @@ export class ResultsTableComponent {
   }
 
   getEvoChain(pokemon: PvpRanking): { name: string; isCurrent: boolean }[] {
-    return [{ name: pokemon.pokemon, isCurrent: true }];
+    const chain = pokemon.evolutionChainDexes;
+    if (!chain?.length) return [{ name: pokemon.pokemon, isCurrent: true }];
+    return chain.map(dex => ({
+      name: POKEMON_NAMES[dex - 1] ?? `#${dex}`,
+      isCurrent: dex === (pokemon.dex ?? pokemon.speciesId as number),
+    }));
   }
 
   selectLeague(leagueId: string) {
@@ -200,43 +206,54 @@ export class ResultsTableComponent {
 
   togglePokemon(id: string | undefined) {
     if (!id) return;
-    if (this.selectedPokemon.has(id)) {
-      this.selectedPokemon.delete(id);
-    } else {
-      this.selectedPokemon.add(id);
-    }
+    const s = new Set(this.selectedPokemon());
+    s.has(id) ? s.delete(id) : s.add(id);
+    this.selectedPokemon.set(s);
   }
 
   isPokemonSelected(id: string | undefined): boolean {
-    return id ? this.selectedPokemon.has(id) : false;
+    return id ? this.selectedPokemon().has(id) : false;
   }
 
   selectAll() {
-    this.mockData().forEach(p => {
-      if (p.id) this.selectedPokemon.add(p.id);
-    });
+    const s = new Set(this.selectedPokemon());
+    this.mockData().forEach(p => { if (p.id) s.add(p.id); });
+    this.selectedPokemon.set(s);
   }
 
   deselectAll() {
-    this.selectedPokemon.clear();
+    this.selectedPokemon.set(new Set());
   }
 
   toggleAllRows(selectAll: boolean) {
+    const s = new Set(this.selectedPokemon());
     this.tableRows().forEach(r => {
-      if (!r.pokemon.id) return;
-      selectAll ? this.selectedPokemon.add(r.pokemon.id) : this.selectedPokemon.delete(r.pokemon.id);
+      if (r.isGroup) {
+        r.subRows.forEach(sub => {
+          if (!sub.id) return;
+          selectAll ? s.add(sub.id) : s.delete(sub.id);
+        });
+      } else {
+        if (!r.pokemon.id) return;
+        selectAll ? s.add(r.pokemon.id) : s.delete(r.pokemon.id);
+      }
     });
+    this.selectedPokemon.set(s);
   }
 
   toggleBlock(rows: PvpRanking[], selectAll: boolean) {
-    rows.forEach(p => {
-      if (!p.id) return;
-      selectAll ? this.selectedPokemon.add(p.id) : this.selectedPokemon.delete(p.id);
-    });
+    const s = new Set(this.selectedPokemon());
+    rows.forEach(p => { if (p.id) selectAll ? s.add(p.id) : s.delete(p.id); });
+    this.selectedPokemon.set(s);
   }
 
   getSelectedCount(): number {
-    return this.selectedPokemon.size;
+    return this.selectedPokemon().size;
+  }
+
+  isGroupSelected(subRows: PvpRanking[]): boolean {
+    if (!subRows.length) return false;
+    return subRows.every(sub => sub.id && this.selectedPokemon().has(sub.id));
   }
 
   constructor() {

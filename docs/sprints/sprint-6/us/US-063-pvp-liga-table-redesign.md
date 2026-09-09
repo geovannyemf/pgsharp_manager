@@ -53,3 +53,10 @@ The current results table uses feed name as a group separator/block header. This
 - Evo chain pattern from `manual-search.component.ts` (`.evo-current`, `.evo-sep`) -- replicate styles in component CSS
 - IV group expand/collapse already implemented in US-056 -- reuse the pattern
 - Mobile card view: keep existing `.poke-card` per-liga color token; only desktop table changes in this US
+
+## Bugfixes post-implementacion (commit 155530f)
+
+- `getEvoChain()`: leia solo el pokemon actual -- corregido para leer `evolutionChainDexes` + `POKEMON_NAMES`
+- `selectedPokemon`: era `Set` plain mutable, Angular no detectaba cambios -- convertido a `signal<Set<string>>`
+- Checkbox fila padre grupo IV: llamaba `togglePokemon(rep.id)` (solo primer hijo) -- corregido a `toggleBlock(subRows)`
+- Dot subfilas: usaba clase `fld-*` sin color -- corregido a `manual-badge` + `getLeagueBadgeClass()`

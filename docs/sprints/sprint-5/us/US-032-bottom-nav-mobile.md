@@ -37,7 +37,7 @@ El sidebar ocupa 220px de ancho en desktop. En mobile queda oculto o comprimido 
 |---|---|
 | `src/app/app.component.html` | Agregar `<app-bottom-nav>` fuera del grid principal; ocultar `.sidebar` con media query |
 | `src/styles.css` | Agregar `@media (max-width: 768px) { .sidebar { display: none; } }` |
-| `src/app/components/bottom-nav/` | Crear componente nuevo con template + CSS |
+| `src/app/shared/bottom-nav.component.ts` | Crear componente nuevo con template + CSS |
 
 ---
 

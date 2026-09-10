@@ -16,19 +16,19 @@
 
 ## Problem
 
-El toolbar actual tiene todos los controles al mismo nivel visual (una sola fila, mismo estilo para todo), lo que hace imposible distinguir que es un filtro, que es una accion de organizacion y que es una accion de I/O. Ademas faltaban controles de Ordenar y Filtrar por liga.
+El toolbar anterior tenia todos los controles al mismo nivel visual (una sola fila, mismo estilo para todo), lo que hace imposible distinguir que es un filtro, que es una accion de organizacion y que es una accion de I/O.
 
 ---
 
 ## Acceptance Criteria
 
-- [x] Fila 1 (stats + acciones): muestra 24 feeds, conteo por inventario (con dot verde/gris), conteo por liga con color de liga (GL rosa, UL cyan, ML oro con glow). Import y Export siempre visibles a la derecha como botones con borde.
-- [x] Fila 2 (controles): 4 zonas separadas por divisor vertical -- Agrupar | Ordenar | Filtrar | Nombrar
-- [x] Agrupar: multi-toggle neutro -- Liga, Dist., Pokemon, Nivel. Activo: surface3 + border2 + text blanco.
-- [x] Ordenar: exclusivo neutro -- Nombre, Rank, KM, Dex, IVs. Solo un activo a la vez.
-- [x] Filtrar: chips Con inv. (activo verde) y Sin inv. (activo naranja) + chips GL/UL/ML con color de liga al activar y glow.
-- [x] Nombrar: dropdown compacto -- Corto, Con rank, Con km, Completo.
-- [x] Import/Export no colapsan y no estan relacionados con los filtros.
+- [x] Fila 1 (stats): tarjetas flex:1 -- Feeds total, GL/UL/ML con color de liga, INV (accent), N/INV (muted), 100 IVS (dorado). Import/Export como botones a la derecha.
+- [x] Fila 2 (controles): 4 grupos flex:1 separados por divisor 1px -- Agrupar | Ordenar | Filtrar | Nombrar. Cada grupo tiene label 7.5px encima + rail hundido (#12141a) + chips que llenan el ancho.
+- [x] Agrupar: multi-toggle -- Liga, Dist., Pokemon, Nivel. Activo: accent verde (`--accent`).
+- [x] Ordenar: exclusivo -- Nombre, Rank, KM, Dex, IVs. Activo: accent verde.
+- [x] Filtrar: chips INV (activo accent) y N/INV (activo blanco apagado) + pills GL/UL/ML con color de liga al activar.
+- [x] Nombrar: chips en rail -- Corto, Con rank, Con km, Completo. Activo: accent verde.
+- [x] computed `perfectIvCount` -- feeds con minAtk/minDef/minSta === 15.
 
 ---
 
@@ -36,14 +36,12 @@ El toolbar actual tiene todos los controles al mismo nivel visual (una sola fila
 
 | File | Action |
 |------|--------|
-| `src/app/pages/pvp-generator/manual-search.component.ts` | Reestructurar toolbar en 2 filas, agregar zona Filtrar con chips de liga, separar Import/Export a fila 1 |
+| `src/app/pages/pvp-generator/manual-search.component.ts` | Stats tarjetas + toolbar grupos full-width + chips rail + perfectIvCount |
 
 ---
 
 ## Notes
 
-- Mockup aprobado: `docs/mockups/08-pvp-busqueda-manual-toolbar.html`
-- Color de liga exclusivo en zona Filtrar -- Agrupar y Ordenar usan solo gris neutro
-- `filterMode` actual (all/owned/missing) se reemplaza por chips multi-toggle independientes: `filterInv` (con/sin) + `activeLeagues` (GL/UL/ML) ya existente
-- `sortBy` signal ya existe en el TS -- solo falta el control en la UI
-- Ordenar: exclusivo (setChip). Agrupar y Filtrar: multi-toggle (toggleChip).
+- Mockup aprobado: `docs/mockups/10-pvp-toolbar-busqueda-manual.html`
+- Diseno anterior (mockup 08): pills horizontales + dropdown Nombrar -- reemplazado completamente
+- Colores: activo neutral = `--accent` (#00e5a0). Sin inv. activo = `var(--text)` (no naranja). Ligas = sus colores propios.

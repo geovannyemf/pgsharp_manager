@@ -1,0 +1,17 @@
+﻿node_modules/
+dist/
+.angular/
+.git/
+*.png
+*.webp
+*.avif
+*.flat
+*.xml
+*.jpg
+*.jpeg
+*.svg
+*.ico
+build/
+.gradle/
+*.class
+*.jar

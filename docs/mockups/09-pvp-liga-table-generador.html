@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09 - PvP Liga Table Generador</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700;800&family=Share+Tech+Mono&display=swap">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0d0f18; color: #e8eaf6; font-family: 'Oxanium', system-ui, sans-serif; font-size: 13px; }
+    a { color: #ff3d6b; } a:hover { color: #ff6b8a; }
+
+    :root {
+      --bg: #0d0f18; --surface: #131520; --surface2: #1a1d2e;
+      --border: rgba(255,255,255,0.08); --muted: #6b7280; --text: #e8eaf6;
+      --accent: #ff3d6b; --mono: 'Share Tech Mono', monospace;
+      --gl: #ff3d6b; --ul: #00e5ff; --ml: #c6a500; --retro: #a855f7;
+    }
+
+    .shell { padding: 24px 32px; background: var(--bg); }
+
+    .toolbar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px;
+    }
+    .toolbar-count { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); flex: 1; }
+    .btn-del {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+      background: rgba(255,61,107,0.12); border: 1px solid rgba(255,61,107,0.3);
+      border-radius: 6px; color: var(--accent); font-family: 'Oxanium', sans-serif;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
+    }
+    .btn-del svg { width: 13px; height: 13px; }
+
+    .league-group { margin-bottom: 20px; }
+    .league-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px; background: var(--surface2);
+      border-radius: 6px 6px 0 0; border: 1px solid var(--border); border-bottom: none;
+      cursor: pointer; user-select: none;
+    }
+    .league-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text); }
+    .league-meta { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .league-count { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .chevron { width: 14px; height: 14px; color: var(--muted); }
+
+    .lg-gl .league-header { border-left: 3px solid var(--gl); }
+    .lg-ul .league-header { border-left: 3px solid var(--ul); }
+    .lg-ml .league-header { border-left: 3px solid var(--ml); }
+    .lg-retro .league-header { border-left: 3px solid var(--retro); }
+
+    /* Liga dot -- exacto al feed-league-dot de styles.css */
+    .fld {
+      min-width: 36px; height: 22px; border-radius: 100px; border: 1.5px solid;
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700; font-family: var(--mono); letter-spacing: .5px; padding: 0 6px;
+    }
+    .fld-gl { border-color: #ff3d6b; background: rgba(255,61,107,.10); color: #ff3d6b; }
+    .fld-ul { border-color: #00e5ff; background: rgba(0,229,255,.10); color: #00e5ff; }
+    .fld-ml { border-color: #c6a500; background: rgba(198,165,0,.10); color: #c6a500; }
+    .fld-rt { border-color: #a855f7; background: rgba(168,85,247,.10); color: #a855f7; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 0 0 8px 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead { background: var(--surface); border-bottom: 1px solid var(--border); }
+    th {
+      padding: 9px 12px; text-align: center;
+      font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--muted); border-right: 1px solid var(--border); white-space: nowrap;
+    }
+    th:last-child { border-right: none; }
+    th.col-check { width: 38px; }
+    th.col-rank  { width: 54px; }
+    th.col-liga  { width: 56px; text-align: left; padding-left: 14px; }
+    th.col-feed  { text-align: left; min-width: 160px; }
+    th.col-evo   { text-align: left; min-width: 200px; }
+    th.col-lv    { width: 70px; }
+    th.col-ivs   { width: 80px; }
+    th.col-inv   { width: 100px; }
+    th.col-del   { width: 44px; border-left: 1px solid var(--border); border-right: none; }
+
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.025); }
+    tbody tr.row-sel { background: rgba(255,61,107,0.08); }
+
+    tbody tr.subfila { background: rgba(0,0,0,0.18); }
+    tbody tr.subfila:hover { background: rgba(255,255,255,0.02); }
+    tbody tr.subfila td { padding-top: 7px; padding-bottom: 7px; }
+
+    td {
+      padding: 10px 12px; border-right: 1px solid var(--border);
+      color: var(--text); vertical-align: middle;
+    }
+    td:last-child { border-right: none; }
+
+    .row-checkbox { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    .rank-medal { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; }
+    .rank-medal svg { width: 26px; height: 26px; }
+    .rank-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%; background: #1e2130;
+      font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--muted);
+    }
+
+    /* Evo chain -- igual a manual-search */
+    .evo-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .evo-name { color: var(--muted); }
+    .evo-current {
+      background: rgba(0,230,118,.07); border: 1px solid rgba(0,230,118,.35);
+      border-radius: 6px; padding: 1px 6px; color: rgba(0,230,118,.9); font-weight: 700;
+    }
+    .evo-sep { color: var(--muted); opacity: 0.5; margin: 0 3px; }
+
+    .iv-group-badge { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 600; cursor: pointer; }
+
+    .ivs { font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+    .btn-inv {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.35);
+      border-radius: 5px; color: #22c55e; font-family: 'Oxanium', sans-serif;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
+    }
+    .btn-inv svg { width: 11px; height: 11px; }
+    .btn-inv-date { font-size: 9px; opacity: 0.75; margin-top: 1px; display: block; text-align: center; line-height: 1; }
+    .btn-inv-ghost {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 5px; color: var(--muted); font-family: 'Oxanium', sans-serif;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
+    }
+    .btn-inv-ghost svg { width: 11px; height: 11px; }
+
+    .btn-x {
+      width: 26px; height: 26px; border-radius: 5px;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-x svg { width: 12px; height: 12px; }
+
+    td.col-del { text-align: center; padding: 8px 6px; border-left: 1px solid var(--border); }
+    td.col-check { text-align: center; }
+    td.col-rank  { text-align: center; }
+    td.col-liga  { padding-left: 14px; }
+    td.col-lv    { text-align: center; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+    td.col-ivs   { text-align: center; }
+    td.col-inv   { text-align: center; }
+    .inv-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Toolbar multiselect -->
+  <div class="toolbar">
+    <input type="checkbox" class="row-checkbox" style="width:16px;height:16px">
+    <span class="toolbar-count">2 seleccionados</span>
+    <button class="btn-del">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M3 5h10M6 5V3h4v2M5 5l.7 8h4.6L11 5"/>
+      </svg>
+      Eliminar seleccion
+    </button>
+  </div>
+
+  <!-- RETRO CUP -->
+  <div class="league-group lg-retro">
+    <div class="league-header">
+      <span class="fld fld-rt">RT</span>
+      <span class="league-title">Retro Cup</span>
+      <div class="league-meta">
+        <span class="league-count">4 items</span>
+        <svg class="chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l4 4 4-4"/></svg>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-check"></th>
+            <th class="col-rank">Rank</th>
+            <th class="col-liga">Liga</th>
+            <th class="col-feed">Feed</th>
+            <th class="col-evo">Evo Chain</th>
+            <th class="col-lv">Nivel</th>
+            <th class="col-ivs">IVs</th>
+            <th class="col-inv">INV</th>
+            <th class="col-del"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- rank 1 -- medalla oro, INV guardado -->
+          <tr class="row-sel">
+            <td class="col-check"><input type="checkbox" class="row-checkbox" checked></td>
+            <td class="col-rank">
+              <span class="rank-medal">
+                <svg viewBox="0 0 26 26" fill="none">
+                  <circle cx="13" cy="13" r="11" fill="rgba(198,165,0,0.15)"/>
+                  <circle cx="13" cy="13" r="10" fill="none" stroke="#c6a500" stroke-width="1.5"/>
+                  <text x="13" y="17.5" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="9" font-weight="700" fill="#c6a500">1</text>
+                </svg>
+              </span>
+            </td>
+            <td class="col-liga"><span class="fld fld-rt">RT</span></td>
+            <td>
+              <span style="font-size:13px;font-weight:600">regi RE 1 - U - U/B</span>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-left:3px">#01</span>
+            </td>
+            <td>
+              <div class="evo-wrap">
+                <span class="evo-name">Regice</span>
+                <span class="evo-sep"> &gt; </span>
+                <span class="evo-current">Regidrago</span>
+              </div>
+            </td>
+            <td class="col-lv">19</td>
+            <td class="col-ivs"><span class="ivs">0/15/14</span></td>
+            <td class="col-inv">
+              <div class="inv-cell">
+                <button class="btn-inv">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M8 8v2M7 9h2"/></svg>
+                  INV
+                </button>
+                <span class="btn-inv-date" style="color:#22c55e">3 sept 2026</span>
+              </div>
+            </td>
+            <td class="col-del"><button class="btn-x"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td>
+          </tr>
+
+          <!-- rank 2 -- medalla plata -->
+          <tr>
+            <td class="col-check"><input type="checkbox" class="row-checkbox"></td>
+            <td class="col-rank">
+              <span class="rank-medal">
+                <svg viewBox="0 0 26 26" fill="none">
+                  <circle cx="13" cy="13" r="11" fill="rgba(176,176,176,0.10)"/>
+                  <circle cx="13" cy="13" r="10" fill="none" stroke="#b0b0b0" stroke-width="1.5"/>
+                  <text x="13" y="17.5" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="9" font-weight="700" fill="#b0b0b0">2</text>
+                </svg>
+              </span>
+            </td>
+            <td class="col-liga"><span class="fld fld-rt">RT</span></td>
+            <td>
+              <span style="font-size:13px;font-weight:600">lapr RE 2 - U - U/B</span>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-left:3px">#02</span>
+            </td>
+            <td>
+              <div class="evo-wrap">
+                <span class="evo-current">Lapras</span>
+              </div>
+            </td>
+            <td class="col-lv">22</td>
+            <td class="col-ivs"><span class="ivs">0/10/14</span></td>
+            <td class="col-inv"><button class="btn-inv-ghost"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M8 8v2M7 9h2"/></svg>+ INV</button></td>
+            <td class="col-del"><button class="btn-x"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td>
+          </tr>
+
+          <!-- rank 3 -- medalla bronce -->
+          <tr class="row-sel">
+            <td class="col-check"><input type="checkbox" class="row-checkbox" checked></td>
+            <td class="col-rank">
+              <span class="rank-medal">
+                <svg viewBox="0 0 26 26" fill="none">
+                  <circle cx="13" cy="13" r="11" fill="rgba(217,119,6,0.12)"/>
+                  <circle cx="13" cy="13" r="10" fill="none" stroke="#d97706" stroke-width="1.5"/>
+                  <text x="13" y="17.5" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="9" font-weight="700" fill="#d97706">3</text>
+                </svg>
+              </span>
+            </td>
+            <td class="col-liga"><span class="fld fld-rt">RT</span></td>
+            <td>
+              <span style="font-size:13px;font-weight:600">amph GL 237 - U/B</span>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-left:3px">#19</span>
+            </td>
+            <td>
+              <div class="evo-wrap">
+                <span class="evo-name">Mareep</span>
+                <span class="evo-sep"> &gt; </span>
+                <span class="evo-name">Flaaffy</span>
+                <span class="evo-sep"> &gt; </span>
+                <span class="evo-current">Ampharos</span>
+              </div>
+            </td>
+            <td class="col-lv">1-20</td>
+            <td class="col-ivs"><span class="ivs">0/13/11</span></td>
+            <td class="col-inv"><button class="btn-inv-ghost"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M8 8v2M7 9h2"/></svg>+ INV</button></td>
+            <td class="col-del"><button class="btn-x"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td>
+          </tr>
+
+          <!-- rank 4 -- grupo IVs expandido con subfilas -->
+          <tr>
+            <td class="col-check"><input type="checkbox" class="row-checkbox"></td>
+            <td class="col-rank"><span class="rank-num">4</span></td>
+            <td class="col-liga"><span class="fld fld-rt">RT</span></td>
+            <td>
+              <span style="font-size:13px;font-weight:600">x56 ML 1 - U/B</span>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-left:3px">#03</span>
+            </td>
+            <td><span class="iv-group-badge">x56 pokemon &#9650;</span></td>
+            <td class="col-lv">1-35</td>
+            <td class="col-ivs"><span class="ivs">15/15/15</span></td>
+            <td class="col-inv"><span style="font-family:var(--mono);font-size:11px;color:var(--muted)">1 / 56</span></td>
+            <td class="col-del"><button class="btn-x"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td>
+          </tr>
+          <tr class="subfila">
+            <td class="col-check" style="padding-left:28px"><input type="checkbox" class="row-checkbox"></td>
+            <td class="col-rank"></td>
+            <td class="col-liga"><span class="fld fld-ml">ML</span></td>
+            <td style="padding-left:28px"><span style="font-size:12px;color:var(--muted)">venu ML 1 - U/B</span></td>
+            <td>
+              <div class="evo-wrap">
+                <span class="evo-name">Bulbasaur</span><span class="evo-sep"> &gt; </span>
+                <span class="evo-name">Ivysaur</span><span class="evo-sep"> &gt; </span>
+                <span class="evo-current">Venusaur</span>
+              </div>
+            </td>
+            <td class="col-lv">1-35</td>
+            <td class="col-ivs"><span class="ivs">15/15/15</span></td>
+            <td class="col-inv">
+              <div class="inv-cell">
+                <button class="btn-inv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M8 8v2M7 9h2"/></svg>INV</button>
+                <span class="btn-inv-date" style="color:#22c55e">4 sept 2026</span>
+              </div>
+            </td>
+            <td class="col-del"><button class="btn-x"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td>
+          </tr>
+          <tr class="subfila">
+            <td class="col-check" style="padding-left:28px"><input type="checkbox" class="row-checkbox"></td>
+            <td class="col-rank"></td>
+            <td class="col-liga"><span class="fld fld-ml">ML</span></td>
+            <td style="padding-left:28px"><span style="font-size:12px;color:var(--muted)">char ML 1 - U/B</span></td>
+            <td>
+              <div class="evo-wrap">
+                <span class="evo-name">Charmander</span><span class="evo-sep"> &gt; </span>
+                <span class="evo-name">Charmeleon</span><span class="evo-sep"> &gt; </span>
+                <span class="evo-current">Charizard</span>
+              </div>
+            </td>
+            <td class="col-lv">1-35</td>
+            <td class="col-ivs"><span class="ivs">15/15/15</span></td>
+            <td class="col-inv"><button class="btn-inv-ghost"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M8 8v2M7 9h2"/></svg>+ INV</button></td>
+            <td class="col-del"><button class="btn-x"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GREAT LEAGUE -->
+  <div class="league-group lg-gl">
+    <div class="league-header">
+      <span class="fld fld-gl">GL</span>
+      <span class="league-title">Great League</span>
+      <div class="league-meta">
+        <span class="league-count">2 items</span>
+        <svg class="chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l4 4 4-4"/></svg>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-check"></th>
+            <th class="col-rank">Rank</th>
+            <th class="col-liga">Liga</th>
+            <th class="col-feed">Feed</th>
+            <th class="col-evo">Evo Chain</th>
+            <th class="col-lv">Nivel</th>
+            <th class="col-ivs">IVs</th>
+            <th class="col-inv">INV</th>
+            <th class="col-del"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-check"><input type="checkbox" class="row-checkbox"></td>
+            <td class="col-rank">
+              <span class="rank-medal">
+                <svg viewBox="0 0 26 26" fill="none">
+                  <circle cx="13" cy="13" r="11" fill="rgba(198,165,0,0.15)"/>
+                  <circle cx="13" cy="13" r="10" fill="none" stroke="#c6a500" stroke-width="1.5"/>
+                  <text x="13" y="17.5" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="9" font-weight="700" fill="#c6a500">1</text>
+                </svg>
+              </span>
+            </td>
+            <td class="col-liga"><span class="fld fld-gl">GL</span></td>
+            <td>
+              <span style="font-size:13px;font-weight:600">x3 GL 123 - U/B</span>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-left:3px">#01</span>
+            </td>
+            <td><span class="iv-group-badge">x3 pokemon &#9660;</span></td>
+            <td class="col-lv">1-17</td>
+            <td class="col-ivs"><span class="ivs">0/14/11</span></td>
+            <td class="col-inv"><button class="btn-inv-ghost"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M8 8v2M7 9h2"/></svg>+ INV</button></td>
+            <td class="col-del"><button class="btn-x"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td>
+          </tr>
+          <tr>
+            <td class="col-check"><input type="checkbox" class="row-checkbox"></td>
+            <td class="col-rank"><span class="rank-num">5</span></td>
+            <td class="col-liga"><span class="fld fld-gl">GL</span></td>
+            <td>
+              <span style="font-size:13px;font-weight:600">tink GL - U/B</span>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-left:3px">#04</span>
+            </td>
+            <td>
+              <div class="evo-wrap">
+                <span class="evo-current">Tinkaton</span>
+              </div>
+            </td>
+            <td class="col-lv">23.5</td>
+            <td class="col-ivs"><span class="ivs">0/12/14</span></td>
+            <td class="col-inv"><button class="btn-inv-ghost"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M8 8v2M7 9h2"/></svg>+ INV</button></td>
+            <td class="col-del"><button class="btn-x"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

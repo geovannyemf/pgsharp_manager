@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 10 -- PVP Toolbar Busqueda Manual</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e0f11;font-family:'Space Mono','Courier New',monospace;color:#e8eaf0;min-height:100vh}
+:root{--bg:#0e0f11;--surface:#16181c;--surface2:#1e2128;--surface3:#262930;--border:#2a2d35;--border2:#343840;--text:#e8eaf0;--muted:#6b7280;--accent:#00e5a0;--gl:#ff3d6b;--ul:#00e5ff;--ml:#c6a500}
+
+/* Header del doc */
+.doc-header{padding:20px 24px 12px;border-bottom:1px solid var(--border)}
+.doc-title{font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent)}
+.doc-sub{font-size:9px;letter-spacing:.5px;color:var(--muted);opacity:.7;margin-top:4px}
+.doc-meta{display:flex;gap:16px;margin-top:8px}
+.doc-meta span{font-size:8px;letter-spacing:.5px;color:var(--muted);opacity:.55}
+.doc-meta b{color:var(--muted);opacity:.85}
+
+/* Separador de seccion */
+.section{padding:16px 24px 8px}
+.section-label{font-size:8px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);opacity:.5;margin-bottom:10px}
+
+/* === STATS BAR: tarjetas que llenan el ancho === */
+.stats-bar{
+  display:flex;align-items:stretch;
+  padding:8px 12px;gap:8px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  width:100%;
+}
+.stat-card{
+  flex:1;
+  display:flex;flex-direction:column;justify-content:center;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 14px;
+  gap:3px;
+  min-width:0;
+}
+.stat-num{font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--text);line-height:1}
+.stat-lbl{font-size:8px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);opacity:.7;line-height:1}
+
+.stat-card.gl .stat-num{color:rgba(255,100,130,.95)}
+.stat-card.gl{border-color:rgba(255,61,107,.25);background:rgba(255,61,107,.05)}
+.stat-card.ul .stat-num{color:rgba(80,220,240,.95)}
+.stat-card.ul{border-color:rgba(0,229,255,.25);background:rgba(0,229,255,.05)}
+.stat-card.ml .stat-num{color:rgba(200,170,60,.95)}
+.stat-card.ml{border-color:rgba(198,165,0,.25);background:rgba(198,165,0,.05)}
+
+.lg-dot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.lg-dot.gl{background:var(--gl);box-shadow:0 0 4px rgba(255,61,107,.7)}
+.lg-dot.ul{background:var(--ul);box-shadow:0 0 4px rgba(0,229,255,.7)}
+.lg-dot.ml{background:var(--ml);box-shadow:0 0 4px rgba(198,165,0,.6)}
+
+.stats-sep{width:1px;background:var(--border2);flex-shrink:0;align-self:stretch;border-radius:1px;margin:0 2px}
+.stats-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.act{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:5px 12px;border-radius:6px;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);cursor:pointer}
+.act svg{opacity:.55;flex-shrink:0}
+
+/* === CONTROL TOOLBAR: grupos que llenan el ancho === */
+.tb{
+  display:flex;align-items:stretch;
+  height:50px;padding:0 8px;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  width:100%;
+}
+.col-div{width:1px;background:var(--border2);flex-shrink:0;align-self:stretch;margin:8px 4px;border-radius:1px}
+.grp{
+  flex:1;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:4px 8px;
+  min-width:0;
+}
+.glbl{font-size:7.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);opacity:.45;margin-bottom:3px;line-height:1}
+
+/* rail hundido -- chips se estiran con flex:1 */
+.chips{
+  display:flex;align-items:center;
+  background:#12141a;
+  border-radius:5px;padding:2px 3px;
+  width:100%;
+  gap:1px;
+}
+.chip{
+  flex:1;
+  font-size:9px;font-weight:600;letter-spacing:.4px;
+  text-transform:uppercase;padding:2px 4px;border-radius:4px;
+  border:none;background:none;color:var(--muted);
+  white-space:nowrap;height:18px;
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;min-width:0;
+}
+.chip.on{background:var(--surface2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.chip.ihas{color:rgba(0,230,118,.65)}.chip.ihas.on{background:rgba(0,230,118,.12);color:rgba(0,230,118,.95);box-shadow:none}
+.chip.inope{color:rgba(255,145,0,.65)}.chip.inope.on{background:rgba(255,145,0,.12);color:rgba(255,145,0,.95);box-shadow:none}
+
+.lgp{
+  flex:1;
+  display:inline-flex;align-items:center;justify-content:center;gap:2px;
+  font-size:9px;font-weight:700;letter-spacing:.4px;
+  text-transform:uppercase;padding:2px 4px;border-radius:4px;
+  border:none;background:none;color:var(--muted);
+  white-space:nowrap;height:18px;cursor:pointer;min-width:0;
+}
+.lgd{width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0;opacity:.35}
+.lgp.gl-on{background:rgba(255,61,107,.12);color:rgba(255,100,130,.95)}.lgp.gl-on .lgd{opacity:1}
+.lgp.ul-on{background:rgba(0,229,255,.12);color:rgba(80,220,240,.95)}.lgp.ul-on .lgd{opacity:1}
+.lgp.ml-on{background:rgba(198,165,0,.12);color:rgba(200,170,60,.95)}.lgp.ml-on .lgd{opacity:1}
+
+/* placeholder tabla */
+.fake{height:160px;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.fake span{font-size:9px;color:var(--muted);letter-spacing:1px;opacity:.3}
+
+/* notas de diseno */
+.notes{padding:16px 24px;border-top:1px solid var(--border)}
+.note-title{font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);opacity:.5;margin-bottom:8px}
+.note-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.note-list li{font-size:9px;color:var(--muted);letter-spacing:.3px;line-height:1.6}
+.note-list li::before{content:"-- ";opacity:.4}
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="doc-title">Mockup 10 -- PVP Toolbar Busqueda Manual</div>
+  <div class="doc-sub">Diseno aprobado: Stats tarjetas + controles full-width (idea 2+3 combinada)</div>
+  <div class="doc-meta">
+    <span><b>Feature:</b> feature/pvp-inventory</span>
+    <span><b>Fecha:</b> 2026-09-09</span>
+    <span><b>Estado:</b> APROBADO</span>
+    <span><b>Fuente:</b> Vstats.dc.html (canvas diseno)</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Barra de estadisticas</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card">
+    <span class="stat-num">24</span>
+    <span class="stat-lbl">Feeds</span>
+  </div>
+  <div class="stats-sep"></div>
+  <div class="stat-card gl">
+    <span class="stat-num">8</span>
+    <span class="stat-lbl"><span class="lg-dot gl"></span>GL</span>
+  </div>
+  <div class="stat-card ul">
+    <span class="stat-num">9</span>
+    <span class="stat-lbl"><span class="lg-dot ul"></span>UL</span>
+  </div>
+  <div class="stat-card ml">
+    <span class="stat-num">7</span>
+    <span class="stat-lbl"><span class="lg-dot ml"></span>ML</span>
+  </div>
+  <div class="stats-sep"></div>
+  <div class="stats-right">
+    <button class="act">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/>
+      </svg>
+      Import
+    </button>
+    <button class="act">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/>
+      </svg>
+      Export
+    </button>
+  </div>
+</div>
+
+<div class="section" style="padding-top:12px">
+  <div class="section-label">Toolbar de controles</div>
+</div>
+
+<div class="tb">
+  <div class="grp">
+    <span class="glbl">Agrupar</span>
+    <div class="chips">
+      <span class="chip on">Liga</span>
+      <span class="chip">Dist.</span>
+      <span class="chip">Pokemon</span>
+      <span class="chip">Nivel</span>
+    </div>
+  </div>
+  <div class="col-div"></div>
+  <div class="grp">
+    <span class="glbl">Ordenar</span>
+    <div class="chips">
+      <span class="chip">Nombre</span>
+      <span class="chip on">Rank</span>
+      <span class="chip">KM</span>
+      <span class="chip">Dex</span>
+      <span class="chip">IVs</span>
+    </div>
+  </div>
+  <div class="col-div"></div>
+  <div class="grp">
+    <span class="glbl">Filtrar</span>
+    <div class="chips">
+      <span class="chip ihas on">Con inv.</span>
+      <span class="chip inope">Sin inv.</span>
+      <span class="lgp gl-on"><span class="lgd"></span>GL</span>
+      <span class="lgp ul-on"><span class="lgd"></span>UL</span>
+      <span class="lgp ml-on"><span class="lgd"></span>ML</span>
+    </div>
+  </div>
+  <div class="col-div"></div>
+  <div class="grp">
+    <span class="glbl">Nombrar</span>
+    <div class="chips">
+      <span class="chip on">Corto</span>
+      <span class="chip">Largo</span>
+      <span class="chip">ID</span>
+    </div>
+  </div>
+</div>
+
+<div class="fake"><span>Tabla de resultados</span></div>
+
+<div class="notes">
+  <div class="note-title">Decisiones de diseno</div>
+  <ul class="note-list">
+    <li>Stats: 4 tarjetas flex:1 con colores por liga (GL rojo, UL cyan, ML dorado). Separador 1px entre Feeds y ligas, y entre ligas y acciones.</li>
+    <li>Controles: 4 grupos flex:1 cada uno con label 7.5px encima + rail oscuro (#12141a = idea 3) + chips flex:1 centrados.</li>
+    <li>Divisor 1px (--border2) entre grupos como columna -- corte activo que el ojo lee sin buscarlo.</li>
+    <li>Nombrar: chips Corto/Largo/ID en rail hundido -- mismo patron que los otros grupos, no dropdown.</li>
+    <li>Tokens de color: mismo set que feeds/favs (--gl, --ul, --ml) para consistencia visual cross-pantalla.</li>
+    <li>Idea original combinada: label ancla vertical (idea 2) + rail hundido de profundidad (idea 3).</li>
+  </ul>
+</div>
+
+</body>
+</html>

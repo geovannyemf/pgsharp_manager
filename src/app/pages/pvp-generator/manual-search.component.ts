@@ -83,75 +83,75 @@ interface GroupBlock {
       border-radius: 8px;
     }
     .manual-pending-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    /* ── TOOLBAR: 2 filas ── */
-    /* fila 1: stats + acciones */
+    /* ── TOOLBAR: stats cards + controles full-width (mockup 10) ── */
+    /* fila 1: stats tarjetas */
     .inv-toolbar-stats {
-      display: flex; align-items: center;
-      height: 36px; margin: 0 -16px;
+      display: flex; align-items: stretch;
+      margin: 0 -16px;
       background: var(--surface);
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
-      padding: 0 16px;
-      gap: 0; flex-wrap: nowrap;
-      overflow-x: auto; scrollbar-width: none;
+      padding: 8px 12px;
+      gap: 8px; flex-wrap: nowrap;
     }
-    .inv-toolbar-stats::-webkit-scrollbar { display: none; }
-    /* fila 2: controles */
-    .inv-toolbar {
-      display: flex; align-items: center;
-      height: 40px; margin: 0 -16px;
-      background: var(--surface2);
-      border-bottom: 2px solid var(--border);
-      padding: 0 16px;
-      gap: 0; flex-wrap: nowrap;
-      overflow-x: auto; scrollbar-width: none;
+    .tb-stat-card {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; gap: 2px; min-width: 0;
     }
-    .inv-toolbar::-webkit-scrollbar { display: none; }
-    /* divisor entre zonas */
-    .inv-toolbar-divider { width:1px; height:20px; background:var(--border2); flex-shrink:0; margin:0 10px; }
-    /* separador fino dentro de zona filtrar */
-    .inv-toolbar-fsep { width:1px; height:12px; background:var(--border); flex-shrink:0; margin:0 4px; opacity:.5; }
-    /* label de zona */
-    .inv-toolbar-label { font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:1.4px; text-transform:uppercase; color:var(--muted); white-space:nowrap; margin-right:6px; flex-shrink:0; opacity:.7; }
-    /* stats: numero bold con color */
-    .tb-stat-num { font-family:var(--mono); font-size:13px; font-weight:800; letter-spacing:.5px; white-space:nowrap; flex-shrink:0; }
-    .tb-stat-lbl { font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); white-space:nowrap; flex-shrink:0; margin-left:4px; }
-    .tb-stat-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; margin-right:4px; }
-    .tb-stat-dot.gl { background:#ff3d6b; box-shadow:0 0 4px rgba(255,61,107,.5); }
-    .tb-stat-dot.ul { background:#00e5ff; box-shadow:0 0 4px rgba(0,229,255,.5); }
-    .tb-stat-dot.ml { background:#c6a500; box-shadow:0 0 4px rgba(198,165,0,.5); }
-    .tb-stat-dot.inv { background:var(--success); box-shadow:0 0 4px rgba(0,230,118,.4); }
-    .tb-stat-dot.noinv { background:var(--border2); }
-    .tb-stat-sep { width:1px; height:14px; background:var(--border2); flex-shrink:0; margin:0 10px; opacity:.5; }
-    /* chip neutro -- agrupar y ordenar */
-    .tz-chip { font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:3px 9px; border-radius:100px; border:1px solid transparent; background:none; color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; flex-shrink:0; }
-    .tz-chip:hover { color:var(--text); border-color:var(--border); background:rgba(255,255,255,.03); }
-    .tz-chip.active { background:var(--surface3); border-color:var(--border2); color:var(--text); }
-    /* chip de liga en filtrar */
-    .tb-lg-pill { display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:3px 9px; border-radius:100px; border:1px solid transparent; background:none; color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; flex-shrink:0; }
-    .tb-lg-pill:hover { border-color:var(--border); color:var(--text); }
-    .tb-lg-dot { width:5px; height:5px; border-radius:50%; background:currentColor; flex-shrink:0; opacity:.5; transition:opacity .12s, box-shadow .12s; }
-    .tb-lg-pill.pill-gl.pill-on { border-color:rgba(255,61,107,.55); background:rgba(255,61,107,.07); color:rgba(255,100,130,.9); }
-    .tb-lg-pill.pill-gl.pill-on .tb-lg-dot { opacity:1; box-shadow:0 0 5px rgba(255,61,107,.6); }
-    .tb-lg-pill.pill-ul.pill-on { border-color:rgba(0,229,255,.45); background:rgba(0,229,255,.07); color:rgba(80,220,240,.9); }
-    .tb-lg-pill.pill-ul.pill-on .tb-lg-dot { opacity:1; box-shadow:0 0 5px rgba(0,229,255,.6); }
-    .tb-lg-pill.pill-ml.pill-on { border-color:rgba(198,165,0,.50); background:rgba(198,165,0,.07); color:rgba(200,170,60,.9); }
-    .tb-lg-pill.pill-ml.pill-on .tb-lg-dot { opacity:1; box-shadow:0 0 5px rgba(198,165,0,.5); }
-    /* chip inventario con/sin */
-    .inv-chip { display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:3px 9px; border-radius:100px; border:1px solid transparent; background:none; color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; flex-shrink:0; }
-    .inv-chip:hover { border-color:var(--border); color:var(--text); }
-    .inv-chip.active.has  { border-color:rgba(0,230,118,.45); background:rgba(0,230,118,.07); color:rgba(0,230,118,.9); }
-    .inv-chip.active.nope { border-color:rgba(255,145,0,.4);  background:rgba(255,145,0,.07);  color:rgba(255,145,0,.9); }
-    /* dropdown nombrar */
-    .tz-select { appearance:none; -webkit-appearance:none; background:var(--surface3); border:1px solid var(--border2); border-radius:6px; color:var(--text); font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:3px 22px 3px 9px; cursor:pointer; outline:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%235c6385'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 7px center; transition:border-color .12s; flex-shrink:0; }
-    .tz-select:hover { border-color:var(--accent); }
-    .tz-select option { background:var(--surface2); color:var(--text); }
-    /* acciones a la derecha (fila 1) */
-    .inv-toolbar-right { display:flex; align-items:center; gap:6px; margin-left:auto; flex-shrink:0; }
-    .tb-action-btn { display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; padding:4px 12px; border-radius:6px; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; }
-    .tb-action-btn:hover { border-color:var(--border2); color:var(--text); background:var(--surface3); }
-    .tb-action-btn svg { width:10px; height:10px; opacity:.6; flex-shrink:0; }
+    .tb-stat-card.gl { border-color:rgba(255,61,107,.25); background:rgba(255,61,107,.05); }
+    .tb-stat-card.ul { border-color:rgba(0,229,255,.25); background:rgba(0,229,255,.05); }
+    .tb-stat-card.ml { border-color:rgba(198,165,0,.25); background:rgba(198,165,0,.05); }
+    .tb-stat-num { font-family:var(--mono); font-size:18px; font-weight:800; letter-spacing:-.5px; color:var(--text); line-height:1; }
+    .tb-stat-card.gl .tb-stat-num { color:rgba(255,100,130,.95); }
+    .tb-stat-card.ul .tb-stat-num { color:rgba(80,220,240,.95); }
+    .tb-stat-card.ml .tb-stat-num { color:rgba(200,170,60,.95); }
+    .tb-stat-lbl { font-family:var(--mono); font-size:8px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); opacity:.7; line-height:1; display:flex; align-items:center; gap:4px; }
+    .tb-stat-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+    .tb-stat-dot.gl { background:#ff3d6b; box-shadow:0 0 4px rgba(255,61,107,.7); }
+    .tb-stat-dot.ul { background:#00e5ff; box-shadow:0 0 4px rgba(0,229,255,.7); }
+    .tb-stat-dot.ml { background:#c6a500; box-shadow:0 0 4px rgba(198,165,0,.6); }
+    .tb-stat-sep { width:1px; background:var(--border2); flex-shrink:0; border-radius:1px; margin:0 2px; align-self:stretch; }
+    /* acciones derecha */
+    .inv-toolbar-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .tb-action-btn { display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; padding:5px 12px; border-radius:6px; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; }
+    .tb-action-btn:hover { color:var(--text); background:var(--surface3); }
+    .tb-action-btn svg { width:10px; height:10px; opacity:.55; flex-shrink:0; }
     .tb-action-btn:hover svg { opacity:1; }
+    /* fila 2: controles grupos full-width */
+    .inv-toolbar {
+      display: flex; align-items: stretch;
+      height: 50px; margin: 0 -16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      padding: 0 8px;
+      gap: 0; flex-wrap: nowrap;
+    }
+    /* divisor vertical entre grupos */
+    .inv-toolbar-divider { width:1px; background:var(--border2); flex-shrink:0; align-self:stretch; margin:8px 4px; border-radius:1px; }
+    /* grupo flex:1 con label + rail */
+    .tb-grp { flex:1; display:flex; flex-direction:column; justify-content:center; padding:4px 8px; min-width:0; }
+    .tb-grp-lbl { font-family:var(--mono); font-size:7.5px; font-weight:700; letter-spacing:1.3px; text-transform:uppercase; color:var(--muted); opacity:.45; margin-bottom:3px; line-height:1; }
+    /* rail hundido */
+    .tb-rail { display:flex; align-items:center; background:#12141a; border-radius:5px; padding:2px 3px; width:100%; gap:1px; }
+    /* chip dentro del rail */
+    .tz-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:none; background:none; color:var(--muted); white-space:nowrap; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; }
+    .tz-chip.active { background:rgba(0,229,160,.12); color:var(--accent); box-shadow:0 1px 3px rgba(0,0,0,.5); }
+    /* chip inventario con/sin (semantico) */
+    .inv-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:none; background:none; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; }
+    .inv-chip.has  { color:rgba(0,229,160,.55); }
+    .inv-chip.nope { color:var(--muted); }
+    .inv-chip.has.active  { background:rgba(0,229,160,.12); color:var(--accent); }
+    .inv-chip.nope.active { background:rgba(255,255,255,.07); color:var(--text); }
+    /* chip de liga en filtrar */
+    .tb-lg-pill { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:2px; font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:none; background:none; color:var(--muted); white-space:nowrap; height:18px; cursor:pointer; min-width:0; }
+    .tb-lg-dot { width:4px; height:4px; border-radius:50%; background:currentColor; flex-shrink:0; opacity:.35; }
+    .tb-lg-pill.pill-gl.pill-on { background:rgba(255,61,107,.12); color:rgba(255,100,130,.95); }
+    .tb-lg-pill.pill-gl.pill-on .tb-lg-dot { opacity:1; }
+    .tb-lg-pill.pill-ul.pill-on { background:rgba(0,229,255,.12); color:rgba(80,220,240,.95); }
+    .tb-lg-pill.pill-ul.pill-on .tb-lg-dot { opacity:1; }
+    .tb-lg-pill.pill-ml.pill-on { background:rgba(198,165,0,.12); color:rgba(200,170,60,.95); }
+    .tb-lg-pill.pill-ml.pill-on .tb-lg-dot { opacity:1; }
     .manual-pending-label {
       font-size: 11px;
       font-family: var(--mono);
@@ -1119,37 +1119,39 @@ interface GroupBlock {
           </div>
         }
 
-      <!-- FILA 1: stats + acciones -->
+      <!-- FILA 1: stats tarjetas + acciones -->
       <div class="inv-toolbar-stats">
-        <!-- conteo total -->
-        <span class="tb-stat-num" style="color:var(--text)">{{ totalExpanded }}</span>
-        <span class="tb-stat-lbl">feeds</span>
+        <div class="tb-stat-card">
+          <span class="tb-stat-num">{{ totalExpanded }}</span>
+          <span class="tb-stat-lbl">Feeds</span>
+        </div>
         <div class="tb-stat-sep"></div>
-        <!-- inventario -->
-        <span class="tb-stat-dot inv"></span>
-        <span class="tb-stat-num" style="color:var(--success)">{{ ownedCount() }}</span>
-        <span class="tb-stat-lbl">inventario</span>
-        <span style="margin-left:10px;display:inline-flex;align-items:center;gap:4px">
-          <span class="tb-stat-dot noinv"></span>
+        <div class="tb-stat-card gl">
+          <span class="tb-stat-num">{{ leagueCount('GL') }}</span>
+          <span class="tb-stat-lbl"><span class="tb-stat-dot gl"></span>GL</span>
+        </div>
+        <div class="tb-stat-card ul">
+          <span class="tb-stat-num">{{ leagueCount('UL') }}</span>
+          <span class="tb-stat-lbl"><span class="tb-stat-dot ul"></span>UL</span>
+        </div>
+        <div class="tb-stat-card ml">
+          <span class="tb-stat-num">{{ leagueCount('ML') }}</span>
+          <span class="tb-stat-lbl"><span class="tb-stat-dot ml"></span>ML</span>
+        </div>
+        <div class="tb-stat-sep"></div>
+        <div class="tb-stat-card" style="border-color:rgba(0,229,160,.25);background:rgba(0,229,160,.05)">
+          <span class="tb-stat-num" style="color:var(--accent)">{{ ownedCount() }}</span>
+          <span class="tb-stat-lbl">INV</span>
+        </div>
+        <div class="tb-stat-card" style="border-color:rgba(255,255,255,.08)">
           <span class="tb-stat-num" style="color:var(--muted)">{{ missingCount() }}</span>
-          <span class="tb-stat-lbl">sin inv.</span>
-        </span>
+          <span class="tb-stat-lbl">N/INV</span>
+        </div>
+        <div class="tb-stat-card" style="border-color:rgba(251,191,36,.2);background:rgba(251,191,36,.04)">
+          <span class="tb-stat-num" style="color:rgba(251,191,36,.9)">{{ perfectIvCount() }}</span>
+          <span class="tb-stat-lbl">100 IVS</span>
+        </div>
         <div class="tb-stat-sep"></div>
-        <!-- por liga -->
-        <span class="tb-stat-dot gl"></span>
-        <span class="tb-stat-num" style="color:rgba(255,100,130,.9)">{{ leagueCount('GL') }}</span>
-        <span class="tb-stat-lbl">GL</span>
-        <span style="margin-left:10px;display:inline-flex;align-items:center;gap:4px">
-          <span class="tb-stat-dot ul"></span>
-          <span class="tb-stat-num" style="color:rgba(80,220,240,.9)">{{ leagueCount('UL') }}</span>
-          <span class="tb-stat-lbl">UL</span>
-        </span>
-        <span style="margin-left:10px;display:inline-flex;align-items:center;gap:4px">
-          <span class="tb-stat-dot ml"></span>
-          <span class="tb-stat-num" style="color:rgba(200,170,60,.9)">{{ leagueCount('ML') }}</span>
-          <span class="tb-stat-lbl">ML</span>
-        </span>
-        <!-- acciones siempre visibles -->
         <div class="inv-toolbar-right">
           <button class="tb-action-btn" (click)="openPaste()">
             <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
@@ -1162,52 +1164,59 @@ interface GroupBlock {
         </div>
       </div>
 
-      <!-- FILA 2: controles -->
+      <!-- FILA 2: controles grupos full-width -->
       <div class="inv-toolbar">
 
-        <!-- AGRUPAR: multi-toggle neutro -->
-        <span class="inv-toolbar-label">Agrupar</span>
-        <button class="tz-chip" [class.active]="groupBy().has('liga')"  (click)="toggleGroupBy('liga')">Liga</button>
-        <button class="tz-chip" [class.active]="groupBy().has('dist')"  (click)="toggleGroupBy('dist')">Dist.</button>
-        <button class="tz-chip" [class.active]="groupBy().has('pkmn')"  (click)="toggleGroupBy('pkmn')">Pokemon</button>
-        <button class="tz-chip" [class.active]="groupBy().has('nivel')" (click)="toggleGroupBy('nivel')">Nivel</button>
+        <!-- AGRUPAR -->
+        <div class="tb-grp">
+          <span class="tb-grp-lbl">Agrupar</span>
+          <div class="tb-rail">
+            <button class="tz-chip" [class.active]="groupBy().has('liga')"  (click)="toggleGroupBy('liga')">Liga</button>
+            <button class="tz-chip" [class.active]="groupBy().has('dist')"  (click)="toggleGroupBy('dist')">Dist.</button>
+            <button class="tz-chip" [class.active]="groupBy().has('pkmn')"  (click)="toggleGroupBy('pkmn')">Pokemon</button>
+            <button class="tz-chip" [class.active]="groupBy().has('nivel')" (click)="toggleGroupBy('nivel')">Nivel</button>
+          </div>
+        </div>
 
         <div class="inv-toolbar-divider"></div>
 
-        <!-- ORDENAR: exclusivo neutro -->
-        <span class="inv-toolbar-label">Ordenar</span>
-        <button class="tz-chip" [class.active]="sortBy() === 'name'" (click)="setSort('name')">Nombre</button>
-        <button class="tz-chip" [class.active]="sortBy() === 'rank'" (click)="setSort('rank')">Rank</button>
-        <button class="tz-chip" [class.active]="sortBy() === 'km'"   (click)="setSort('km')">KM</button>
-        <button class="tz-chip" [class.active]="sortBy() === 'dex'"  (click)="setSort('dex')">Dex</button>
-        <button class="tz-chip" [class.active]="sortBy() === 'ivs'"  (click)="setSort('ivs')">IVs</button>
+        <!-- ORDENAR -->
+        <div class="tb-grp">
+          <span class="tb-grp-lbl">Ordenar</span>
+          <div class="tb-rail">
+            <button class="tz-chip" [class.active]="sortBy() === 'name'" (click)="setSort('name')">Nombre</button>
+            <button class="tz-chip" [class.active]="sortBy() === 'rank'" (click)="setSort('rank')">Rank</button>
+            <button class="tz-chip" [class.active]="sortBy() === 'km'"   (click)="setSort('km')">KM</button>
+            <button class="tz-chip" [class.active]="sortBy() === 'dex'"  (click)="setSort('dex')">Dex</button>
+            <button class="tz-chip" [class.active]="sortBy() === 'ivs'"  (click)="setSort('ivs')">IVs</button>
+          </div>
+        </div>
 
         <div class="inv-toolbar-divider"></div>
 
-        <!-- FILTRAR: inventario (semantico) + liga (color de liga) -->
-        <span class="inv-toolbar-label">Filtrar</span>
-        <button class="inv-chip has" [class.active]="filterInv().has('owned')"   (click)="toggleFilterInv('owned')">Con inv.</button>
-        <button class="inv-chip nope" [class.active]="filterInv().has('missing')" (click)="toggleFilterInv('missing')">Sin inv.</button>
-        <span class="inv-toolbar-fsep"></span>
-        <span class="tb-lg-pill pill-gl" [class.pill-on]="activeLeagues().has('GL')" (click)="toggleLeague('GL')">
-          <span class="tb-lg-dot"></span>GL
-        </span>
-        <span class="tb-lg-pill pill-ul" [class.pill-on]="activeLeagues().has('UL')" (click)="toggleLeague('UL')">
-          <span class="tb-lg-dot"></span>UL
-        </span>
-        <span class="tb-lg-pill pill-ml" [class.pill-on]="activeLeagues().has('ML')" (click)="toggleLeague('ML')">
-          <span class="tb-lg-dot"></span>ML
-        </span>
+        <!-- FILTRAR -->
+        <div class="tb-grp">
+          <span class="tb-grp-lbl">Filtrar</span>
+          <div class="tb-rail">
+            <button class="inv-chip has"  [class.active]="filterInv().has('owned')"   (click)="toggleFilterInv('owned')">INV</button>
+            <button class="inv-chip nope" [class.active]="filterInv().has('missing')" (click)="toggleFilterInv('missing')">N/INV</button>
+            <span class="tb-lg-pill pill-gl" [class.pill-on]="activeLeagues().has('GL')" (click)="toggleLeague('GL')"><span class="tb-lg-dot"></span>GL</span>
+            <span class="tb-lg-pill pill-ul" [class.pill-on]="activeLeagues().has('UL')" (click)="toggleLeague('UL')"><span class="tb-lg-dot"></span>UL</span>
+            <span class="tb-lg-pill pill-ml" [class.pill-on]="activeLeagues().has('ML')" (click)="toggleLeague('ML')"><span class="tb-lg-dot"></span>ML</span>
+          </div>
+        </div>
 
         <div class="inv-toolbar-divider"></div>
 
-        <!-- NOMBRAR: dropdown -->
-        <span class="inv-toolbar-label">Nombrar</span>
-        <select class="tz-select" [value]="feedFormat()" (change)="feedFormat.set($any($event.target).value)">
-          @for (opt of formatOpts; track opt.value) {
-            <option [value]="opt.value">{{ opt.label }}</option>
-          }
-        </select>
+        <!-- NOMBRAR -->
+        <div class="tb-grp">
+          <span class="tb-grp-lbl">Nombrar</span>
+          <div class="tb-rail">
+            @for (opt of formatOpts; track opt.value) {
+              <button class="tz-chip" [class.active]="feedFormat() === opt.value" (click)="feedFormat.set(opt.value)">{{ opt.label }}</button>
+            }
+          </div>
+        </div>
 
       </div>
 
@@ -1806,6 +1815,10 @@ export class ManualSearchComponent implements AfterViewInit {
 
   readonly missingCount = computed(() =>
     this.pendingFeeds().filter(f => !this.inventorySvc.isOwned(this.dexPad(f.dex), f.league)).length
+  );
+
+  readonly perfectIvCount = computed(() =>
+    this.pendingFeeds().filter(f => f.feedData.minAtk === 15 && f.feedData.minDef === 15 && f.feedData.minSta === 15).length
   );
 
   leagueCount(league: 'GL' | 'UL' | 'ML'): number {

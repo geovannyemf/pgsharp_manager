@@ -45,3 +45,11 @@ El toolbar anterior tenia todos los controles al mismo nivel visual (una sola fi
 - Mockup aprobado: `docs/mockups/10-pvp-toolbar-busqueda-manual.html`
 - Diseno anterior (mockup 08): pills horizontales + dropdown Nombrar -- reemplazado completamente
 - Colores: activo neutral = `--accent` (#00e5a0). Sin inv. activo = `var(--text)` (no naranja). Ligas = sus colores propios.
+
+## Refinamientos post-aprobacion (2026-09-11)
+
+- **Progressive disclosure:** stats + toolbar envueltos en `@if (pendingFeeds().length > 0)` -- se muestran solo cuando hay resultados, reduciendo ruido visual en estado inicial.
+- **Tipografia:** `tb-stat-lbl` 8px -> 11px (homologado a `.stat-lbl` global); `tb-grp-lbl` 7.5px -> 10px (opacity .45 -> .6); `tz-chip` 9px -> 11px.
+- **Counter Feeds:** cambiado de `totalExpanded` (dependia de agrupacion) a `pendingFeeds().length` -- consistente con `leagueCount` que tambien opera sobre `pendingFeeds()`.
+- **Layout:** wrapeado en `div gap:0` para eliminar la franja negra entre las dos filas que generaba el `gap:16px` del padre `.manual-search`.
+- **Fondo:** `inv-toolbar-stats` y `inv-toolbar` homologados a `var(--surface2)` para coincidir con el panel de lista de pokemon.

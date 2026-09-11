@@ -88,7 +88,7 @@ interface GroupBlock {
     .inv-toolbar-stats {
       display: flex; align-items: stretch;
       margin: 0 -16px;
-      background: var(--surface);
+      background: var(--surface2);
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       padding: 8px 12px;
@@ -106,7 +106,7 @@ interface GroupBlock {
     .tb-stat-card.gl .tb-stat-num { color:rgba(255,100,130,.95); }
     .tb-stat-card.ul .tb-stat-num { color:rgba(80,220,240,.95); }
     .tb-stat-card.ml .tb-stat-num { color:rgba(200,170,60,.95); }
-    .tb-stat-lbl { font-family:var(--mono); font-size:8px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); opacity:.7; line-height:1; display:flex; align-items:center; gap:4px; }
+    .tb-stat-lbl { font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--muted); opacity:.7; line-height:1; display:flex; align-items:center; gap:4px; }
     .tb-stat-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
     .tb-stat-dot.gl { background:#ff3d6b; box-shadow:0 0 4px rgba(255,61,107,.7); }
     .tb-stat-dot.ul { background:#00e5ff; box-shadow:0 0 4px rgba(0,229,255,.7); }
@@ -131,11 +131,11 @@ interface GroupBlock {
     .inv-toolbar-divider { width:1px; background:var(--border2); flex-shrink:0; align-self:stretch; margin:8px 4px; border-radius:1px; }
     /* grupo flex:1 con label + rail */
     .tb-grp { flex:1; display:flex; flex-direction:column; justify-content:center; padding:4px 8px; min-width:0; }
-    .tb-grp-lbl { font-family:var(--mono); font-size:7.5px; font-weight:700; letter-spacing:1.3px; text-transform:uppercase; color:var(--muted); opacity:.45; margin-bottom:3px; line-height:1; }
+    .tb-grp-lbl { font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:1.3px; text-transform:uppercase; color:var(--muted); opacity:.6; margin-bottom:3px; line-height:1; }
     /* rail hundido */
     .tb-rail { display:flex; align-items:center; background:#12141a; border-radius:5px; padding:2px 3px; width:100%; gap:1px; }
     /* chip dentro del rail */
-    .tz-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:none; background:none; color:var(--muted); white-space:nowrap; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; }
+    .tz-chip { flex:1; font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:3px 5px; border-radius:4px; border:none; background:none; color:var(--muted); white-space:nowrap; height:20px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; }
     .tz-chip.active { background:rgba(0,229,160,.12); color:var(--accent); box-shadow:0 1px 3px rgba(0,0,0,.5); }
     /* chip inventario con/sin (semantico) */
     .inv-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:none; background:none; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; }
@@ -1119,10 +1119,13 @@ interface GroupBlock {
           </div>
         }
 
+      @if (pendingFeeds().length > 0) {
+      <div style="display:flex;flex-direction:column;gap:0">
+
       <!-- FILA 1: stats tarjetas + acciones -->
       <div class="inv-toolbar-stats">
         <div class="tb-stat-card">
-          <span class="tb-stat-num">{{ totalExpanded }}</span>
+          <span class="tb-stat-num">{{ pendingFeeds().length }}</span>
           <span class="tb-stat-lbl">Feeds</span>
         </div>
         <div class="tb-stat-sep"></div>
@@ -1219,6 +1222,8 @@ interface GroupBlock {
         </div>
 
       </div>
+
+      </div>} <!-- /pendingFeeds stats+toolbar -->
 
       <!-- Header de tabla siempre visible -->
       @if (pendingFeeds().length > 0) {

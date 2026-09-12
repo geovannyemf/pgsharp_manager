@@ -46,6 +46,10 @@ El toolbar anterior tenia todos los controles al mismo nivel visual (una sola fi
 - Diseno anterior (mockup 08): pills horizontales + dropdown Nombrar -- reemplazado completamente
 - Colores: activo neutral = `--accent` (#00e5a0). Sin inv. activo = `var(--text)` (no naranja). Ligas = sus colores propios.
 
+## Refinamientos results-table (2026-09-11)
+
+- **Col-rank eliminada:** columna `Rank` quitada del header y filas de desktop -- el numero de posicion se mueve al feed name como indicador `#N` en color azul (`var(--accent2)`), igual que busqueda manual.
+
 ## Refinamientos post-aprobacion (2026-09-11)
 
 - **Progressive disclosure:** stats + toolbar envueltos en `@if (pendingFeeds().length > 0)` -- se muestran solo cuando hay resultados, reduciendo ruido visual en estado inicial.

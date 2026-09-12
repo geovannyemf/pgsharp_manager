@@ -24,7 +24,7 @@ The current results table uses feed name as a group separator/block header. This
 
 - [x] Rows grouped by liga name (e.g., "Retro Cup", "Great League") with collapsible header
 - [x] Liga header has colored left border using liga token (GL=#ff3d6b, UL=#00e5ff, ML=#c6a500, Retro=#a855f7)
-- [x] Column order: checkbox | rank | liga dot | feed name | evo chain | nivel | IVs | INV | delete
+- [x] Column order: checkbox | liga dot | feed name (#N) | evo chain | nivel | IVs | INV | delete -- rank eliminado, numero de posicion movido a feed name como indicador azul
 - [x] Feed name is a regular column (not a group header)
 - [x] Top-3 rank: gold/silver/bronze SVG circle badge; rank 4+: plain muted number circle
 - [x] Liga dot uses `.badge-gl`, `.badge-ul`, `.badge-ml` pill style (homologado con manual-search)

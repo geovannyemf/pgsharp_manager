@@ -79,7 +79,6 @@
             (click)="toggleAllRows(!(getSelectedCount() === tableRows().length && tableRows().length > 0))"
             title="Seleccionar todos"></button>
         </span>
-        <span class="col-rank">Rank</span>
         <span class="col-liga">Liga</span>
         <span class="col-feed">Feed</span>
         <span class="col-evo">Evo Chain</span>
@@ -99,24 +98,11 @@
             <button class="chk" [class.chk-on]="row.isGroup ? isGroupSelected(row.subRows) : isPokemonSelected(row.pokemon.id)"
               (click)="$event.stopPropagation(); row.isGroup ? toggleBlock(row.subRows, !isGroupSelected(row.subRows)) : togglePokemon(row.pokemon.id)"></button>
           </span>
-          <span class="col-rank">
-            @if (row.rank <= 3) {
-              <span class="rank-medal">
-                <svg viewBox="0 0 26 26" fill="none">
-                  <circle cx="13" cy="13" r="11" [attr.fill]="getRankMedalFill(row.rank)"/>
-                  <circle cx="13" cy="13" r="10" fill="none" [attr.stroke]="getRankMedalStroke(row.rank)" stroke-width="1.5"/>
-                  <text x="13" y="17.5" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="9" font-weight="700" [attr.fill]="getRankMedalStroke(row.rank)">{{ row.rank }}</text>
-                </svg>
-              </span>
-            } @else {
-              <span class="rank-num">{{ row.rank }}</span>
-            }
-          </span>
           <span class="col-liga">
             <span class="manual-badge" [ngClass]="getLeagueBadgeClass()">{{ getLeagueAbbr() }}</span>
           </span>
           <span class="col-feed">
-            <span class="feed-name">{{ row.feedLabel }}</span>
+            <span class="feed-name">{{ row.feedLabel }}<span class="opt-id"> #{{ row.rank }}</span></span>
           </span>
           <span class="col-evo">
             @if (row.isGroup) {
@@ -175,7 +161,6 @@
                 <button class="chk" [class.chk-on]="isPokemonSelected(sub.id)"
                   (click)="$event.stopPropagation(); togglePokemon(sub.id)"></button>
               </span>
-              <span class="col-rank"></span>
               <span class="col-liga">
                 <span class="manual-badge" [ngClass]="getLeagueBadgeClass()">{{ getLeagueAbbr() }}</span>
               </span>

@@ -1,3 +1,37 @@
+/* ── Stats bar (US-066) -- estilos copiados de manual-search ── */
+.inv-toolbar-stats {
+  display: flex; align-items: stretch;
+  margin: 0 -16px;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  gap: 8px; flex-wrap: nowrap;
+}
+.tb-stat-card {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; gap: 2px; min-width: 0;
+}
+.tb-stat-card.gl { border-color:rgba(255,61,107,.25); background:rgba(255,61,107,.05); }
+.tb-stat-card.ul { border-color:rgba(0,229,255,.25); background:rgba(0,229,255,.05); }
+.tb-stat-card.ml { border-color:rgba(198,165,0,.25); background:rgba(198,165,0,.05); }
+.tb-stat-num { font-family:var(--mono); font-size:18px; font-weight:800; letter-spacing:-.5px; color:var(--text); line-height:1; }
+.tb-stat-card.gl .tb-stat-num { color:rgba(255,100,130,.95); }
+.tb-stat-card.ul .tb-stat-num { color:rgba(80,220,240,.95); }
+.tb-stat-card.ml .tb-stat-num { color:rgba(200,170,60,.95); }
+.tb-stat-lbl { font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--muted); opacity:.7; line-height:1; display:flex; align-items:center; gap:4px; }
+.tb-stat-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+.tb-stat-dot.gl { background:#ff3d6b; box-shadow:0 0 4px rgba(255,61,107,.7); }
+.tb-stat-dot.ul { background:#00e5ff; box-shadow:0 0 4px rgba(0,229,255,.7); }
+.tb-stat-dot.ml { background:#c6a500; box-shadow:0 0 4px rgba(198,165,0,.6); }
+.tb-stat-sep { width:1px; background:var(--border); flex-shrink:0; border-radius:1px; margin:0 2px; align-self:stretch; }
+.inv-toolbar-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.tb-action-btn { display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; padding:5px 12px; border-radius:6px; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; }
+.tb-action-btn:hover { color:var(--text); background:var(--surface3); }
+.tb-action-btn svg { width:10px; height:10px; opacity:.55; flex-shrink:0; }
+.tb-action-btn:hover svg { opacity:1; }
+
 .pvp-generator-container {
   width: 100%;
   background-color: var(--bg);

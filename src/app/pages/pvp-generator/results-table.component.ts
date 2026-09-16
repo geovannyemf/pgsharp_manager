@@ -70,6 +70,7 @@ export class ResultsTableComponent {
 
   @Output() rankingsEnriched = new EventEmitter<PvpRanking[]>();
   @Output() feedsCount = new EventEmitter<number>();
+  @Output() selectionChange = new EventEmitter<number>();
 
   private calculateIVsForAll(data: PvpRanking[]): void {
     const cpLimits: Record<string, number> = { great: 1500, ultra: 2500, master: Infinity };
@@ -211,6 +212,7 @@ export class ResultsTableComponent {
     const s = new Set(this.selectedPokemon());
     s.has(id) ? s.delete(id) : s.add(id);
     this.selectedPokemon.set(s);
+    this.selectionChange.emit(s.size);
   }
 
   isPokemonSelected(id: string | undefined): boolean {

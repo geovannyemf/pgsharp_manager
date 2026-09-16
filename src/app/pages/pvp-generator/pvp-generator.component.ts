@@ -85,6 +85,51 @@ export class PvpGeneratorComponent implements OnInit {
     }));
   });
 
+  private readonly LIGA_MAP: Record<string, string> = { great: 'GL', ultra: 'UL', master: 'ML' };
+
+  private dexPad(p: PvpRanking): string {
+    return String(p.dex ?? (p.speciesId as number)).padStart(3, '0');
+  }
+
+  readonly totalFeeds = computed(() =>
+    this.leagueEntries().reduce((s, e) => s + e.rows.length, 0)
+  );
+
+  readonly glCount = computed(() =>
+    this.leagueEntries().filter(e => e.group === 'great').reduce((s, e) => s + e.rows.length, 0)
+  );
+
+  readonly ulCount = computed(() =>
+    this.leagueEntries().filter(e => e.group === 'ultra').reduce((s, e) => s + e.rows.length, 0)
+  );
+
+  readonly mlCount = computed(() =>
+    this.leagueEntries().filter(e => e.group === 'master').reduce((s, e) => s + e.rows.length, 0)
+  );
+
+  readonly ownedFeedsCount = computed(() => {
+    let count = 0;
+    for (const entry of this.leagueEntries()) {
+      const liga = this.LIGA_MAP[entry.group] ?? 'GL';
+      for (const p of entry.rows) {
+        if (this.inventorySvc.isOwned(this.dexPad(p), liga as Liga)) count++;
+      }
+    }
+    return count;
+  });
+
+  readonly missingFeedsCount = computed(() => this.totalFeeds() - this.ownedFeedsCount());
+
+  readonly perfectIvFeedsCount = computed(() => {
+    let count = 0;
+    for (const entry of this.leagueEntries()) {
+      for (const p of entry.rows) {
+        if ((p.atkIV ?? -1) === 15 && (p.defIV ?? -1) === 15 && (p.hpIV ?? -1) === 15) count++;
+      }
+    }
+    return count;
+  });
+
   feedCountByLeague = signal<Record<string, number>>({});
 
   onFeedsCount(key: string, count: number) {
@@ -207,7 +252,7 @@ export class PvpGeneratorComponent implements OnInit {
     this.currentJsonData.set(feedsJson);
   }
 
-  onAddToFeeds() {
+  async onAddToFeeds() {
     const allSelected = new Set<string>();
     this.resultsTables?.forEach(t => t.selectedPokemon().forEach(id => allSelected.add(id)));
     const selectedCount = allSelected.size;
@@ -218,6 +263,17 @@ export class PvpGeneratorComponent implements OnInit {
 
     const results = new Map<string, PvpRanking[]>();
     this.resultsTables?.forEach(t => results.set(t.currentLeague, t.mockData()));
+
+    // Poblar evolutionChainDexes en los rankings seleccionados (US-065)
+    for (const [league, rankings] of results) {
+      for (const r of rankings) {
+        const id = r.id || `${league}-${r.speciesId}`;
+        if (allSelected.has(id) && !r.evolutionChainDexes) {
+          r.evolutionChainDexes = await this.levelService.getEvolutionChainDexes(r.speciesId);
+        }
+      }
+    }
+
     const niveles = Array.from(this.nivelesModes());
     const distances = Array.from(this.feedDistances());
     const feedsJson = this.exporterService.generateMultiLeagueFeedsJson(results, allSelected);

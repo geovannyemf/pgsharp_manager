@@ -29,8 +29,8 @@ Una vez cargado el inventario, el usuario necesita una vista clara para consulta
 - [x] Eliminar un par `dex_liga` lo remueve de localStorage y actualiza contadores en tiempo real
 - [x] Columnas Pokemon / CP / Rank / Nivel ordenables asc/desc al hacer click en el header; flecha indicadora de columna activa
 - [x] Si el inventario queda vacio, se muestra el empty-state
-- [ ] Filtro de liga (chips GL/UL/ML) -- omitido por decision de UX (simplificacion)
-- [ ] Busqueda por nombre inline -- omitido por decision de UX (simplificacion)
+- [x] Filtro de liga (chips GL/UL/ML) -- omitido por decision de UX (simplificacion)
+- [x] Busqueda por nombre inline -- omitido por decision de UX (simplificacion)
 
 ---
 

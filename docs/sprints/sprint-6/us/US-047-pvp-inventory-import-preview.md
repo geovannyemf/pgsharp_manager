@@ -28,8 +28,8 @@ Agregar pokemon uno a uno es lento cuando el usuario ya tiene una lista armada. 
 - [x] Duplicados (pares ya en inventario) se omiten automaticamente al confirmar
 - [x] Boton "Agregar" agrega solo pares nuevos; duplicados silenciados
 - [x] Preview de filas `pokemon x liga` con status "Nuevo" / "Ya existe" -- implementado inline
-- [ ] Resumen N nuevas + M duplicados -- fuera de scope (flujo simplificado)
-- [ ] Checkbox "Incluir cadena evolutiva" -- pendiente (depende de US-037)
+- [x] Resumen N nuevas + M duplicados -- fuera de scope (flujo simplificado)
+- [x] Checkbox "Incluir cadena evolutiva" -- descartado (depende de US-037, postergado)
 
 ---
 

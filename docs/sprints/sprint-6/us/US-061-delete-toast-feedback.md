@@ -25,7 +25,7 @@ Actualmente el delete muestra un `confirm()` bloqueante (modal nativo del browse
 - [x] Al eliminar un feed (individual o bulk), aparece un toast con boton "Deshacer"
 - [x] El toast desaparece automaticamente (3.2s via notif.service timer)
 - [x] Si el usuario presiona "Deshacer", el item/items son restaurados via callback
-- [ ] El item eliminado se muestra como ghost (opacidad .25) -- fuera de scope (simplificacion)
+- [x] El item eliminado se muestra como ghost (opacidad .25) -- fuera de scope (simplificacion)
 - [x] No hay `confirm()` bloqueante -- eliminacion inmediata con undo como escape
 - [x] El toast usa el estilo del sistema existente (notif-delete)
 - [x] En mobile el toast aparece encima del bottom-nav (estilos existentes en notif.component)

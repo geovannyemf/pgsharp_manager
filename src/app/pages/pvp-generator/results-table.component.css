@@ -86,17 +86,9 @@
 }
 .feed-row:hover { background: rgba(255,255,255,0.025); }
 .feed-row.row-sel { background: rgba(239,68,68,.06) !important; }
+.feed-row.highlight-row { border-color: rgba(0,230,118,.22) !important; background: rgba(0,230,118,.025) !important; }
 
-/* Subfilas */
-.feed-row.subfila {
-  border-radius: 0;
-  border: none;
-  border-top: 1px solid var(--border);
-  margin-bottom: 0;
-  background: var(--surface2);
-  padding-left: 28px;
-}
-.feed-row.subfila:last-child { border-radius: 0 0 8px 8px; margin-bottom: 6px; }
+/* Subfilas -- estilos aplicados via group-card-wrap al final del archivo */
 
 /* ── Columnas (mismo ancho que manual-search) ── */
 .col-chk  { width: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
@@ -281,3 +273,11 @@
 
 .feed-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .feed-tag { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+
+.group-card-wrap { border-radius: 8px; overflow: hidden; margin-bottom: 6px; border: 1.5px solid var(--border); }
+.group-card-wrap.badge-gl { border-color: rgba(255,61,107,.4); }
+.group-card-wrap.badge-ul { border-color: rgba(0,229,255,.35); }
+.group-card-wrap.badge-ml { border-color: rgba(198,165,0,.4); }
+.feed-row.subfila { border-radius: 0; border: none; border-top: 1px solid var(--border); margin-bottom: 0; }
+.feed-row.subfila:first-child { border-top: none; }
+.feed-row.subfila:hover { background: rgba(255,255,255,0.03) !important; }

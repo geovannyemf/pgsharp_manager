@@ -92,7 +92,9 @@
     <div class="feed-rows-list">
       @for (row of tableRows(); track row.feedKey) {
         <!-- Row principal -->
-        <div class="feed-row" [class.row-sel]="row.isGroup ? isGroupSelected(row.subRows) : isPokemonSelected(row.pokemon.id)"
+        <div class="feed-row"
+          [class.row-sel]="row.isGroup ? isGroupSelected(row.subRows) : isPokemonSelected(row.pokemon.id)"
+          [class.highlight-row]="row.isGroup ? invGroupCount(row.subRows) === invGroupTotal(row.subRows) : isOwnedPokemon(row.pokemon)"
           (click)="row.isGroup ? toggleBlock(row.subRows, !isGroupSelected(row.subRows)) : togglePokemon(row.pokemon.id)">
           <span class="col-chk">
             <button class="chk" [class.chk-on]="row.isGroup ? isGroupSelected(row.subRows) : isPokemonSelected(row.pokemon.id)"
@@ -132,7 +134,7 @@
           <span class="col-inv">
             @if (row.isGroup) {
               <span class="inv-group-count" [class.inv-owned]="invGroupCount(row.subRows) > 0">
-                {{ invGroupCount(row.subRows) }}/{{ row.subRows.length }}
+                {{ invGroupCount(row.subRows) }}/{{ invGroupTotal(row.subRows) }}
               </span>
             } @else if (isOwnedPokemon(row.pokemon)) {
               <a class="inv-col-btn" (click)="openInvPopup($event, dexPad(row.pokemon))" title="Ver en inventario">
@@ -154,6 +156,7 @@
 
         <!-- Subfilas IV group expandidas -->
         @if (row.isGroup && isIvGroupExpanded(row.feedKey)) {
+          <div class="group-card-wrap" [ngClass]="getLeagueBadgeClass()">
           @for (sub of row.subRows; track sub.id) {
             <div class="feed-row subfila" [class.row-sel]="isPokemonSelected(sub.id)"
               (click)="togglePokemon(sub.id)">
@@ -165,7 +168,7 @@
                 <span class="manual-badge" [ngClass]="getLeagueBadgeClass()">{{ getLeagueAbbr() }}</span>
               </span>
               <span class="col-feed">
-                <span class="subfila-name">{{ sub.pokemon }}</span>
+                <span class="subfila-name" [style.color]="subLabelColor()">{{ subLabel(sub, row) }}</span>
               </span>
               <span class="col-evo">
                 <div class="evo-wrap">
@@ -200,6 +203,7 @@
               </span>
             </div>
           }
+          </div>
         }
       }
     </div>

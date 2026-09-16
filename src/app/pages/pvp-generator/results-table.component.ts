@@ -5,7 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
-import { buildFeedRows, FeedSource, NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
+import { buildFeedRows, FeedSource, NivelMode, applyFormat, NIVEL_SUFFIX, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
 import { POKEMON_NAMES } from '../../data/pokemon.data';
 import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
 
@@ -17,6 +17,8 @@ interface TableRow {
   isGroup: boolean;
   groupCount?: number;
   subRows: PvpRanking[];
+  dist: number;
+  nivel: NivelMode;
 }
 
 interface RankingBlock {
@@ -265,7 +267,25 @@ export class ResultsTableComponent {
   }
 
   invGroupCount(subRows: PvpRanking[]): number {
-    return subRows.filter(s => this.isOwnedPokemon(s)).length;
+    const uniqueDexes = [...new Set(subRows.map(s => this.dexPad(s)))];
+    return uniqueDexes.filter(dex => this.inventorySvc.isOwned(dex, this.currentLiga())).length;
+  }
+
+  invGroupTotal(subRows: PvpRanking[]): number {
+    return new Set(subRows.map(s => this.dexPad(s))).size;
+  }
+
+  subLabel(sub: PvpRanking, row: TableRow): string {
+    const league = (this.leagueGroup || this.currentLeague).substring(0, 2).toUpperCase();
+    const n = NIVEL_SUFFIX[row.nivel];
+    const distStr = row.dist === 0 ? 'U' : row.dist + 'k';
+    return `${applyFormat(sub.pokemon, league, sub.rank, row.dist, 'full')} - ${distStr}/${n}`;
+  }
+
+  subLabelColor(): string {
+    const key = this.leagueGroup || this.currentLeague;
+    const map: Record<string, string> = { great: 'rgba(255,100,130,.85)', ultra: 'rgba(80,220,240,.85)', master: 'rgba(200,170,60,.85)' };
+    return map[key] ?? 'var(--muted)';
   }
 
   addPokemonToInventory(event: Event, pokemon: PvpRanking): void {
@@ -385,10 +405,10 @@ export class ResultsTableComponent {
       if (feed.isGroup) {
         const subRows = ivKeyToRows.get(feed.ivKey) ?? [];
         const rep = subRows[0] ?? data[0];
-        rows.push({ feedLabel: feed.label, feedKey, rank: rankCounter, pokemon: rep, isGroup: true, groupCount: feed.groupCount ?? subRows.length, subRows });
+        rows.push({ feedLabel: feed.label, feedKey, rank: rankCounter, pokemon: rep, isGroup: true, groupCount: feed.groupCount ?? subRows.length, subRows, dist: feed.distance, nivel: feed.nivel });
       } else {
         const pokemon = data.find(p => p.pokemon === feed.pokemonName) ?? data[0];
-        rows.push({ feedLabel: feed.label, feedKey, rank: rankCounter, pokemon, isGroup: false, subRows: [] });
+        rows.push({ feedLabel: feed.label, feedKey, rank: rankCounter, pokemon, isGroup: false, subRows: [], dist: feed.distance, nivel: feed.nivel });
       }
     }
     return rows;

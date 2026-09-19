@@ -18,6 +18,8 @@ import { PvpExporterService } from '../../services/pvp-generator/pvp-exporter.se
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { PvpRanking, FeedData, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
 import { buildFeedRows, FeedSource, NivelMode, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
+
+type SortField = 'name' | 'rank' | 'dex' | 'ivs' | 'none';
 import { LeagueStatus } from './progress-indicator.component';
 
 @Component({
@@ -134,6 +136,38 @@ export class PvpGeneratorComponent implements OnInit {
 
   onFeedsCount(key: string, count: number) {
     this.feedCountByLeague.update(m => ({ ...m, [key]: count }));
+  }
+
+  filterMode = signal<'all' | 'owned' | 'missing'>('all');
+  leagueFilter = signal<Set<string>>(new Set());
+  sortBy = signal<SortField>('none');
+  sortDir = signal<'asc' | 'desc'>('asc');
+  feedFormat = signal<FeedFormat>('full');
+  readonly formatOpts: { value: FeedFormat; label: string }[] = [
+    { value: 'short', label: 'Corto' },
+    { value: 'rank',  label: 'Con rank' },
+    { value: 'km',    label: 'Con km' },
+    { value: 'full',  label: 'Completo' },
+  ];
+
+  cycleInvFilter(): void {
+    const cur = this.filterMode();
+    this.filterMode.set(cur === 'all' ? 'owned' : cur === 'owned' ? 'missing' : 'all');
+  }
+
+  toggleLeagueFilter(league: string): void {
+    const s = new Set(this.leagueFilter());
+    s.has(league) ? s.delete(league) : s.add(league);
+    this.leagueFilter.set(s);
+  }
+
+  setSort(field: SortField): void {
+    if (this.sortBy() === field) {
+      this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortBy.set(field);
+      this.sortDir.set('asc');
+    }
   }
 
   collapsedLeagues = signal<Set<string>>(new Set());

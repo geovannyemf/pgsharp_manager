@@ -90,7 +90,43 @@
         </div>
       </div>
     }
+    @if (leagueEntries().length > 0) {
+      <div class="inv-toolbar">
+        <!-- ORDENAR -->
+        <div class="tb-grp">
+          <span class="tb-grp-lbl">Ordenar</span>
+          <div class="tb-rail">
+            <button class="tz-chip" [class.active]="sortBy() === 'name'" (click)="setSort('name')">Nombre</button>
+            <button class="tz-chip" [class.active]="sortBy() === 'rank'" (click)="setSort('rank')">Rank</button>
+            <button class="tz-chip" [class.active]="sortBy() === 'dex'"  (click)="setSort('dex')">Dex</button>
+            <button class="tz-chip" [class.active]="sortBy() === 'ivs'"  (click)="setSort('ivs')">IVs</button>
+          </div>
+        </div>
+        <div class="inv-toolbar-divider"></div>
+        <!-- FILTRAR -->
+        <div class="tb-grp">
+          <span class="tb-grp-lbl">Filtrar</span>
+          <div class="tb-rail">
+            <button class="inv-chip" [class.inv-owned]="filterMode()==='owned'" [class.inv-missing]="filterMode()==='missing'" (click)="cycleInvFilter()">{{ filterMode() === 'owned' ? '+ INV' : filterMode() === 'missing' ? '- INV' : 'INV' }}</button>
+            <span class="tb-lg-pill pill-gl" [class.pill-on]="leagueFilter().has('GL')" (click)="toggleLeagueFilter('GL')"><span class="tb-lg-dot"></span>GL</span>
+            <span class="tb-lg-pill pill-ul" [class.pill-on]="leagueFilter().has('UL')" (click)="toggleLeagueFilter('UL')"><span class="tb-lg-dot"></span>UL</span>
+            <span class="tb-lg-pill pill-ml" [class.pill-on]="leagueFilter().has('ML')" (click)="toggleLeagueFilter('ML')"><span class="tb-lg-dot"></span>ML</span>
+          </div>
+        </div>
+        <div class="inv-toolbar-divider"></div>
+        <!-- NOMBRAR -->
+        <div class="tb-grp">
+          <span class="tb-grp-lbl">Nombrar</span>
+          <div class="tb-rail">
+            @for (opt of formatOpts; track opt.value) {
+              <button class="tz-chip" [class.active]="feedFormat() === opt.value" (click)="feedFormat.set(opt.value)">{{ opt.label }}</button>
+            }
+          </div>
+        </div>
+      </div>
+    }
     @for (entry of leagueEntries(); track entry.key) {
+      @if (leagueFilter().size === 0 || leagueFilter().has(getLeagueAbbr(entry.group))) {
       <div class="league-group">
         <div class="league-header" (click)="toggleLeagueCollapse(entry.key)">
           <span class="league-emoji">{{ entry.emoji }}</span>
@@ -108,12 +144,17 @@
             [niveles]="nivelesModes()"
             [distances]="feedDistances()"
             [groupByIvs]="groupByIvs()"
+            [filterMode]="filterMode()"
+            [sortBy]="sortBy()"
+            [sortDir]="sortDir()"
+            [feedFormat]="feedFormat()"
             (rankingsEnriched)="onRankingsEnriched(entry.key, $event)"
             (feedsCount)="onFeedsCount(entry.key, $event)"
             (goToInventory)="inventoryHighlightDex.set($event); activeTab.set('inventory')"
           ></app-results-table>
         }
       </div>
+      }
     }
     @if (currentJsonData().length > 0) {
       <div class="format-panel">

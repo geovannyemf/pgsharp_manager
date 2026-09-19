@@ -1,11 +1,11 @@
-import { Component, Input, Output, EventEmitter, inject, signal, computed, effect } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal, computed, effect, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { PvpRanking } from '../../models/pvp-generator/pvp-ranking.model';
 import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
-import { buildFeedRows, FeedSource, NivelMode, applyFormat, NIVEL_SUFFIX, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
+import { buildFeedRows, FeedSource, NivelMode, applyFormat, applyFormatGrouped, discriminantPrefixes, NIVEL_SUFFIX, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
 import { POKEMON_NAMES } from '../../data/pokemon.data';
 import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
 
@@ -26,6 +26,9 @@ interface RankingBlock {
   label: string;
   rows: PvpRanking[];
 }
+
+type SortField = 'name' | 'rank' | 'dex' | 'ivs' | 'none';
+type GroupCriterion = 'liga' | 'dist' | 'pkmn' | 'nivel';
 
 @Component({
   selector: 'app-results-table',
@@ -356,6 +359,22 @@ export class ResultsTableComponent {
     });
   }
 
+  // ── TOOLBAR US-067 ──────────────────────────────────────────────────
+  groupBy = signal<Set<GroupCriterion>>(new Set());
+
+  toggleGroupBy(criterion: GroupCriterion): void {
+    const s = new Set(this.groupBy());
+    s.has(criterion) ? s.delete(criterion) : s.add(criterion);
+    this.groupBy.set(s);
+  }
+
+  // Inputs del padre -- estado de toolbar compartido (signal inputs para reactividad en computed)
+  readonly sortBy = input<SortField>('none');
+  readonly sortDir = input<'asc' | 'desc'>('asc');
+  readonly filterMode = input<'all' | 'owned' | 'missing'>('all');
+  readonly feedFormat = input<FeedFormat>('full');
+  // ────────────────────────────────────────────────────────────────────
+
   expandedIvGroups = signal<Set<string>>(new Set());
 
   toggleIvGroup(key: string) {
@@ -372,6 +391,8 @@ export class ResultsTableComponent {
     const data = this.mockData();
     if (data.length === 0) return [];
     const league = this.currentLeague.substring(0, 2).toUpperCase();
+    const fmt = this.feedFormat();
+    const prefixMap = discriminantPrefixes(data.map(p => p.pokemon));
     const sources: FeedSource[] = data.map(p => ({
       pokemonName: p.pokemon,
       league,
@@ -395,22 +416,56 @@ export class ResultsTableComponent {
       ivKeyToRows.set(k, arr);
     }
     const seen = new Set<string>();
-    const rows: TableRow[] = [];
+    let rows: TableRow[] = [];
     let rankCounter = 0;
     for (const feed of feedRows) {
       const feedKey = `${feed.label}|${feed.nivel}|${feed.distance}`;
       if (seen.has(feedKey)) continue;
       seen.add(feedKey);
       rankCounter++;
+      const distSuffix = `/${NIVEL_SUFFIX[feed.nivel]}`;
       if (feed.isGroup) {
         const subRows = ivKeyToRows.get(feed.ivKey) ?? [];
         const rep = subRows[0] ?? data[0];
-        rows.push({ feedLabel: feed.label, feedKey, rank: rankCounter, pokemon: rep, isGroup: true, groupCount: feed.groupCount ?? subRows.length, subRows, dist: feed.distance, nivel: feed.nivel });
+        const topRank = Math.min(...subRows.map(r => r.rank ?? 999));
+        const label = applyFormatGrouped(subRows.length, league, topRank, feed.distance, fmt) + distSuffix;
+        rows.push({ feedLabel: label, feedKey, rank: rankCounter, pokemon: rep, isGroup: true, groupCount: feed.groupCount ?? subRows.length, subRows, dist: feed.distance, nivel: feed.nivel });
       } else {
         const pokemon = data.find(p => p.pokemon === feed.pokemonName) ?? data[0];
-        rows.push({ feedLabel: feed.label, feedKey, rank: rankCounter, pokemon, isGroup: false, subRows: [], dist: feed.distance, nivel: feed.nivel });
+        const label = applyFormat(feed.pokemonName, league, pokemon.rank, feed.distance, fmt, prefixMap.get(feed.pokemonName)) + distSuffix;
+        rows.push({ feedLabel: label, feedKey, rank: rankCounter, pokemon, isGroup: false, subRows: [], dist: feed.distance, nivel: feed.nivel });
       }
     }
+
+    // Filtro INV
+    const mode = this.filterMode();
+    if (mode !== 'all') {
+      rows = rows.filter(r => {
+        const owned = r.isGroup
+          ? r.subRows.some(s => this.inventorySvc.isOwned(this.dexPad(s), this.currentLiga()))
+          : this.inventorySvc.isOwned(this.dexPad(r.pokemon), this.currentLiga());
+        return mode === 'owned' ? owned : !owned;
+      });
+    }
+
+    // Sort
+    const field = this.sortBy();
+    const dir: 1 | -1 = this.sortDir() === 'asc' ? 1 : -1;
+    if (field !== 'none') {
+      rows = [...rows].sort((a, b) => {
+        let cmp = 0;
+        if (field === 'name') cmp = a.pokemon.pokemon.localeCompare(b.pokemon.pokemon);
+        else if (field === 'rank') cmp = a.rank - b.rank;
+        else if (field === 'ivs') {
+          cmp = (a.pokemon.atkIV ?? 0) - (b.pokemon.atkIV ?? 0);
+          if (cmp === 0) cmp = (a.pokemon.defIV ?? 0) - (b.pokemon.defIV ?? 0);
+          if (cmp === 0) cmp = (a.pokemon.hpIV ?? 0) - (b.pokemon.hpIV ?? 0);
+        }
+        else cmp = (a.pokemon.dex ?? a.pokemon.speciesId as number) - (b.pokemon.dex ?? b.pokemon.speciesId as number);
+        return cmp * dir;
+      });
+    }
+
     return rows;
   });
 }

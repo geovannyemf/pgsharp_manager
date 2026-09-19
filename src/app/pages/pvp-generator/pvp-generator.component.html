@@ -95,7 +95,7 @@
         <div class="league-header" (click)="toggleLeagueCollapse(entry.key)">
           <span class="league-emoji">{{ entry.emoji }}</span>
           <span class="league-title">{{ entry.title }}</span>
-          <span class="league-count">{{ feedCountByLeague()[entry.key] ?? entry.rows.length }} feeds</span>
+          <span class="league-count">{{ feedCountByLeague()[entry.key] }} feeds</span>
           <svg class="league-chevron" [class.collapsed]="isLeagueCollapsed(entry.key)" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M3 5l4 4 4-4"/>
           </svg>

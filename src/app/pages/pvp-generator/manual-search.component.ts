@@ -135,22 +135,20 @@ interface GroupBlock {
     /* rail hundido */
     .tb-rail { display:flex; align-items:center; background:#12141a; border-radius:5px; padding:2px 3px; width:100%; gap:1px; }
     /* chip dentro del rail */
-    .tz-chip { flex:1; font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:3px 5px; border-radius:4px; border:none; background:none; color:var(--muted); white-space:nowrap; height:20px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; }
+    .tz-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:1px solid transparent; background:none; color:var(--muted); white-space:nowrap; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; overflow:hidden; text-overflow:ellipsis; }
     .tz-chip.active { background:rgba(0,229,160,.12); color:var(--accent); box-shadow:0 1px 3px rgba(0,0,0,.5); }
-    /* chip inventario con/sin (semantico) */
-    .inv-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:none; background:none; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; }
-    .inv-chip.has  { color:rgba(0,229,160,.55); }
-    .inv-chip.nope { color:var(--muted); }
-    .inv-chip.has.active  { background:rgba(0,229,160,.12); color:var(--accent); }
-    .inv-chip.nope.active { background:rgba(255,255,255,.07); color:var(--text); }
+    /* chip inventario toggle 3 estados */
+    .inv-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:1px solid transparent; background:none; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; color:var(--muted); }
+    .inv-chip.inv-owned   { background:rgba(0,230,118,.07); border-color:rgba(0,230,118,.5); color:rgba(0,230,118,.9); }
+    .inv-chip.inv-missing { background:rgba(255,61,107,.07); border-color:rgba(255,61,107,.4); color:rgba(255,100,130,.9); }
     /* chip de liga en filtrar */
-    .tb-lg-pill { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:2px; font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:none; background:none; color:var(--muted); white-space:nowrap; height:18px; cursor:pointer; min-width:0; }
+    .tb-lg-pill { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:2px; font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:1px solid transparent; background:none; color:var(--muted); white-space:nowrap; height:18px; cursor:pointer; min-width:0; }
     .tb-lg-dot { width:4px; height:4px; border-radius:50%; background:currentColor; flex-shrink:0; opacity:.35; }
-    .tb-lg-pill.pill-gl.pill-on { background:rgba(255,61,107,.12); color:rgba(255,100,130,.95); }
+    .tb-lg-pill.pill-gl.pill-on { background:rgba(255,61,107,.12); border-color:rgba(255,61,107,.55); color:rgba(255,100,130,.95); }
     .tb-lg-pill.pill-gl.pill-on .tb-lg-dot { opacity:1; }
-    .tb-lg-pill.pill-ul.pill-on { background:rgba(0,229,255,.12); color:rgba(80,220,240,.95); }
+    .tb-lg-pill.pill-ul.pill-on { background:rgba(0,229,255,.12); border-color:rgba(0,229,255,.45); color:rgba(80,220,240,.95); }
     .tb-lg-pill.pill-ul.pill-on .tb-lg-dot { opacity:1; }
-    .tb-lg-pill.pill-ml.pill-on { background:rgba(198,165,0,.12); color:rgba(200,170,60,.95); }
+    .tb-lg-pill.pill-ml.pill-on { background:rgba(198,165,0,.12); border-color:rgba(198,165,0,.50); color:rgba(200,170,60,.95); }
     .tb-lg-pill.pill-ml.pill-on .tb-lg-dot { opacity:1; }
     .manual-pending-label {
       font-size: 11px;
@@ -1201,11 +1199,10 @@ interface GroupBlock {
         <div class="tb-grp">
           <span class="tb-grp-lbl">Filtrar</span>
           <div class="tb-rail">
-            <button class="inv-chip has"  [class.active]="filterInv().has('owned')"   (click)="toggleFilterInv('owned')">INV</button>
-            <button class="inv-chip nope" [class.active]="filterInv().has('missing')" (click)="toggleFilterInv('missing')">N/INV</button>
-            <span class="tb-lg-pill pill-gl" [class.pill-on]="activeLeagues().has('GL')" (click)="toggleLeague('GL')"><span class="tb-lg-dot"></span>GL</span>
-            <span class="tb-lg-pill pill-ul" [class.pill-on]="activeLeagues().has('UL')" (click)="toggleLeague('UL')"><span class="tb-lg-dot"></span>UL</span>
-            <span class="tb-lg-pill pill-ml" [class.pill-on]="activeLeagues().has('ML')" (click)="toggleLeague('ML')"><span class="tb-lg-dot"></span>ML</span>
+            <button class="inv-chip" [class.inv-owned]="filterMode()==='owned'" [class.inv-missing]="filterMode()==='missing'" (click)="cycleInvFilter()">{{ filterMode() === 'owned' ? '+ INV' : filterMode() === 'missing' ? '- INV' : 'INV' }}</button>
+            <span class="tb-lg-pill pill-gl" [class.pill-on]="leagueFilter().has('GL')" (click)="toggleLeagueFilter('GL')"><span class="tb-lg-dot"></span>GL</span>
+            <span class="tb-lg-pill pill-ul" [class.pill-on]="leagueFilter().has('UL')" (click)="toggleLeagueFilter('UL')"><span class="tb-lg-dot"></span>UL</span>
+            <span class="tb-lg-pill pill-ml" [class.pill-on]="leagueFilter().has('ML')" (click)="toggleLeagueFilter('ML')"><span class="tb-lg-dot"></span>ML</span>
           </div>
         </div>
 
@@ -1735,7 +1732,7 @@ export class ManualSearchComponent implements AfterViewInit {
   selectedDistances = signal<number[]>([0]);
   readonly distanceOptions = [0, 5, 10, 50, 100];
   filterMode = signal<'all' | 'owned' | 'missing'>('all');
-  filterInv = signal<Set<'owned' | 'missing'>>(new Set());
+  leagueFilter = signal<Set<string>>(new Set());
   selectedFeeds = signal<Set<ManualFeed>>(new Set());
 
   private _lpTimer: any = null;
@@ -1804,13 +1801,14 @@ export class ManualSearchComponent implements AfterViewInit {
   readonly hasSelection = computed(() => this.selectedFeeds().size > 0);
 
   readonly filteredFeeds = computed(() => {
-    const inv = this.filterInv();
-    const feeds = this.pendingFeeds();
-    if (inv.size === 0 || inv.size === 2) return feeds;
-    const wantOwned = inv.has('owned');
+    const mode = this.filterMode();
+    const lf = this.leagueFilter();
+    let feeds = this.pendingFeeds();
+    if (lf.size > 0) feeds = feeds.filter(f => lf.has(f.league));
+    if (mode === 'all') return feeds;
     return feeds.filter(f => {
       const owned = this.inventorySvc.isOwned(this.dexPad(f.dex), f.league);
-      return wantOwned ? owned : !owned;
+      return mode === 'owned' ? owned : !owned;
     });
   });
 
@@ -1830,11 +1828,28 @@ export class ManualSearchComponent implements AfterViewInit {
     return this.pendingFeeds().filter(f => f.league === league).length;
   }
 
-  toggleFilterInv(val: 'owned' | 'missing'): void {
-    const s = new Set(this.filterInv());
-    s.has(val) ? s.delete(val) : s.add(val);
-    this.filterInv.set(s);
+  private preserveScroll(fn: () => void): void {
+    const el = document.querySelector('.main') as HTMLElement | null;
+    const top = el?.scrollTop ?? 0;
+    fn();
+    setTimeout(() => { if (el) el.scrollTop = top; }, 0);
   }
+
+  cycleInvFilter(): void {
+    this.preserveScroll(() => {
+      const cur = this.filterMode();
+      this.filterMode.set(cur === 'all' ? 'owned' : cur === 'owned' ? 'missing' : 'all');
+    });
+  }
+
+  toggleLeagueFilter(league: string): void {
+    this.preserveScroll(() => {
+      const s = new Set(this.leagueFilter());
+      s.has(league) ? s.delete(league) : s.add(league);
+      this.leagueFilter.set(s);
+    });
+  }
+
 
   importText = signal('');
   importDropdownOpen = signal(false);

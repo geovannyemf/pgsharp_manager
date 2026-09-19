@@ -46,49 +46,12 @@
       [visible]="isLoading()"
     ></app-progress-indicator>
     @if (resultsByLeague().size > 0) {
-      <div class="inv-toolbar-stats">
-        <div class="tb-stat-card">
-          <span class="tb-stat-num">{{ totalFeeds() }}</span>
-          <span class="tb-stat-lbl">Feeds</span>
-        </div>
-        <div class="tb-stat-sep"></div>
-        <div class="tb-stat-card gl">
-          <span class="tb-stat-num">{{ glCount() }}</span>
-          <span class="tb-stat-lbl"><span class="tb-stat-dot gl"></span>GL</span>
-        </div>
-        <div class="tb-stat-card ul">
-          <span class="tb-stat-num">{{ ulCount() }}</span>
-          <span class="tb-stat-lbl"><span class="tb-stat-dot ul"></span>UL</span>
-        </div>
-        <div class="tb-stat-card ml">
-          <span class="tb-stat-num">{{ mlCount() }}</span>
-          <span class="tb-stat-lbl"><span class="tb-stat-dot ml"></span>ML</span>
-        </div>
-        <div class="tb-stat-sep"></div>
-        <div class="tb-stat-card" style="border-color:rgba(0,229,160,.25);background:rgba(0,229,160,.05)">
-          <span class="tb-stat-num" style="color:var(--accent)">{{ ownedFeedsCount() }}</span>
-          <span class="tb-stat-lbl">INV</span>
-        </div>
-        <div class="tb-stat-card" style="border-color:rgba(255,255,255,.08)">
-          <span class="tb-stat-num" style="color:var(--muted)">{{ missingFeedsCount() }}</span>
-          <span class="tb-stat-lbl">N/INV</span>
-        </div>
-        <div class="tb-stat-card" style="border-color:rgba(251,191,36,.2);background:rgba(251,191,36,.04)">
-          <span class="tb-stat-num" style="color:rgba(251,191,36,.9)">{{ perfectIvFeedsCount() }}</span>
-          <span class="tb-stat-lbl">100 IVS</span>
-        </div>
-        <div class="tb-stat-sep"></div>
-        <div class="inv-toolbar-right">
-          <button class="tb-action-btn" (click)="openImport()">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
-            Import
-          </button>
-          <button class="tb-action-btn" [disabled]="totalFeeds() === 0" (click)="doExport()">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/></svg>
-            Export
-          </button>
-        </div>
-      </div>
+      <app-stats-bar
+        [stats]="{ total: totalFeeds(), gl: glCount(), ul: ulCount(), ml: mlCount(), owned: ownedFeedsCount(), missing: missingFeedsCount(), perfectIv: perfectIvFeedsCount() }"
+        [exportDisabled]="totalFeeds() === 0"
+        (importClick)="openImport()"
+        (exportClick)="doExport()"
+      ></app-stats-bar>
     }
     @if (leagueEntries().length > 0) {
       <div class="inv-toolbar">

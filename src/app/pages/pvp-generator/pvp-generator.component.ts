@@ -10,6 +10,7 @@ import { ResultsTableComponent } from './results-table.component';
 import { JsonOutputComponent } from './json-output.component';
 import { ManualSearchComponent } from './manual-search.component';
 import { PvpInventoryComponent } from '../pvp-inventory/pvp-inventory.component';
+import { StatsBarComponent } from '../../shared/stats-bar/stats-bar.component';
 import { PvpInventoryService, Liga } from '../../services/pvp-generator/pvp-inventory.service';
 import { NotifService } from '../../services/notif.service';
 import { StateService } from '../../services/state.service';
@@ -18,8 +19,7 @@ import { PvpExporterService } from '../../services/pvp-generator/pvp-exporter.se
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { PvpRanking, FeedData, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
 import { buildFeedRows, FeedSource, NivelMode, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
-
-type SortField = 'name' | 'rank' | 'dex' | 'ivs' | 'none';
+import { SortField } from '../../models/pvp-generator/pvp-sort.types';
 import { LeagueStatus } from './progress-indicator.component';
 
 @Component({
@@ -39,6 +39,7 @@ import { LeagueStatus } from './progress-indicator.component';
     ManualSearchComponent,
     ModalComponent,
     PvpInventoryComponent,
+    StatsBarComponent,
   ],
 })
 export class PvpGeneratorComponent implements OnInit {

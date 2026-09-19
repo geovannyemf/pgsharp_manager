@@ -5,11 +5,14 @@ import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-
 import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
 import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator/pvp-manual-search.service';
 import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
+import { PvpInvPopupService } from '../../services/pvp-generator/pvp-inv-popup.service';
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { StateService } from '../../services/state.service';
 import { NotifService } from '../../services/notif.service';
 import { ModalComponent } from '../../shared/modal.component';
 import { buildFeedRows, NivelMode as NivelModeService, NIVEL_SUFFIX, applyFormat, applyFormatGrouped, feedId, FeedFormat, discriminantPrefixes } from '../../services/pvp-generator/pvp-exporter.service';
+import { SortField, GroupCriterion, GroupBlock } from '../../models/pvp-generator/pvp-sort.types';
+import { StatsBarComponent } from '../../shared/stats-bar/stats-bar.component';
 
 interface ParsedItem {
   raw: string;
@@ -29,21 +32,13 @@ interface BatchItemState {
   ml: 'pending' | 'loading' | 'done' | 'error';
 }
 
-type GroupCriterion = 'liga' | 'dist' | 'pkmn' | 'nivel';
-type SortField = 'name' | 'rank' | 'km' | 'dex' | 'ivs' | 'none';
-
 interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: string; displayId?: string; levelMode?: 'base' | 'mid' | 'max'; lvmax?: number; levelMin?: number; groupCount?: number; groupedFeeds?: ManualFeed[]; }
-
-interface GroupBlock {
-  key: string;
-  label: string;
-  rows: FeedRow[];
-}
 
 @Component({
   selector: 'app-manual-search',
   standalone: true,
-  imports: [FormsModule, DragDropModule, ModalComponent],
+  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent],
+  styleUrls: ['./shared.css'],
   styles: [`
     .manual-search { display: flex; flex-direction: column; gap: 16px; }
     .search-section { position: relative; }
@@ -83,73 +78,6 @@ interface GroupBlock {
       border-radius: 8px;
     }
     .manual-pending-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    /* ── TOOLBAR: stats cards + controles full-width (mockup 10) ── */
-    /* fila 1: stats tarjetas */
-    .inv-toolbar-stats {
-      display: flex; align-items: stretch;
-      margin: 0 -16px;
-      background: var(--surface2);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
-      gap: 8px; flex-wrap: nowrap;
-    }
-    .tb-stat-card {
-      flex: 1; display: flex; flex-direction: column; justify-content: center;
-      background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; gap: 2px; min-width: 0;
-    }
-    .tb-stat-card.gl { border-color:rgba(255,61,107,.25); background:rgba(255,61,107,.05); }
-    .tb-stat-card.ul { border-color:rgba(0,229,255,.25); background:rgba(0,229,255,.05); }
-    .tb-stat-card.ml { border-color:rgba(198,165,0,.25); background:rgba(198,165,0,.05); }
-    .tb-stat-num { font-family:var(--mono); font-size:18px; font-weight:800; letter-spacing:-.5px; color:var(--text); line-height:1; }
-    .tb-stat-card.gl .tb-stat-num { color:rgba(255,100,130,.95); }
-    .tb-stat-card.ul .tb-stat-num { color:rgba(80,220,240,.95); }
-    .tb-stat-card.ml .tb-stat-num { color:rgba(200,170,60,.95); }
-    .tb-stat-lbl { font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--muted); opacity:.7; line-height:1; display:flex; align-items:center; gap:4px; }
-    .tb-stat-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
-    .tb-stat-dot.gl { background:#ff3d6b; box-shadow:0 0 4px rgba(255,61,107,.7); }
-    .tb-stat-dot.ul { background:#00e5ff; box-shadow:0 0 4px rgba(0,229,255,.7); }
-    .tb-stat-dot.ml { background:#c6a500; box-shadow:0 0 4px rgba(198,165,0,.6); }
-    .tb-stat-sep { width:1px; background:var(--border2); flex-shrink:0; border-radius:1px; margin:0 2px; align-self:stretch; }
-    /* acciones derecha */
-    .inv-toolbar-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
-    .tb-action-btn { display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; padding:5px 12px; border-radius:6px; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; }
-    .tb-action-btn:hover { color:var(--text); background:var(--surface3); }
-    .tb-action-btn svg { width:10px; height:10px; opacity:.55; flex-shrink:0; }
-    .tb-action-btn:hover svg { opacity:1; }
-    /* fila 2: controles grupos full-width */
-    .inv-toolbar {
-      display: flex; align-items: stretch;
-      height: 50px; margin: 0 -16px;
-      background: var(--surface2);
-      border-bottom: 1px solid var(--border);
-      padding: 0 8px;
-      gap: 0; flex-wrap: nowrap;
-    }
-    /* divisor vertical entre grupos */
-    .inv-toolbar-divider { width:1px; background:var(--border2); flex-shrink:0; align-self:stretch; margin:8px 4px; border-radius:1px; }
-    /* grupo flex:1 con label + rail */
-    .tb-grp { flex:1; display:flex; flex-direction:column; justify-content:center; padding:4px 8px; min-width:0; }
-    .tb-grp-lbl { font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:1.3px; text-transform:uppercase; color:var(--muted); opacity:.6; margin-bottom:3px; line-height:1; }
-    /* rail hundido */
-    .tb-rail { display:flex; align-items:center; background:#12141a; border-radius:5px; padding:2px 3px; width:100%; gap:1px; }
-    /* chip dentro del rail */
-    .tz-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:1px solid transparent; background:none; color:var(--muted); white-space:nowrap; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    .tz-chip.active { background:rgba(0,229,160,.12); color:var(--accent); box-shadow:0 1px 3px rgba(0,0,0,.5); }
-    /* chip inventario toggle 3 estados */
-    .inv-chip { flex:1; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:1px solid transparent; background:none; height:18px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; min-width:0; color:var(--muted); }
-    .inv-chip.inv-owned   { background:rgba(0,230,118,.07); border-color:rgba(0,230,118,.5); color:rgba(0,230,118,.9); }
-    .inv-chip.inv-missing { background:rgba(255,61,107,.07); border-color:rgba(255,61,107,.4); color:rgba(255,100,130,.9); }
-    /* chip de liga en filtrar */
-    .tb-lg-pill { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:2px; font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; padding:2px 4px; border-radius:4px; border:1px solid transparent; background:none; color:var(--muted); white-space:nowrap; height:18px; cursor:pointer; min-width:0; }
-    .tb-lg-dot { width:4px; height:4px; border-radius:50%; background:currentColor; flex-shrink:0; opacity:.35; }
-    .tb-lg-pill.pill-gl.pill-on { background:rgba(255,61,107,.12); border-color:rgba(255,61,107,.55); color:rgba(255,100,130,.95); }
-    .tb-lg-pill.pill-gl.pill-on .tb-lg-dot { opacity:1; }
-    .tb-lg-pill.pill-ul.pill-on { background:rgba(0,229,255,.12); border-color:rgba(0,229,255,.45); color:rgba(80,220,240,.95); }
-    .tb-lg-pill.pill-ul.pill-on .tb-lg-dot { opacity:1; }
-    .tb-lg-pill.pill-ml.pill-on { background:rgba(198,165,0,.12); border-color:rgba(198,165,0,.50); color:rgba(200,170,60,.95); }
-    .tb-lg-pill.pill-ml.pill-on .tb-lg-dot { opacity:1; }
     .manual-pending-label {
       font-size: 11px;
       font-family: var(--mono);
@@ -1121,49 +1049,12 @@ interface GroupBlock {
       <div style="display:flex;flex-direction:column;gap:0">
 
       <!-- FILA 1: stats tarjetas + acciones -->
-      <div class="inv-toolbar-stats">
-        <div class="tb-stat-card">
-          <span class="tb-stat-num">{{ pendingFeeds().length }}</span>
-          <span class="tb-stat-lbl">Feeds</span>
-        </div>
-        <div class="tb-stat-sep"></div>
-        <div class="tb-stat-card gl">
-          <span class="tb-stat-num">{{ leagueCount('GL') }}</span>
-          <span class="tb-stat-lbl"><span class="tb-stat-dot gl"></span>GL</span>
-        </div>
-        <div class="tb-stat-card ul">
-          <span class="tb-stat-num">{{ leagueCount('UL') }}</span>
-          <span class="tb-stat-lbl"><span class="tb-stat-dot ul"></span>UL</span>
-        </div>
-        <div class="tb-stat-card ml">
-          <span class="tb-stat-num">{{ leagueCount('ML') }}</span>
-          <span class="tb-stat-lbl"><span class="tb-stat-dot ml"></span>ML</span>
-        </div>
-        <div class="tb-stat-sep"></div>
-        <div class="tb-stat-card" style="border-color:rgba(0,229,160,.25);background:rgba(0,229,160,.05)">
-          <span class="tb-stat-num" style="color:var(--accent)">{{ ownedCount() }}</span>
-          <span class="tb-stat-lbl">INV</span>
-        </div>
-        <div class="tb-stat-card" style="border-color:rgba(255,255,255,.08)">
-          <span class="tb-stat-num" style="color:var(--muted)">{{ missingCount() }}</span>
-          <span class="tb-stat-lbl">N/INV</span>
-        </div>
-        <div class="tb-stat-card" style="border-color:rgba(251,191,36,.2);background:rgba(251,191,36,.04)">
-          <span class="tb-stat-num" style="color:rgba(251,191,36,.9)">{{ perfectIvCount() }}</span>
-          <span class="tb-stat-lbl">100 IVS</span>
-        </div>
-        <div class="tb-stat-sep"></div>
-        <div class="inv-toolbar-right">
-          <button class="tb-action-btn" (click)="openPaste()">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
-            Import
-          </button>
-          <button class="tb-action-btn" [disabled]="pendingFeeds().length === 0" (click)="doExport()">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/></svg>
-            Export
-          </button>
-        </div>
-      </div>
+      <app-stats-bar
+        [stats]="{ total: pendingFeeds().length, gl: leagueCount('GL'), ul: leagueCount('UL'), ml: leagueCount('ML'), owned: ownedCount(), missing: missingCount(), perfectIv: perfectIvCount() }"
+        [exportDisabled]="pendingFeeds().length === 0"
+        (importClick)="openPaste()"
+        (exportClick)="doExport()"
+      ></app-stats-bar>
 
       <!-- FILA 2: controles grupos full-width -->
       <div class="inv-toolbar">
@@ -1587,25 +1478,25 @@ interface GroupBlock {
     </app-modal>
 
     <!-- Modal detalle inventario -->
-    @if (invDetailDex()) {
+    @if (invPopup.invDetailDex()) {
       <div class="detail-overlay" (click)="closeInvPopup()">
         <div class="detail-modal inv-detail-modal" (click)="$event.stopPropagation()">
           <div class="detail-header">
-            <span class="detail-title">#{{ invDetailDex() }} {{ inventorySvc.getEntry(invDetailDex()!, invDetailLiga())?.name ?? '' }}</span>
+            <span class="detail-title">#{{ invPopup.invDetailDex() }} {{ inventorySvc.getEntry(invPopup.invDetailDex()!, invPopup.invDetailLiga())?.name ?? '' }}</span>
             <button class="detail-close" (click)="closeInvPopup()">&#10005;</button>
           </div>
           <!-- Chips de liga -->
           <div class="inv-liga-chips">
-            @for (liga of inventorySvc.ligsOwned(invDetailDex()!); track liga) {
+            @for (liga of inventorySvc.ligsOwned(invPopup.invDetailDex()!); track liga) {
               <button class="inv-liga-chip"
-                [class.active]="invDetailLiga() === liga"
+                [class.active]="invPopup.invDetailLiga() === liga"
                 [class.liga-gl]="liga === 'GL'"
                 [class.liga-ul]="liga === 'UL'"
                 [class.liga-ml]="liga === 'ML'"
-                (click)="invDetailLiga.set(liga)">
+                (click)="invPopup.invDetailLiga.set(liga)">
                 {{ liga }}
-                @if (inventorySvc.getEntry(invDetailDex()!, liga)?.rank) {
-                  <span class="inv-chip-rank">#{{ inventorySvc.getEntry(invDetailDex()!, liga)!.rank }}</span>
+                @if (inventorySvc.getEntry(invPopup.invDetailDex()!, liga)?.rank) {
+                  <span class="inv-chip-rank">#{{ inventorySvc.getEntry(invPopup.invDetailDex()!, liga)!.rank }}</span>
                 }
               </button>
             }
@@ -1630,7 +1521,7 @@ interface GroupBlock {
                   <span class="detail-lbl">Cadena</span>
                   <span class="evo-chain">
                     @for (dex of e.evolutionChain; track dex; let last = $last) {
-                      <span class="evo-chip" [class.current]="dex === +invDetailDex()!">{{ dexName(dex) }}</span>
+                      <span class="evo-chip" [class.current]="dex === +invPopup.invDetailDex()!">{{ dexName(dex) }}</span>
                       @if (!last) { <span class="evo-sep">›</span> }
                     }
                   </span>
@@ -1711,6 +1602,7 @@ export class ManualSearchComponent implements AfterViewInit {
   private readonly state = inject(StateService);
   private readonly notif = inject(NotifService);
   readonly inventorySvc = inject(PvpInventoryService);
+  readonly invPopup = inject(PvpInvPopupService);
   private readonly router = inject(Router);
 
   @ViewChild('importTextarea') importTextareaRef?: ElementRef<HTMLTextAreaElement>;
@@ -1873,8 +1765,6 @@ export class ManualSearchComponent implements AfterViewInit {
   includeChain = signal(false);
   detailFeed = signal<ManualFeed | null>(null);
   detailLevel = signal<{ level: number; lvmax: number } | null>(null);
-  invDetailDex = signal<string | null>(null);
-  invDetailLiga = signal<Liga>('GL');
   expandedGroups = signal<Set<string>>(new Set());
 
   toggleGroupExpand(rowId: string) {
@@ -2433,27 +2323,21 @@ export class ManualSearchComponent implements AfterViewInit {
   }
 
   openInvPopup(event: Event, dexPadded: string): void {
-    event.preventDefault();
-    event.stopPropagation();
-    const firstLiga = this.inventorySvc.ligsOwned(dexPadded)[0] ?? 'GL';
-    this.invDetailLiga.set(firstLiga);
-    this.invDetailDex.set(dexPadded);
+    this.invPopup.openInvPopup(event, dexPadded);
   }
 
   closeInvPopup(): void {
-    this.invDetailDex.set(null);
+    this.invPopup.closeInvPopup();
   }
 
   goToInventoryTab(): void {
-    const dex = this.invDetailDex();
-    this.invDetailDex.set(null);
+    const dex = this.invPopup.invDetailDex();
+    this.invPopup.closeInvPopup();
     this.openInventoryTab.emit(dex ?? '');
   }
 
   invEntry(): InventoryEntry | null {
-    const dex = this.invDetailDex();
-    if (!dex) return null;
-    return this.inventorySvc.getEntry(dex, this.invDetailLiga());
+    return this.invPopup.invEntry();
   }
 
   onQueryChange(val: string) {

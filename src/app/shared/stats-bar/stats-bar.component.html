@@ -1,0 +1,43 @@
+<div class="inv-toolbar-stats">
+  <div class="tb-stat-card">
+    <span class="tb-stat-num">{{ stats.total }}</span>
+    <span class="tb-stat-lbl">Feeds</span>
+  </div>
+  <div class="tb-stat-sep"></div>
+  <div class="tb-stat-card gl">
+    <span class="tb-stat-num">{{ stats.gl }}</span>
+    <span class="tb-stat-lbl"><span class="tb-stat-dot gl"></span>GL</span>
+  </div>
+  <div class="tb-stat-card ul">
+    <span class="tb-stat-num">{{ stats.ul }}</span>
+    <span class="tb-stat-lbl"><span class="tb-stat-dot ul"></span>UL</span>
+  </div>
+  <div class="tb-stat-card ml">
+    <span class="tb-stat-num">{{ stats.ml }}</span>
+    <span class="tb-stat-lbl"><span class="tb-stat-dot ml"></span>ML</span>
+  </div>
+  <div class="tb-stat-sep"></div>
+  <div class="tb-stat-card tb-stat-owned">
+    <span class="tb-stat-num tb-stat-num--accent">{{ stats.owned }}</span>
+    <span class="tb-stat-lbl">INV</span>
+  </div>
+  <div class="tb-stat-card tb-stat-missing">
+    <span class="tb-stat-num tb-stat-num--muted">{{ stats.missing }}</span>
+    <span class="tb-stat-lbl">N/INV</span>
+  </div>
+  <div class="tb-stat-card tb-stat-perfect">
+    <span class="tb-stat-num tb-stat-num--gold">{{ stats.perfectIv }}</span>
+    <span class="tb-stat-lbl">100 IVS</span>
+  </div>
+  <div class="tb-stat-sep"></div>
+  <div class="inv-toolbar-right">
+    <button class="tb-action-btn" (click)="importClick.emit()">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9"/></svg>
+      Import
+    </button>
+    <button class="tb-action-btn" [disabled]="exportDisabled" (click)="exportClick.emit()">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11V4M3 7l3-3 3 3M1 3V2a1 1 0 011-1h8a1 1 0 011 1v1"/></svg>
+      Export
+    </button>
+  </div>
+</div>

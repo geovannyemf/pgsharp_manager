@@ -8,6 +8,8 @@ import { PvpIvService } from '../../services/pvp-generator/pvp-iv.service';
 import { buildFeedRows, FeedSource, NivelMode, applyFormat, applyFormatGrouped, discriminantPrefixes, NIVEL_SUFFIX, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
 import { POKEMON_NAMES } from '../../data/pokemon.data';
 import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
+import { PvpInvPopupService } from '../../services/pvp-generator/pvp-inv-popup.service';
+import { SortField, GroupCriterion, GroupBlock } from '../../models/pvp-generator/pvp-sort.types';
 
 interface TableRow {
   feedLabel: string;
@@ -21,14 +23,7 @@ interface TableRow {
   nivel: NivelMode;
 }
 
-interface RankingBlock {
-  key: string;
-  label: string;
-  rows: PvpRanking[];
-}
-
-type SortField = 'name' | 'rank' | 'dex' | 'ivs' | 'none';
-type GroupCriterion = 'liga' | 'dist' | 'pkmn' | 'nivel';
+type RankingBlock = GroupBlock<PvpRanking>;
 
 @Component({
   selector: 'app-results-table',
@@ -41,6 +36,7 @@ export class ResultsTableComponent {
   private pvpIv = inject(PvpIvService);
   private bp = inject(BreakpointObserver);
   readonly inventorySvc = inject(PvpInventoryService);
+  readonly invPopup = inject(PvpInvPopupService);
   readonly isMobile = toSignal(
     this.bp.observe('(max-width: 768px)').pipe(map(r => r.matches)),
     { initialValue: false }
@@ -252,8 +248,6 @@ export class ResultsTableComponent {
 
   @Output() goToInventory = new EventEmitter<string>();
 
-  invDetailDex = signal<string | null>(null);
-  invDetailLiga = signal<Liga>('GL');
 
   dexPad(pokemon: PvpRanking): string {
     const dex = pokemon.dex ?? (pokemon.speciesId as number);
@@ -310,27 +304,21 @@ export class ResultsTableComponent {
   }
 
   openInvPopup(event: Event, dexPadded: string): void {
-    event.preventDefault();
-    event.stopPropagation();
-    const firstLiga = this.inventorySvc.ligsOwned(dexPadded)[0] ?? 'GL';
-    this.invDetailLiga.set(firstLiga);
-    this.invDetailDex.set(dexPadded);
+    this.invPopup.openInvPopup(event, dexPadded);
   }
 
   closeInvPopup(): void {
-    this.invDetailDex.set(null);
+    this.invPopup.closeInvPopup();
   }
 
   goToInventoryTab(): void {
-    const dex = this.invDetailDex();
-    this.invDetailDex.set(null);
+    const dex = this.invPopup.invDetailDex();
+    this.invPopup.closeInvPopup();
     this.goToInventory.emit(dex ?? '');
   }
 
   invEntry(): InventoryEntry | null {
-    const dex = this.invDetailDex();
-    if (!dex) return null;
-    return this.inventorySvc.getEntry(dex, this.invDetailLiga());
+    return this.invPopup.invEntry();
   }
 
   dexName(dex: number): string {

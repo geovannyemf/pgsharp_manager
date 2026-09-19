@@ -214,24 +214,24 @@
   </div>
 
   <!-- Modal detalle inventario -->
-  @if (invDetailDex()) {
+  @if (invPopup.invDetailDex()) {
     <div class="detail-overlay" (click)="closeInvPopup()">
       <div class="detail-modal inv-detail-modal" (click)="$event.stopPropagation()">
         <div class="detail-header">
-          <span class="detail-title">#{{ invDetailDex() }} {{ inventorySvc.getEntry(invDetailDex()!, invDetailLiga())?.name ?? '' }}</span>
+          <span class="detail-title">#{{ invPopup.invDetailDex() }} {{ inventorySvc.getEntry(invPopup.invDetailDex()!, invPopup.invDetailLiga())?.name ?? '' }}</span>
           <button class="detail-close" (click)="closeInvPopup()">&#10005;</button>
         </div>
         <div class="inv-liga-chips">
-          @for (liga of inventorySvc.ligsOwned(invDetailDex()!); track liga) {
+          @for (liga of inventorySvc.ligsOwned(invPopup.invDetailDex()!); track liga) {
             <button class="inv-liga-chip"
-              [class.active]="invDetailLiga() === liga"
+              [class.active]="invPopup.invDetailLiga() === liga"
               [class.liga-gl]="liga === 'GL'"
               [class.liga-ul]="liga === 'UL'"
               [class.liga-ml]="liga === 'ML'"
-              (click)="invDetailLiga.set(liga)">
+              (click)="invPopup.invDetailLiga.set(liga)">
               {{ liga }}
-              @if (inventorySvc.getEntry(invDetailDex()!, liga)?.rank) {
-                <span class="inv-chip-rank">#{{ inventorySvc.getEntry(invDetailDex()!, liga)!.rank }}</span>
+              @if (inventorySvc.getEntry(invPopup.invDetailDex()!, liga)?.rank) {
+                <span class="inv-chip-rank">#{{ inventorySvc.getEntry(invPopup.invDetailDex()!, liga)!.rank }}</span>
               }
             </button>
           }
@@ -255,7 +255,7 @@
                 <span class="detail-lbl">CADENA</span>
                 <span class="evo-chain">
                   @for (dex of e.evolutionChain; track dex; let last = $last) {
-                    <span class="evo-chip" [class.current]="dex === +invDetailDex()!">{{ dexName(dex) }}</span>
+                    <span class="evo-chip" [class.current]="dex === +invPopup.invDetailDex()!">{{ dexName(dex) }}</span>
                     @if (!last) { <span class="evo-sep">›</span> }
                   }
                 </span>

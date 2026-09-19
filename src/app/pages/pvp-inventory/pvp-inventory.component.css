@@ -300,9 +300,9 @@
   border-radius: 5px;
 }
 
-.liga-badge.gl { color: #ff3d6b; background: rgba(255,61,107,.12); border: 1px solid rgba(255,61,107,.22); }
-.liga-badge.ul { color: #00e5ff; background: rgba(0,229,255,.12); border: 1px solid rgba(0,229,255,.22); }
-.liga-badge.ml { color: #c6a500; background: rgba(198,165,0,.12); border: 1px solid rgba(198,165,0,.22); }
+.liga-badge.gl { color: var(--liga-gl); background: color-mix(in srgb, var(--liga-gl) 12%, transparent); border: 1px solid color-mix(in srgb, var(--liga-gl) 22%, transparent); }
+.liga-badge.ul { color: var(--liga-ul); background: color-mix(in srgb, var(--liga-ul) 12%, transparent); border: 1px solid color-mix(in srgb, var(--liga-ul) 22%, transparent); }
+.liga-badge.ml { color: var(--liga-ml); background: color-mix(in srgb, var(--liga-ml) 12%, transparent); border: 1px solid color-mix(in srgb, var(--liga-ml) 22%, transparent); }
 
 /* Empty state */
 .inv-empty {

@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 1
 **Priority:** Low
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -22,10 +22,10 @@ Los literales `#ff3d6b` (GL), `#4fc3f7` (UL), `#ce93d8` (ML) aparecen repetidos 
 
 ## Acceptance Criteria
 
-- [ ] Los literales de color de liga no aparecen en ningun archivo de estilos del modulo pvp-generator/pvp-inventory
-- [ ] Los badges usan `var(--gl)`, `var(--ul)`, `var(--ml)` en su lugar
-- [ ] El color visual de los badges es identico al anterior en los 3 modos de liga
-- [ ] `shared.css` sigue siendo la unica fuente de verdad para `--gl`, `--ul`, `--ml`
+- [x] Los literales de color de liga no aparecen en ningun archivo de estilos del modulo pvp-generator/pvp-inventory
+- [x] Los badges usan `var(--gl)`, `var(--ul)`, `var(--ml)` en su lugar
+- [x] El color visual de los badges es identico al anterior en los 3 modos de liga
+- [x] `shared.css` sigue siendo la unica fuente de verdad para `--gl`, `--ul`, `--ml`
 
 ---
 

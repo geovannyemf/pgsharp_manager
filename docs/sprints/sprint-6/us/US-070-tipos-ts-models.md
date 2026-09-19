@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 1
 **Priority:** Low
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -27,10 +27,10 @@ Archivos afectados:
 
 ## Acceptance Criteria
 
-- [ ] `SortField`, `GroupCriterion` y la interfaz de bloque agrupado existen en `src/app/models/pvp-generator/`
-- [ ] Los 3 archivos origen importan desde `models/` y eliminan sus declaraciones locales
-- [ ] El compilador no reporta errores de tipo tras el cambio
-- [ ] La divergencia de `SortField` (`'km'` en manual-search) esta resuelta explicitamente (tipo union o tipo extendido)
+- [x] `SortField`, `GroupCriterion` y la interfaz de bloque agrupado existen en `src/app/models/pvp-generator/`
+- [x] Los 3 archivos origen importan desde `models/` y eliminan sus declaraciones locales
+- [x] El compilador no reporta errores de tipo tras el cambio
+- [x] La divergencia de `SortField` (`'km'` en manual-search) esta resuelta explicitamente (tipo union o tipo extendido)
 
 ---
 

@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** Low
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -25,10 +25,10 @@ Los selectores `.inv-toolbar`, `.inv-toolbar-divider`, `.tb-grp`, `.tb-grp-lbl`,
 
 ## Acceptance Criteria
 
-- [ ] Los selectores de toolbar existen una sola vez en `shared.css` o archivo dedicado `toolbar.css`
-- [ ] Los 3 archivos origen no contienen copias de esos selectores
-- [ ] La toolbar renderiza sin diferencias visuales en `manual-search`, `pvp-generator` y `results-table`
-- [ ] No quedan reglas duplicadas en los archivos origen
+- [x] Los selectores de toolbar existen una sola vez en `shared.css` o archivo dedicado `toolbar.css`
+- [x] Los 3 archivos origen no contienen copias de esos selectores
+- [x] La toolbar renderiza sin diferencias visuales en `manual-search`, `pvp-generator` y `results-table`
+- [x] No quedan reglas duplicadas en los archivos origen
 
 ---
 

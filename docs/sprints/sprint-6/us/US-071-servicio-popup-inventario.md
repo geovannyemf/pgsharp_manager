@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -26,11 +26,11 @@ Cualquier cambio al popup de inventario debe hacerse dos veces.
 
 ## Acceptance Criteria
 
-- [ ] `openInvPopup`, `closeInvPopup` e `invEntry` existen en un unico servicio inyectable
-- [ ] `manual-search.component.ts` y `results-table.component.ts` delegan al servicio, sin codigo duplicado
-- [ ] El popup de inventario funciona identico en ambos componentes
-- [ ] No hay metodos ni signals residuales duplicados en los archivos origen
-- [ ] No se introducen dependencias circulares
+- [x] `openInvPopup`, `closeInvPopup` e `invEntry` existen en un unico servicio inyectable
+- [x] `manual-search.component.ts` y `results-table.component.ts` delegan al servicio, sin codigo duplicado
+- [x] El popup de inventario funciona identico en ambos componentes
+- [x] No hay metodos ni signals residuales duplicados en los archivos origen
+- [x] No se introducen dependencias circulares
 
 ---
 

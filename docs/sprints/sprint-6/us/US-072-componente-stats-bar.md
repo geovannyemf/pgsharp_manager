@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Low
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -26,11 +26,11 @@ La unica diferencia son las variables que alimentan los conteos (nombres distint
 
 ## Acceptance Criteria
 
-- [ ] Existe `<app-stats-bar [stats]="obj">` que renderiza conteos GL/UL/ML/INV/N-INV/100IVS
-- [ ] El input `stats` recibe un objeto agregado (no inputs individuales por liga)
-- [ ] Ambos templates origen usan el componente en lugar del HTML inline
-- [ ] El render visual es identico al anterior en ambos contextos
-- [ ] Los botones Import/Export dentro de la barra se manejan via `@Output()` o content projection
+- [x] Existe `<app-stats-bar [stats]="obj">` que renderiza conteos GL/UL/ML/INV/N-INV/100IVS
+- [x] El input `stats` recibe un objeto agregado (no inputs individuales por liga)
+- [x] Ambos templates origen usan el componente en lugar del HTML inline
+- [x] El render visual es identico al anterior en ambos contextos
+- [x] Los botones Import/Export dentro de la barra se manejan via `@Output()` o content projection
 
 ---
 

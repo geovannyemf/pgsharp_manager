@@ -86,7 +86,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       color: var(--muted);
     }
     .manual-pending-count {
-      background: var(--accent-soft, rgba(108,99,255,0.12));
+      background: var(--accent-soft);
       color: var(--accent);
       border: 1px solid var(--accent);
       border-radius: 20px;
@@ -438,7 +438,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       padding: 7px 12px; cursor: pointer; font-size: 12px;
       transition: background 0.1s;
     }
-    .ac-row:hover, .ac-row.active { background: var(--accent-soft, rgba(108,99,255,0.12)); }
+    .ac-row:hover, .ac-row.active { background: var(--accent-soft); }
     .ac-name { flex: 1; color: var(--text); }
     .ac-dex { font-size: 10px; color: var(--muted); font-family: var(--mono); }
     /* Feeds pending header con agrupar inline */
@@ -467,7 +467,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
     }
     .league-chip.inactive { opacity: 0.35; background: var(--surface2); color: var(--muted); border-color: var(--border); }
     .chip-gl { background: rgba(62,207,142,0.12); color: #3ecf8e; border-color: #3ecf8e; }
-    .chip-ul { background: var(--accent-soft, rgba(108,99,255,0.12)); color: var(--accent); border-color: var(--accent); }
+    .chip-ul { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
     .chip-ml { background: rgba(150,150,150,0.12); color: #aaa; border-color: #aaa; }
     .chip-dist-active { background: rgba(251,191,36,0.12); color: #fbbf24; border-color: #fbbf24; }
     .dist-preview { display: flex; gap: 4px; flex-shrink: 0; }
@@ -487,14 +487,14 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
     .import-row .search-wrap { flex: 1; position: relative; }
     .btn-import-toggle {
       display: flex; align-items: center; gap: 6px;
-      background: var(--accent-soft, rgba(108,99,255,0.08));
+      background: var(--accent-soft);
       color: var(--accent); border: 1px solid var(--accent);
       border-radius: 8px; padding: 9px 14px;
       font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
       text-transform: uppercase; cursor: pointer; white-space: nowrap;
       font-family: var(--mono); transition: background 0.15s;
     }
-    .btn-import-toggle:hover { background: rgba(108,99,255,0.16); }
+    .btn-import-toggle:hover { background: var(--accent-soft); }
     .import-panel {
       background: var(--surface2); border: 1px solid var(--border);
       border-radius: 8px; padding: 14px; display: flex;
@@ -637,7 +637,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       border: 1px solid var(--border); font-size: 12px;
     }
     .progress-item.p-done    { border-color: rgba(62,207,142,0.25); background: rgba(62,207,142,0.05); }
-    .progress-item.p-active  { border-color: rgba(108,99,255,0.35); background: rgba(108,99,255,0.06); }
+    .progress-item.p-active  { border-color: rgba(var(--success-rgb),.35); background: var(--accent-soft); }
     .progress-item.p-pending { opacity: 0.4; }
     .prog-name { flex: 1; font-weight: 600; }
     .prog-leagues { display: flex; gap: 5px; }
@@ -646,7 +646,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       padding: 2px 6px; border-radius: 4px; letter-spacing: 0.5px;
     }
     .dot-gl-done { background: rgba(62,207,142,0.12);   color: #3ecf8e; border: 1px solid #3ecf8e; }
-    .dot-ul-done { background: rgba(108,99,255,0.12);   color: var(--accent); border: 1px solid var(--accent); }
+    .dot-ul-done { background: var(--accent-soft);   color: var(--accent); border: 1px solid var(--accent); }
     .dot-ml-done { background: rgba(150,150,150,0.12);  color: #aaa; border: 1px solid #aaa; }
     .dot-err     { background: rgba(239,68,68,0.12);    color: #ef4444; border: 1px solid #ef4444; }
     .dot-spin    { background: rgba(251,191,36,0.12);   color: #fbbf24; border: 1px solid #fbbf24; animation: blink 0.8s ease-in-out infinite; }
@@ -697,7 +697,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       white-space: nowrap;
     }
     .sort-btn:hover { color: var(--text); border-color: var(--border); }
-    .sort-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft, rgba(108,99,255,0.08)); }
+    .sort-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
     .sort-arrow { font-size: 9px; opacity: 0.7; }
     .sort-sep { color: var(--border); font-size: 11px; }
     /* --- Drag & Drop --- */
@@ -724,7 +724,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
     .manual-feed-row:hover .drag-handle { opacity: 1; }
     .cdk-drag-placeholder {
       opacity: 0.35;
-      background: rgba(108,99,255,0.06) !important;
+      background: var(--accent-soft) !important;
       border: 1px dashed var(--accent) !important;
       border-radius: 8px;
     }
@@ -736,7 +736,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       display: flex;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 8px 24px rgba(108,99,255,0.25), 0 2px 8px rgba(0,0,0,0.3);
+      box-shadow: 0 8px 24px rgba(var(--success-rgb),.25), 0 2px 8px rgba(0,0,0,0.3);
       opacity: 0.95;
     }
     .cdk-drop-list-dragging .manual-feed-row:not(.cdk-drag-placeholder) {
@@ -771,7 +771,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       font-size: 11px;
       font-family: var(--mono);
       color: var(--accent);
-      box-shadow: 0 8px 24px rgba(108,99,255,0.2);
+      box-shadow: 0 8px 24px rgba(var(--success-rgb),.2);
     }
     .feed-list-flat { display: flex; flex-direction: column; gap: 5px; }
     .groups-container { display: flex; flex-direction: column; gap: 0; }

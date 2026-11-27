@@ -2085,7 +2085,7 @@ export class ManualSearchComponent implements AfterViewInit {
     }
   }
 
-  private sortRows(rows: GroupBlock['rows'], field: SortField, dir: 1 | -1): GroupBlock['rows'] {
+  private sortRows(rows: GroupBlock<FeedRow>['rows'], field: SortField, dir: 1 | -1): GroupBlock<FeedRow>['rows'] {
     if (field === 'none') return rows;
     return [...rows].sort((a, b) => {
       let cmp = 0;
@@ -2102,7 +2102,7 @@ export class ManualSearchComponent implements AfterViewInit {
     });
   }
 
-  readonly groupedBlocks = computed((): GroupBlock[] => {
+  readonly groupedBlocks = computed((): GroupBlock<FeedRow>[] => {
     const feeds = this.filteredFeeds();
     const distances = this.selectedDistances().length ? this.selectedDistances() : [0];
     const criteria = this.groupBy();
@@ -2199,7 +2199,7 @@ export class ManualSearchComponent implements AfterViewInit {
       return [{ key: '__all__', label: '', rows: this.sortRows(rows, field, dir) }];
     }
 
-    const map = new Map<string, { label: string; rows: GroupBlock['rows'] }>();
+    const map = new Map<string, { label: string; rows: GroupBlock<FeedRow>['rows'] }>();
     for (const row of rows) {
       const parts: string[] = [];
       if (criteria.has('liga')) parts.push(row.feed.league);
@@ -2217,7 +2217,7 @@ export class ManualSearchComponent implements AfterViewInit {
     const order = this.groupOrder();
     if (order.length === 0) return blocks;
     const indexed = new Map(blocks.map(b => [b.key, b]));
-    const sorted: GroupBlock[] = [];
+    const sorted: GroupBlock<FeedRow>[] = [];
     for (const k of order) { const b = indexed.get(k); if (b) sorted.push(b); }
     for (const b of blocks) { if (!sorted.includes(b)) sorted.push(b); }
     return sorted;
@@ -2245,7 +2245,7 @@ export class ManualSearchComponent implements AfterViewInit {
     return this.collapsedGroups().has(key);
   }
 
-  groupPipClass(block: GroupBlock): string {
+  groupPipClass(block: GroupBlock<FeedRow>): string {
     const criteria = this.groupBy();
     if (criteria.has('liga')) {
       const league = block.rows[0]?.feed?.league;
@@ -2259,7 +2259,7 @@ export class ManualSearchComponent implements AfterViewInit {
     return '';
   }
 
-  groupBgClass(block: GroupBlock): string {
+  groupBgClass(block: GroupBlock<FeedRow>): string {
     const criteria = this.groupBy();
     if (criteria.has('liga')) {
       const league = block.rows[0]?.feed?.league;
@@ -2273,7 +2273,7 @@ export class ManualSearchComponent implements AfterViewInit {
     return '';
   }
 
-  onDropItem(event: CdkDragDrop<{ feed: ManualFeed; dist: number; label: string }[]>, groupKey: string): void {
+  onDropItem(event: CdkDragDrop<FeedRow[]>, groupKey: string): void {
     if (event.previousIndex === event.currentIndex) return;
 
     const feeds = [...this.pendingFeeds()];
@@ -2299,7 +2299,7 @@ export class ManualSearchComponent implements AfterViewInit {
     this.pendingFeeds.set(feeds);
   }
 
-  onDropGroup(event: CdkDragDrop<GroupBlock[]>): void {
+  onDropGroup(event: CdkDragDrop<GroupBlock<FeedRow>[]>): void {
     if (event.previousIndex === event.currentIndex) return;
     const blocks = [...this.groupedBlocks()];
     moveItemInArray(blocks, event.previousIndex, event.currentIndex);

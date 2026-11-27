@@ -77,6 +77,14 @@
           </div>
         </div>
         <div class="inv-toolbar-divider"></div>
+        <!-- AGRUPAR -->
+        <div class="tb-grp">
+          <span class="tb-grp-lbl">Agrupar</span>
+          <div class="tb-rail">
+            <button class="tz-chip" [class.active]="groupByIvs()" (click)="groupByIvs.set(!groupByIvs())">IVs</button>
+          </div>
+        </div>
+        <div class="inv-toolbar-divider"></div>
         <!-- NOMBRAR -->
         <div class="tb-grp">
           <span class="tb-grp-lbl">Nombrar</span>

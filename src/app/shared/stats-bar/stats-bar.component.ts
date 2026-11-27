@@ -14,6 +14,7 @@ export interface FeedStats {
   selector: 'app-stats-bar',
   standalone: true,
   templateUrl: './stats-bar.component.html',
+  styleUrls: ['./stats-bar.component.css'],
 })
 export class StatsBarComponent {
   @Input() stats!: FeedStats;

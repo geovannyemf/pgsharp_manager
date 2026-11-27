@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>app-toolbar + app-tb-group -- Mockup v01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* ================================================================
+   TOKENS -- extraidos de shared.css + styles.css del proyecto
+   ================================================================ */
+:root {
+  /* surfaces */
+  --bg:       #0a0c14;
+  --surface:  #111420;
+  --surface2: #181c2e;
+  --surface3: #1e2230;
+  --border:   #2a2f4a;
+  --border2:  #353a58;
+
+  /* text */
+  --text:     #e8eaf6;
+  --muted:    #5c6385;
+
+  /* liga */
+  --gl: #ff3d6b;
+  --ul: #00e5ff;
+  --ml: #c6a500;
+
+  /* accents */
+  --accent:  #ff3d6b;
+  --accent2: #00e5ff;
+
+  /* surfaces extra (shared.css) */
+  --surface3:   #1e2230;
+  --border2:    #353a58;
+  --rail-bg:    #12141a;
+  --accent-soft: rgba(0, 230, 118, 0.08);
+
+  /* font */
+  --mono: 'Space Mono', 'Courier New', monospace;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ================================================================
+   PAGE HEADER
+   ================================================================ */
+.page-header {
+  margin-bottom: 48px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.page-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.page-subtitle {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: .5px;
+  color: var(--muted);
+  opacity: .5;
+}
+
+/* ================================================================
+   SECTION WRAPPER
+   ================================================================ */
+.section {
+  margin-bottom: 56px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+}
+.section-num {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .4;
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section-note {
+  margin-top: 10px;
+  font-size: 9px;
+  letter-spacing: .3px;
+  color: var(--muted);
+  opacity: .4;
+  line-height: 1.6;
+}
+
+/* ================================================================
+   ANATOMY DIAGRAM (seccion 01)
+   ================================================================ */
+.anatomy-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 10px;
+}
+.anatomy-box {
+  border: 1px dashed var(--border2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  position: relative;
+}
+.anatomy-box-label {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  background: var(--bg);
+  padding: 0 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.anatomy-inner {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+.anatomy-grp-box {
+  flex: 1;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.anatomy-grp-label {
+  position: absolute;
+  top: -7px;
+  left: 8px;
+  background: var(--bg);
+  padding: 0 5px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent2);
+}
+.anatomy-lbl-row {
+  font-size: 9px;
+  color: var(--muted);
+  opacity: .6;
+  margin-top: 8px;
+}
+.anatomy-rail-box {
+  border: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 4px;
+  padding: 4px 6px;
+  display: flex;
+  gap: 3px;
+  position: relative;
+}
+.anatomy-rail-label {
+  position: absolute;
+  top: -6px;
+  left: 6px;
+  background: var(--bg);
+  padding: 0 4px;
+  font-size: 7px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .5;
+}
+.anatomy-chip-demo {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.04);
+}
+.anatomy-chip-demo.on {
+  background: rgba(0,230,118,.07);
+  border: 1px solid rgba(0,230,118,.50);
+  color: rgba(0,230,118,.90);
+}
+.anatomy-divider-demo {
+  width: 1px;
+  background: var(--border2);
+  flex-shrink: 0;
+  align-self: stretch;
+  margin: 8px 2px;
+  border-radius: 1px;
+}
+.anatomy-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+.anatomy-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--muted);
+  opacity: .6;
+}
+.legend-swatch {
+  width: 24px;
+  height: 1px;
+  border-top: 1px dashed;
+}
+.legend-swatch.accent  { border-color: var(--accent); }
+.legend-swatch.accent2 { border-color: var(--accent2); }
+.legend-swatch.border  { border-color: var(--border2); }
+.legend-swatch.rail    { border-color: color-mix(in srgb, var(--border) 70%, transparent); }
+
+/* ================================================================
+   TOOLBAR (clases exactas del proyecto -- shared.css)
+   ================================================================ */
+.toolbar-host {
+  /* simula el contexto real: fondo de pagina + padding 16px */
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.context-label {
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .4;
+  padding: 10px 16px 6px;
+}
+
+/* ---- tokens identicos a shared.css del proyecto ---- */
+.inv-toolbar {
+  display: flex;
+  align-items: stretch;
+  height: 50px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 8px;
+  gap: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.inv-toolbar::-webkit-scrollbar { display: none; }
+
+.inv-toolbar-divider {
+  width: 1px;
+  background: var(--border2);
+  flex-shrink: 0;
+  align-self: stretch;
+  margin: 8px 4px;
+  border-radius: 1px;
+}
+
+.tb-grp {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 8px;
+  min-width: 0;
+}
+
+.tb-grp-lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .6;
+  margin-bottom: 3px;
+  line-height: 1;
+}
+
+.tb-rail {
+  display: flex;
+  align-items: center;
+  background: var(--rail-bg);
+  border-radius: 5px;
+  padding: 2px 3px;
+  width: 100%;
+  gap: 1px;
+}
+
+.tz-chip {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  padding: 3px 5px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted);
+  white-space: nowrap;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-width: 0;
+  transition: background .12s, border-color .12s, color .12s;
+  user-select: none;
+}
+.tz-chip.active {
+  background: rgba(0,230,118,.07);
+  border-color: rgba(0,230,118,.50);
+  color: rgba(0,230,118,.90);
+  box-shadow: 0 1px 3px rgba(0,0,0,.5);
+}
+
+.inv-chip {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: none;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-width: 0;
+  color: var(--muted);
+  transition: background .12s, border-color .12s, color .12s;
+  user-select: none;
+}
+.inv-chip.inv-owned   { background: rgba(0,230,118,.07);  border-color: rgba(0,230,118,.5);  color: rgba(0,230,118,.9); }
+.inv-chip.inv-missing { background: rgba(255,61,107,.07); border-color: rgba(255,61,107,.4); color: rgba(255,100,130,.9); }
+
+.tb-lg-pill {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted);
+  white-space: nowrap;
+  height: 18px;
+  cursor: pointer;
+  min-width: 0;
+  transition: background .12s, border-color .12s, color .12s;
+  user-select: none;
+}
+.tb-lg-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  opacity: .35;
+  transition: opacity .12s;
+}
+.tb-lg-pill.pill-gl.pill-on { background: rgba(255,61,107,.12); border-color: rgba(255,61,107,.55); color: rgba(255,100,130,.95); }
+.tb-lg-pill.pill-gl.pill-on .tb-lg-dot { opacity: 1; }
+.tb-lg-pill.pill-ul.pill-on { background: rgba(0,229,255,.12); border-color: rgba(0,229,255,.45); color: rgba(80,220,240,.95); }
+.tb-lg-pill.pill-ul.pill-on .tb-lg-dot { opacity: 1; }
+.tb-lg-pill.pill-ml.pill-on { background: rgba(198,165,0,.12); border-color: rgba(198,165,0,.50); color: rgba(200,170,60,.95); }
+.tb-lg-pill.pill-ml.pill-on .tb-lg-dot { opacity: 1; }
+
+/* ================================================================
+   ESTADOS (seccion 04)
+   ================================================================ */
+.states-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.states-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.states-row-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .4;
+}
+.states-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* override flex:1 para las demos de estados */
+.states-chips .tz-chip,
+.states-chips .inv-chip,
+.states-chips .tb-lg-pill {
+  flex: 0 0 auto;
+}
+/* etiqueta de estado por debajo */
+.state-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.state-tag {
+  font-size: 8px;
+  letter-spacing: .5px;
+  color: var(--muted);
+  opacity: .4;
+  text-transform: uppercase;
+}
+
+/* ================================================================
+   API TABLE (seccion 05)
+   ================================================================ */
+.api-block {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.api-component {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.api-component-name {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--accent2);
+  text-transform: uppercase;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+}
+th {
+  text-align: left;
+  padding: 6px 10px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .5;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 7px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+  color: var(--text);
+  vertical-align: top;
+  letter-spacing: .3px;
+}
+td:first-child { color: var(--accent); font-weight: 700; }
+td code {
+  font-family: var(--mono);
+  font-size: 9px;
+  background: var(--surface2);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--accent2);
+}
+tr:last-child td { border-bottom: none; }
+.table-wrap {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== PAGE HEADER ===== -->
+<div class="page-header">
+  <div class="page-title">app-toolbar + app-tb-group</div>
+  <div class="page-subtitle">Mockup v01 -- US-074 -- Componentes compartidos de toolbar</div>
+</div>
+
+
+<!-- ================================================================
+     SECCION 01 -- ANATOMIA
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">Anatomia del componente</span>
+  </div>
+
+  <div class="anatomy-wrap">
+    <div class="anatomy-box">
+      <div class="anatomy-box-label">app-toolbar</div>
+      <div class="anatomy-inner">
+        <div class="anatomy-grp-box">
+          <div class="anatomy-grp-label">app-tb-group</div>
+          <div class="anatomy-lbl-row">.tb-grp-lbl</div>
+          <div class="anatomy-rail-box">
+            <div class="anatomy-rail-label">.tb-rail</div>
+            <div class="anatomy-chip-demo on">chip</div>
+            <div class="anatomy-chip-demo">chip</div>
+          </div>
+        </div>
+        <div class="anatomy-divider-demo"></div>
+        <div class="anatomy-grp-box">
+          <div class="anatomy-grp-label">app-tb-group</div>
+          <div class="anatomy-lbl-row">.tb-grp-lbl</div>
+          <div class="anatomy-rail-box">
+            <div class="anatomy-rail-label">.tb-rail</div>
+            <div class="anatomy-chip-demo">chip</div>
+            <div class="anatomy-chip-demo on">chip</div>
+            <div class="anatomy-chip-demo">chip</div>
+          </div>
+        </div>
+        <div class="anatomy-divider-demo"></div>
+        <div class="anatomy-grp-box">
+          <div class="anatomy-grp-label">app-tb-group</div>
+          <div class="anatomy-lbl-row">.tb-grp-lbl</div>
+          <div class="anatomy-rail-box">
+            <div class="anatomy-rail-label">.tb-rail</div>
+            <div class="anatomy-chip-demo">chip</div>
+            <div class="anatomy-chip-demo">chip</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="anatomy-legend">
+    <div class="anatomy-legend-item">
+      <div class="legend-swatch accent"></div>
+      app-toolbar (.inv-toolbar) -- wrapper CSS puro
+    </div>
+    <div class="anatomy-legend-item">
+      <div class="legend-swatch accent2"></div>
+      app-tb-group (.tb-grp) -- @Input label + ng-content
+    </div>
+    <div class="anatomy-legend-item">
+      <div class="legend-swatch border"></div>
+      .inv-toolbar-divider -- generado via CSS app-tb-group + app-tb-group
+    </div>
+    <div class="anatomy-legend-item">
+      <div class="legend-swatch rail"></div>
+      .tb-rail -- contenedor de chips del proyector
+    </div>
+  </div>
+  <div class="section-note">
+    Los divisores se generan automaticamente via selector CSS: app-tb-group + app-tb-group::before o bien
+    app-tb-group + app-tb-group agrega un .inv-toolbar-divider. Sin inputs/outputs en app-toolbar.
+    Los chips son proyectados via ng-content -- el padre decide el tipo (.tz-chip, .inv-chip, .tb-lg-pill).
+  </div>
+</div>
+
+
+<!-- ================================================================
+     SECCION 02 -- INSTANCIA: TABLA DE FEEDS PVP (manual-search)
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">Instancia -- Tabla de feeds PVP</span>
+  </div>
+
+  <div class="toolbar-host">
+    <div class="context-label">pvp-generator / manual-search / tabla resultados</div>
+    <div class="inv-toolbar" id="toolbar-feeds">
+
+      <!-- Grupo: Agrupar -->
+      <div class="tb-grp">
+        <div class="tb-grp-lbl">Agrupar</div>
+        <div class="tb-rail">
+          <button class="tz-chip active" onclick="toggleChip(this,'single-grp')">Liga</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-grp')">Dist.</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-grp')">Pok.</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-grp')">Niv.</button>
+        </div>
+      </div>
+
+      <div class="inv-toolbar-divider"></div>
+
+      <!-- Grupo: Ordenar -->
+      <div class="tb-grp">
+        <div class="tb-grp-lbl">Ordenar</div>
+        <div class="tb-rail">
+          <button class="tz-chip"        onclick="toggleChip(this,'single-ord')">Nombre</button>
+          <button class="tz-chip active" onclick="toggleChip(this,'single-ord')">Rank</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'single-ord')">KM</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'single-ord')">Dex</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'single-ord')">IVs</button>
+        </div>
+      </div>
+
+      <div class="inv-toolbar-divider"></div>
+
+      <!-- Grupo: Filtrar -->
+      <div class="tb-grp">
+        <div class="tb-grp-lbl">Filtrar</div>
+        <div class="tb-rail">
+          <!-- INV cicla: normal -> inv-owned -> inv-missing -> normal -->
+          <button class="inv-chip" onclick="cycleInv(this)" title="Cicla: all / owned / missing">INV</button>
+          <button class="tb-lg-pill pill-gl pill-on" onclick="togglePill(this)">
+            <span class="tb-lg-dot"></span>GL
+          </button>
+          <button class="tb-lg-pill pill-ul" onclick="togglePill(this)">
+            <span class="tb-lg-dot"></span>UL
+          </button>
+          <button class="tb-lg-pill pill-ml" onclick="togglePill(this)">
+            <span class="tb-lg-dot"></span>ML
+          </button>
+        </div>
+      </div>
+
+      <div class="inv-toolbar-divider"></div>
+
+      <!-- Grupo: Nombrar -->
+      <div class="tb-grp">
+        <div class="tb-grp-lbl">Nombrar</div>
+        <div class="tb-rail">
+          <button class="tz-chip"        onclick="toggleChip(this,'single-nom')">Corto</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'single-nom')">c/rank</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'single-nom')">c/km</button>
+          <button class="tz-chip active" onclick="toggleChip(this,'single-nom')">Compl.</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="section-note">
+    Scroll horizontal activo (overflow-x: auto, scrollbar oculto). Chips interactivos: click para cambiar estado.
+    INV cicla: all (sin clase) > owned (.inv-owned) > missing (.inv-missing).
+    Ligas: toggle individual (.pill-on).
+  </div>
+</div>
+
+
+<!-- ================================================================
+     SECCION 03 -- INSTANCIA: BUSQUEDA MANUAL (pvp-generator)
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">Instancia -- Busqueda manual</span>
+  </div>
+
+  <div class="toolbar-host">
+    <div class="context-label">pvp-generator / manual-search / filtros de busqueda</div>
+    <div class="inv-toolbar" id="toolbar-manual">
+
+      <!-- Grupo: Liga -->
+      <div class="tb-grp">
+        <div class="tb-grp-lbl">Liga</div>
+        <div class="tb-rail">
+          <button class="tb-lg-pill pill-gl pill-on" onclick="togglePill(this)">
+            <span class="tb-lg-dot"></span>GL
+          </button>
+          <button class="tb-lg-pill pill-ul" onclick="togglePill(this)">
+            <span class="tb-lg-dot"></span>UL
+          </button>
+          <button class="tb-lg-pill pill-ml" onclick="togglePill(this)">
+            <span class="tb-lg-dot"></span>ML
+          </button>
+        </div>
+      </div>
+
+      <div class="inv-toolbar-divider"></div>
+
+      <!-- Grupo: Distancia -->
+      <div class="tb-grp">
+        <div class="tb-grp-lbl">Dist.</div>
+        <div class="tb-rail">
+          <button class="tz-chip active" onclick="toggleChip(this,'multi-dist-m')">Unlim</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-dist-m')">5km</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-dist-m')">10km</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-dist-m')">50km</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-dist-m')">100km</button>
+        </div>
+      </div>
+
+      <div class="inv-toolbar-divider"></div>
+
+      <!-- Grupo: Nivel -->
+      <div class="tb-grp">
+        <div class="tb-grp-lbl">Nivel</div>
+        <div class="tb-rail">
+          <button class="tz-chip active" onclick="toggleChip(this,'multi-niv-m')">Base</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-niv-m')">Medio</button>
+          <button class="tz-chip"        onclick="toggleChip(this,'multi-niv-m')">Max</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="section-note">
+    Ligas: multi-seleccion (cada una toggle independiente). Distancia y Nivel: multi-seleccion.
+    Default en contexto real: GL activo, Unlim activo, Base activo.
+  </div>
+</div>
+
+
+<!-- ================================================================
+     SECCION 04 -- ESTADOS DE CHIPS
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">Estados de chips</span>
+  </div>
+
+  <div class="states-grid">
+
+    <!-- tz-chip -->
+    <div class="states-row">
+      <div class="states-row-label">.tz-chip -- seleccion unica o multiple</div>
+      <div class="states-chips">
+        <div class="state-col">
+          <button class="tz-chip" style="flex:0 0 auto;">Chip</button>
+          <span class="state-tag">inactivo</span>
+        </div>
+        <div class="state-col">
+          <button class="tz-chip active" style="flex:0 0 auto;">Chip</button>
+          <span class="state-tag">activo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- inv-chip -->
+    <div class="states-row">
+      <div class="states-row-label">.inv-chip -- cicla all / owned / missing (filtro inventario)</div>
+      <div class="states-chips">
+        <div class="state-col">
+          <button class="inv-chip" style="flex:0 0 auto;">INV</button>
+          <span class="state-tag">all (sin clase)</span>
+        </div>
+        <div class="state-col">
+          <button class="inv-chip inv-owned" style="flex:0 0 auto;">INV</button>
+          <span class="state-tag">.inv-owned</span>
+        </div>
+        <div class="state-col">
+          <button class="inv-chip inv-missing" style="flex:0 0 auto;">INV</button>
+          <span class="state-tag">.inv-missing</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- tb-lg-pill -->
+    <div class="states-row">
+      <div class="states-row-label">.tb-lg-pill -- toggle de liga con dot de color</div>
+      <div class="states-chips">
+        <div class="state-col">
+          <button class="tb-lg-pill pill-gl" style="flex:0 0 auto;">
+            <span class="tb-lg-dot"></span>GL
+          </button>
+          <span class="state-tag">GL off</span>
+        </div>
+        <div class="state-col">
+          <button class="tb-lg-pill pill-gl pill-on" style="flex:0 0 auto;">
+            <span class="tb-lg-dot"></span>GL
+          </button>
+          <span class="state-tag">GL on</span>
+        </div>
+        <div class="state-col">
+          <button class="tb-lg-pill pill-ul" style="flex:0 0 auto;">
+            <span class="tb-lg-dot"></span>UL
+          </button>
+          <span class="state-tag">UL off</span>
+        </div>
+        <div class="state-col">
+          <button class="tb-lg-pill pill-ul pill-on" style="flex:0 0 auto;">
+            <span class="tb-lg-dot"></span>UL
+          </button>
+          <span class="state-tag">UL on</span>
+        </div>
+        <div class="state-col">
+          <button class="tb-lg-pill pill-ml" style="flex:0 0 auto;">
+            <span class="tb-lg-dot"></span>ML
+          </button>
+          <span class="state-tag">ML off</span>
+        </div>
+        <div class="state-col">
+          <button class="tb-lg-pill pill-ml pill-on" style="flex:0 0 auto;">
+            <span class="tb-lg-dot"></span>ML
+          </button>
+          <span class="state-tag">ML on</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ================================================================
+     SECCION 05 -- API
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">API formal</span>
+  </div>
+
+  <div class="api-block">
+
+    <!-- app-toolbar -->
+    <div class="api-component">
+      <div class="api-component-name">app-toolbar</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Propiedad</th>
+              <th>Tipo</th>
+              <th>Descripcion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>-- ninguna --</td>
+              <td></td>
+              <td>Wrapper puro CSS. Sin @Input ni @Output. Proyecta ng-content directamente.</td>
+            </tr>
+            <tr>
+              <td>Clase host</td>
+              <td><code>class</code></td>
+              <td>Aplica <code>.inv-toolbar</code> en el elemento host del componente.</td>
+            </tr>
+            <tr>
+              <td>Divisores</td>
+              <td>CSS auto</td>
+              <td>Generados via selector <code>app-tb-group + app-tb-group</code> (o componente inserta <code>.inv-toolbar-divider</code> antes del segundo grupo en adelante).</td>
+            </tr>
+            <tr>
+              <td>Scroll mobile</td>
+              <td>CSS</td>
+              <td><code>overflow-x: auto</code> + scrollbar oculto. Touch-friendly.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- app-tb-group -->
+    <div class="api-component">
+      <div class="api-component-name">app-tb-group</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Propiedad</th>
+              <th>Tipo</th>
+              <th>Default</th>
+              <th>Descripcion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>label</td>
+              <td><code>string</code></td>
+              <td><code>''</code></td>
+              <td>Texto del encabezado del grupo (.tb-grp-lbl). Obligatorio para accesibilidad.</td>
+            </tr>
+            <tr>
+              <td>ng-content</td>
+              <td>proyeccion</td>
+              <td>--</td>
+              <td>Los chips del padre son proyectados en el .tb-rail. El padre decide el tipo de chip.</td>
+            </tr>
+            <tr>
+              <td>Clase host</td>
+              <td><code>class</code></td>
+              <td>--</td>
+              <td>Aplica <code>.tb-grp</code> en el elemento host.</td>
+            </tr>
+            <tr>
+              <td>-- sin outputs --</td>
+              <td></td>
+              <td>--</td>
+              <td>Sin logica interna. Los eventos de click los maneja el componente padre.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- tipos de chips -->
+    <div class="api-component">
+      <div class="api-component-name">Tipos de chip (proyectados por el padre)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Clase</th>
+              <th>Uso</th>
+              <th>Estado activo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>.tz-chip</td>
+              <td>Seleccion unica o multi-seleccion general</td>
+              <td><code>.active</code></td>
+            </tr>
+            <tr>
+              <td>.inv-chip</td>
+              <td>Filtro de inventario (chip ciclico)</td>
+              <td><code>.inv-owned</code> / <code>.inv-missing</code></td>
+            </tr>
+            <tr>
+              <td>.tb-lg-pill</td>
+              <td>Toggle de liga PvP con dot de color</td>
+              <td><code>.pill-on</code> + <code>.pill-gl</code>/<code>.pill-ul</code>/<code>.pill-ml</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ================================================================
+     INTERACTIVIDAD
+     ================================================================ -->
+<script>
+// Seleccion unica: desactiva hermanos del mismo grupo (identificado por data o clase comun en el tb-rail padre)
+function toggleChip(el, mode) {
+  if (mode && mode.startsWith('single-')) {
+    // seleccion unica: quita activo a todos los chips del mismo tb-rail
+    var rail = el.closest('.tb-rail');
+    if (rail) {
+      rail.querySelectorAll('.tz-chip').forEach(function(c) { c.classList.remove('active'); });
+    }
+    el.classList.add('active');
+  } else {
+    // multi-seleccion: toggle
+    el.classList.toggle('active');
+  }
+}
+
+// Liga pills: toggle individual
+function togglePill(el) {
+  el.classList.toggle('pill-on');
+}
+
+// INV chip: cicla all -> inv-owned -> inv-missing -> all
+function cycleInv(el) {
+  if (el.classList.contains('inv-missing')) {
+    el.classList.remove('inv-missing');
+  } else if (el.classList.contains('inv-owned')) {
+    el.classList.remove('inv-owned');
+    el.classList.add('inv-missing');
+  } else {
+    el.classList.add('inv-owned');
+  }
+}
+</script>
+
+</body>
+</html>

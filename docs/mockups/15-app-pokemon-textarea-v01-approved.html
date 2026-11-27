@@ -1,0 +1,444 @@
+<!doctype html>
+<title>Pokemon Textarea</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
+<style>
+/*
+  Layout: single-column spec page. Tokens extraidos 1:1 del codigo real.
+  manual-search usa shared.css (scope PVP). pvp-inventory usa pvp-inventory.component.css.
+  El componente hereda --accent del host via CSS custom properties.
+*/
+
+/* === TOKENS EXACTOS del codigo (shared.css / styles.css) === */
+:root {
+  /* global styles.css */
+  --bg:       #0e0f11;
+  --surface:  #16181c;
+  --surface2: #1e2128;
+  --border:   #2a2d35;
+  --text:     #e8eaf0;
+  --muted:    #6b7280;
+  --accent:      #00e5a0;   /* global -- manual-search lo hereda */
+  --accent-soft: rgba(0, 230, 118, 0.08);
+  --mono: 'Space Mono', monospace;
+  color-scheme: dark;
+}
+
+/* PVP scope: shared.css define --accent:#ff3d6b en :root PERO Angular Emulated
+   encapsulation lo scopea al host -- NO sobreescribe el :root global.
+   Ambos consumidores heredan --accent:#00e5a0 del styles.css global. */
+.pvp-scope {
+  --accent: #00e5a0;  /* igual al global -- pvp-scope no cambia nada en runtime */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px;
+}
+
+/* === PAGE HEADER === */
+.page-header { max-width: 660px; margin: 0 auto 36px; }
+.page-eyebrow {
+  font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--accent); opacity: .7; margin-bottom: 6px;
+}
+.page-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.page-subtitle { font-size: 11px; color: var(--muted); }
+
+/* === SECTION === */
+.section { max-width: 660px; margin: 0 auto 36px; }
+.section-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+
+/* === DEMO CARD === */
+.demo-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px;
+}
+.demo-label { font-size: 10px; color: var(--muted); margin-bottom: 8px; letter-spacing: .3px; }
+
+/* === SCOPE BADGE === */
+.scope-badge {
+  display: inline-block; font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 4px; margin-bottom: 10px;
+  border: 1px solid;
+}
+.scope-pvp  { color: #ff3d6b; border-color: rgba(255,61,107,.35); background: rgba(255,61,107,.07); }
+.scope-global { color: #00e5a0; border-color: rgba(0,229,160,.35); background: rgba(0,229,160,.07); }
+
+/* =============================================
+   COMPONENTE REAL -- clases extraidas del codigo
+   ============================================= */
+
+/* .textarea-wrap (pvp-inventory) / .search-section > .textarea-wrap (manual-search) */
+.textarea-wrap { position: relative; }
+
+/* .import-label -- identico en ambos consumidores */
+.import-label {
+  font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); font-family: var(--mono); opacity: 0.7; margin-bottom: 4px;
+}
+
+/* .import-textarea -- identico en ambos consumidores */
+.import-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--mono);
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 72px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.import-textarea.focused { border-color: var(--accent); }
+
+/* .ac-dropdown -- manual-search inline styles */
+.ac-dropdown {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 200;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+}
+
+/* .ac-row -- manual-search */
+.ac-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 12px; cursor: pointer; font-size: 12px;
+  transition: background 0.1s;
+  border-bottom: 1px solid var(--border);
+}
+.ac-row:last-child { border-bottom: none; }
+.ac-row:hover, .ac-row.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ac-name { flex: 1; color: var(--text); font-size: 12px; }
+.ac-dex  { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+
+/* pvp-inventory dropdown -- .manual-dropdown */
+.manual-dropdown {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-height: 220px; overflow-y: auto;
+  z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+}
+.manual-dropdown-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; cursor: pointer;
+  border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.manual-dropdown-item:last-child { border-bottom: none; }
+.manual-dropdown-item:hover,
+.manual-dropdown-item.active { background: var(--surface2); color: var(--accent); }
+.dex-num { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 36px; }
+
+/* .import-hint -- identico en ambos */
+.import-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+/* .btn-analyze */
+.btn-analyze {
+  align-self: flex-start; background: var(--accent); color: #000;
+  border: none; border-radius: 6px; padding: 8px 18px;
+  font-size: 11px; font-weight: 800; letter-spacing: 1px;
+  text-transform: uppercase; cursor: pointer; font-family: var(--mono);
+  margin-top: 8px;
+}
+
+/* =====================
+   STATES GRID
+   ===================== */
+.states-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.state-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px;
+}
+.state-name {
+  font-size: 9px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--accent2, #00e5ff); margin-bottom: 12px;
+}
+
+/* === API TABLE === */
+.api-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.api-table th {
+  font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+  padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border);
+}
+.api-table td {
+  padding: 8px 10px; border-bottom: 1px solid var(--border);
+  vertical-align: top; color: var(--text);
+}
+.api-table tr:last-child td { border-bottom: none; }
+.api-table td code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 3px; padding: 1px 5px; color: var(--accent2, #00e5ff);
+}
+.api-table td .desc { color: var(--muted); font-size: 10px; margin-top: 2px; }
+.api-row-out td:first-child code { color: var(--success, #00e676); }
+
+/* === TOKEN DIFF TABLE === */
+.diff-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.diff-table th {
+  font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+  padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border);
+}
+.diff-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; font-family: var(--mono); font-size: 10px; }
+.diff-table tr:last-child td { border-bottom: none; }
+.diff-same { color: var(--muted); }
+.diff-pvp  { color: #ff3d6b; }
+.diff-global { color: #00e5a0; }
+.diff-label { color: var(--text); font-family: inherit; font-size: 10px; }
+
+/* confirm note */
+.confirm-note {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: 6px; font-size: 11px; margin-top: 8px;
+  background: rgba(0,230,118,.07); border: 1px solid rgba(0,230,118,.22);
+  color: #00e676;
+}
+
+/* footer */
+.inventory-footer {
+  max-width: 660px; margin: 0 auto; padding-top: 20px;
+  border-top: 1px solid var(--border); font-size: 10px; color: var(--muted);
+}
+.inventory-footer strong { color: var(--text); }
+</style>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <p class="page-eyebrow">US-075 &middot; Shared Component</p>
+  <h1 class="page-title">app-pokemon-textarea</h1>
+  <p class="page-subtitle">
+    Tokens y clases extraidos 1:1 del codigo real (manual-search + pvp-inventory).
+    El componente hereda <code style="font-size:10px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:1px 5px;color:var(--accent2)">--accent</code>
+    del host -- no hardcodea colores.
+  </p>
+</div>
+
+<!-- ============================================================
+     DEMO UNICO: app-pokemon-textarea (componente compartido)
+     Ambos consumidores heredan --accent:#00e5a0 de styles.css global
+     ============================================================ -->
+<div class="section">
+  <p class="section-label">app-pokemon-textarea &mdash; escribiendo (dropdown visible)</p>
+  <div class="demo-card">
+    <span class="scope-badge scope-global">--accent: #00e5a0 (styles.css global -- ambos consumidores)</span>
+    <p class="import-label">Lista de Pokemon</p>
+    <div class="textarea-wrap">
+      <textarea class="import-textarea focused" readonly>Blastoise, blas</textarea>
+      <div class="ac-dropdown">
+        <div class="ac-row active">
+          <span class="ac-name">Blastoise</span>
+          <span class="ac-dex">#009</span>
+        </div>
+        <div class="ac-row">
+          <span class="ac-name">Blaziken</span>
+          <span class="ac-dex">#257</span>
+        </div>
+        <div class="ac-row">
+          <span class="ac-name">Blissey</span>
+          <span class="ac-dex">#242</span>
+        </div>
+      </div>
+    </div>
+    <p class="import-hint">Separar por coma, salto de linea o punto y coma</p>
+    <button class="btn-analyze">Analizar lista</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     ESTADOS SECUNDARIOS (componente compartido -- hereda --accent del host)
+     ============================================================ -->
+<div class="section">
+  <p class="section-label">Estados secundarios</p>
+  <div class="states-grid">
+
+    <div class="state-card">
+      <p class="state-name">Sin foco &mdash; dropdown cerrado</p>
+      <div class="textarea-wrap">
+        <textarea class="import-textarea" readonly style="min-height:52px">Venusaur, Charizard, Blastoise
+Meganium, Typhlosion</textarea>
+      </div>
+      <p class="import-hint">5 pokemon reconocidos</p>
+    </div>
+
+    <div class="state-card">
+      <p class="state-name">Focus &mdash; borde accent</p>
+      <div class="textarea-wrap">
+        <textarea class="import-textarea focused" readonly style="min-height:52px">Squirt</textarea>
+      </div>
+      <p class="import-hint">Token &gt;= 2 chars &rarr; busqueda activa</p>
+    </div>
+
+    <div class="state-card">
+      <p class="state-name">Sin resultados</p>
+      <div class="textarea-wrap">
+        <textarea class="import-textarea" readonly style="min-height:52px">Venusaur, zzz</textarea>
+      </div>
+      <p class="import-hint">Dropdown oculto &mdash; sin match</p>
+    </div>
+
+    <div class="state-card">
+      <p class="state-name">Seleccion confirmada</p>
+      <div class="textarea-wrap">
+        <textarea class="import-textarea" readonly style="min-height:52px">Venusaur, Blastoise, </textarea>
+      </div>
+      <div class="confirm-note">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Emite suggestionSelected(9) &mdash; cursor al final
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     DIFERENCIA DE CLASES: manual-search vs pvp-inventory
+     ============================================================ -->
+<div class="section">
+  <p class="section-label">Diferencia de clases entre consumidores</p>
+  <div class="demo-card" style="padding:0;overflow:hidden">
+    <table class="diff-table">
+      <thead>
+        <tr>
+          <th>Elemento</th>
+          <th>manual-search</th>
+          <th>pvp-inventory</th>
+          <th>Componente propone</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="diff-label">wrapper</td>
+          <td class="diff-same">.textarea-wrap</td>
+          <td class="diff-same">.textarea-wrap</td>
+          <td class="diff-same">.textarea-wrap</td>
+        </tr>
+        <tr>
+          <td class="diff-label">textarea</td>
+          <td class="diff-same">.import-textarea</td>
+          <td class="diff-same">.import-textarea</td>
+          <td class="diff-same">.import-textarea</td>
+        </tr>
+        <tr>
+          <td class="diff-label">dropdown clase</td>
+          <td class="diff-pvp">.ac-dropdown</td>
+          <td class="diff-global">.manual-dropdown</td>
+          <td class="diff-same">.ac-dropdown (unifica)</td>
+        </tr>
+        <tr>
+          <td class="diff-label">item clase</td>
+          <td class="diff-pvp">.ac-row</td>
+          <td class="diff-global">.manual-dropdown-item</td>
+          <td class="diff-same">.ac-row (unifica)</td>
+        </tr>
+        <tr>
+          <td class="diff-label">item activo bg</td>
+          <td class="diff-pvp">rgba(108,99,255,.12) <em style="color:var(--muted)">(bug purpura)</em></td>
+          <td class="diff-global">var(--surface2)</td>
+          <td class="diff-same">var(--surface2) + color:var(--accent)</td>
+        </tr>
+        <tr>
+          <td class="diff-label">dex posicion</td>
+          <td class="diff-pvp">nombre | dex (derecha)</td>
+          <td class="diff-global">dex | nombre</td>
+          <td class="diff-same">nombre | dex (manual-search gana)</td>
+        </tr>
+        <tr>
+          <td class="diff-label">split</td>
+          <td class="diff-pvp">/([,;\n])/</td>
+          <td class="diff-global">split(',')</td>
+          <td class="diff-same">/([,;\n])/ (superset)</td>
+        </tr>
+        <tr>
+          <td class="diff-label">focus borde</td>
+          <td class="diff-global">var(--accent) = #00e5a0 verde</td>
+          <td class="diff-global">var(--accent) = #00e5a0 verde</td>
+          <td class="diff-global">var(--accent) -- ambos igual</td>
+        </tr>
+        <tr>
+          <td class="diff-label">shared.css :root</td>
+          <td colspan="3" class="diff-same" style="color:var(--muted)">Angular Emulated encapsulation scopea :root a [_nghost-xxx] -- NO sobreescribe el :root global. Ambos heredan #00e5a0.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================
+     API FORMAL
+     ============================================================ -->
+<div class="section">
+  <p class="section-label">API formal</p>
+  <div class="demo-card" style="padding:0;overflow:hidden">
+    <table class="api-table">
+      <thead>
+        <tr><th>Propiedad</th><th>Tipo</th><th>Default</th><th>Descripcion</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>placeholder</code></td>
+          <td><code>input&lt;string&gt;</code></td>
+          <td><code>''</code></td>
+          <td><span class="desc">Placeholder del textarea</span></td>
+        </tr>
+        <tr>
+          <td><code>value</code></td>
+          <td><code>input&lt;string&gt;</code></td>
+          <td><code>''</code></td>
+          <td><span class="desc">Valor controlado por el padre</span></td>
+        </tr>
+        <tr class="api-row-out">
+          <td><code>valueChange</code></td>
+          <td><code>output&lt;string&gt;</code></td>
+          <td>&mdash;</td>
+          <td><span class="desc">Emite texto en cada cambio</span></td>
+        </tr>
+        <tr class="api-row-out">
+          <td><code>suggestionSelected</code></td>
+          <td><code>output&lt;number&gt;</code></td>
+          <td>&mdash;</td>
+          <td><span class="desc">Emite dex al seleccionar (reemplazo ya ocurrio)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FOOTER INVENTORY -->
+<div class="inventory-footer">
+  <strong>Component inventory:</strong>
+  .textarea-wrap <em>(existente, igual en ambos)</em> &bull;
+  .import-textarea <em>(existente, igual en ambos)</em> &bull;
+  .ac-dropdown <em>(existente en manual-search; unifica pvp-inventory)</em> &bull;
+  .ac-row <em>(existente en manual-search; unifica pvp-inventory)</em> &bull;
+  .import-hint <em>(existente, igual)</em> &bull;
+  Bug corregido: .ac-row.active <em>rgba(108,99,255) &rarr; var(--surface2)</em>
+</div>

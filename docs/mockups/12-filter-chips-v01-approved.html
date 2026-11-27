@@ -1,0 +1,478 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>app-filter-chips</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
+
+<style>
+/*
+  Layout: single column, 3 stacked rows, each row is a label + pill strip
+  Dark-first (project is dark-only); no theme toggle needed -- single visual world
+*/
+
+:root {
+  /* surface */
+  --bg:       #0a0c14;
+  --surface2: #181c2e;
+  --border:   #2a2f4a;
+
+  /* text */
+  --text:     #e8eaf0;
+  --muted:    #5c6385;
+
+  /* liga -- nombres canonicos del global styles.css */
+  --liga-gl: #ff3d6b;
+  --liga-ul: #00e5ff;
+  --liga-ml: #c6a500;
+
+  /* dist (azul) */
+  --dist-active-border: rgba(59,130,246,.55);
+  --dist-active-bg:     rgba(59,130,246,.08);
+  --dist-active-text:   rgba(100,160,248,.9);
+
+  /* nivel (violeta) */
+  --niv-active-border:  rgba(167,139,250,.5);
+  --niv-active-bg:      rgba(167,139,250,.09);
+  --niv-active-text:    rgba(167,139,250,.92);
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Mono', 'Courier New', monospace;
+  min-height: 100vh;
+  padding-block: 40px;
+  padding-left:  max(24px, env(safe-area-inset-left,  0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ---- page header ---- */
+.page-header {
+  margin-bottom: 40px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.page-subtitle {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: .5px;
+  color: var(--muted);
+  opacity: .5;
+}
+
+/* ---- variant section ---- */
+.variant-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+}
+
+.variant-section:last-child {
+  border-bottom: none;
+}
+
+.variant-label {
+  flex: 0 0 52px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .55;
+  padding-top: 7px;
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ---- pill base ---- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Space Mono', 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  padding: 5px 9px 5px 7px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  transition: background .14s, border-color .14s, color .14s, opacity .14s;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.pill:hover { opacity: .8; }
+
+.pill:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255,255,255,.12);
+}
+
+.pill-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.pill-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 9px;
+  height: 9px;
+  opacity: 0;
+  transition: opacity .14s;
+  flex-shrink: 0;
+}
+
+/* ---- active states ---- */
+/* dist */
+.pill-dist[aria-pressed="true"] {
+  border-color: var(--dist-active-border);
+  background:   var(--dist-active-bg);
+  color:        var(--dist-active-text);
+}
+.pill-dist[aria-pressed="true"] .pill-check { opacity: 1; }
+
+/* nivel */
+.pill-nivel[aria-pressed="true"] {
+  border-color: var(--niv-active-border);
+  background:   var(--niv-active-bg);
+  color:        var(--niv-active-text);
+}
+.pill-nivel[aria-pressed="true"] .pill-check { opacity: 1; }
+
+/* liga -- por valor */
+.pill-gl[aria-pressed="true"] {
+  border-color: var(--liga-gl);
+  background:   rgba(255,61,107,.09);
+  color:        var(--liga-gl);
+}
+.pill-ul[aria-pressed="true"] {
+  border-color: var(--liga-ul);
+  background:   rgba(0,229,255,.09);
+  color:        var(--liga-ul);
+}
+.pill-ml[aria-pressed="true"] {
+  border-color: var(--liga-ml);
+  background:   rgba(198,165,0,.09);
+  color:        var(--liga-ml);
+}
+.pill-gl[aria-pressed="true"] .pill-check,
+.pill-ul[aria-pressed="true"] .pill-check,
+.pill-ml[aria-pressed="true"] .pill-check { opacity: 1; }
+
+/* liga dot */
+.liga-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: opacity .14s;
+}
+.liga-dot-gl { background: var(--liga-gl); }
+.liga-dot-ul { background: var(--liga-ul); }
+.liga-dot-ml { background: var(--liga-ml); }
+
+.pill[aria-pressed="false"] .liga-dot { opacity: .3; }
+
+/* ---- dev note ---- */
+.dev-note {
+  font-size: 9px;
+  color: var(--muted);
+  opacity: .35;
+  letter-spacing: .3px;
+  margin-top: 8px;
+}
+</style>
+
+<!-- ===== PAGE HEADER ===== -->
+<div class="page-header">
+  <div class="page-title">app-filter-chips</div>
+  <div class="page-subtitle">Mockup · US-073 · 3 variantes: liga / dist / nivel</div>
+</div>
+
+<!-- ===== LIGA ===== -->
+<div class="variant-section">
+  <div class="variant-label">Liga</div>
+  <div>
+    <div class="chips-row">
+
+      <button class="pill pill-gl" aria-pressed="true"
+              tabindex="0" data-group="liga" data-value="GL">
+        <span class="pill-icon" aria-hidden="true">
+          <span class="liga-dot liga-dot-gl"></span>
+        </span>
+        <span>GL</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="pill pill-ul" aria-pressed="false"
+              tabindex="0" data-group="liga" data-value="UL">
+        <span class="pill-icon" aria-hidden="true">
+          <span class="liga-dot liga-dot-ul"></span>
+        </span>
+        <span>UL</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="pill pill-ml" aria-pressed="false"
+              tabindex="0" data-group="liga" data-value="ML">
+        <span class="pill-icon" aria-hidden="true">
+          <span class="liga-dot liga-dot-ml"></span>
+        </span>
+        <span>ML</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+    </div>
+    <div class="dev-note">Multi-select sin proteccion de vaciado</div>
+  </div>
+</div>
+
+<!-- ===== DIST ===== -->
+<div class="variant-section">
+  <div class="variant-label">Dist.</div>
+  <div>
+    <div class="chips-row">
+
+      <!-- value=0 -> label "Unlim" -->
+      <button class="pill pill-dist" aria-pressed="true"
+              tabindex="0" data-group="dist" data-value="0">
+        <span class="pill-icon" aria-hidden="true">
+          <svg width="9" height="10" viewBox="0 0 9 10" fill="none">
+            <path d="M4.5 1C3.12 1 2 2.12 2 3.5c0 2.25 2.5 5.5 2.5 5.5S7 5.75 7 3.5C7 2.12 5.88 1 4.5 1z"
+                  stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="4.5" cy="3.5" r=".9" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>Unlim</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="pill pill-dist" aria-pressed="false"
+              tabindex="0" data-group="dist" data-value="5">
+        <span class="pill-icon" aria-hidden="true">
+          <svg width="9" height="10" viewBox="0 0 9 10" fill="none">
+            <path d="M4.5 1C3.12 1 2 2.12 2 3.5c0 2.25 2.5 5.5 2.5 5.5S7 5.75 7 3.5C7 2.12 5.88 1 4.5 1z"
+                  stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="4.5" cy="3.5" r=".9" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>5KM</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="pill pill-dist" aria-pressed="false"
+              tabindex="0" data-group="dist" data-value="10">
+        <span class="pill-icon" aria-hidden="true">
+          <svg width="9" height="10" viewBox="0 0 9 10" fill="none">
+            <path d="M4.5 1C3.12 1 2 2.12 2 3.5c0 2.25 2.5 5.5 2.5 5.5S7 5.75 7 3.5C7 2.12 5.88 1 4.5 1z"
+                  stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="4.5" cy="3.5" r=".9" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>10KM</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="pill pill-dist" aria-pressed="false"
+              tabindex="0" data-group="dist" data-value="50">
+        <span class="pill-icon" aria-hidden="true">
+          <svg width="9" height="10" viewBox="0 0 9 10" fill="none">
+            <path d="M4.5 1C3.12 1 2 2.12 2 3.5c0 2.25 2.5 5.5 2.5 5.5S7 5.75 7 3.5C7 2.12 5.88 1 4.5 1z"
+                  stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="4.5" cy="3.5" r=".9" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>50KM</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="pill pill-dist" aria-pressed="false"
+              tabindex="0" data-group="dist" data-value="100">
+        <span class="pill-icon" aria-hidden="true">
+          <svg width="9" height="10" viewBox="0 0 9 10" fill="none">
+            <path d="M4.5 1C3.12 1 2 2.12 2 3.5c0 2.25 2.5 5.5 2.5 5.5S7 5.75 7 3.5C7 2.12 5.88 1 4.5 1z"
+                  stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="4.5" cy="3.5" r=".9" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>100KM</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+    </div>
+    <div class="dev-note">Multi-select · minimo 1 activo · 0 = Unlim</div>
+  </div>
+</div>
+
+<!-- ===== NIVEL ===== -->
+<div class="variant-section">
+  <div class="variant-label">Nivel</div>
+  <div>
+    <div class="chips-row">
+
+      <button class="pill pill-nivel" aria-pressed="true"
+              tabindex="0" data-group="nivel" data-value="BASE">
+        <span class="pill-icon" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="2,7 4.5,2 7,7"
+                      stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Base</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="pill pill-nivel" aria-pressed="false"
+              tabindex="0" data-group="nivel" data-value="MEDIO">
+        <span class="pill-icon" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="2,7 4.5,2 7,7"
+                      stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Medio</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="pill pill-nivel" aria-pressed="false"
+              tabindex="0" data-group="nivel" data-value="MAX">
+        <span class="pill-icon" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="2,7 4.5,2 7,7"
+                      stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Max</span>
+        <span class="pill-check" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+            <polyline points="1.5,4.5 3.5,6.5 7.5,2.5"
+                      stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+    </div>
+    <div class="dev-note">Multi-select · minimo 1 activo</div>
+  </div>
+</div>
+
+<script>
+  const PROTECTED = new Set(['dist', 'nivel']);
+
+  document.querySelectorAll('.pill').forEach(pill => {
+    pill.addEventListener('click', () => toggle(pill));
+    pill.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(pill); }
+    });
+  });
+
+  function toggle(pill) {
+    const group  = pill.dataset.group;
+    const active = pill.getAttribute('aria-pressed') === 'true';
+
+    if (active && PROTECTED.has(group)) {
+      const activeCount = document.querySelectorAll(
+        `.pill[data-group="${group}"][aria-pressed="true"]`
+      ).length;
+      if (activeCount <= 1) return;
+    }
+
+    pill.setAttribute('aria-pressed', active ? 'false' : 'true');
+  }
+</script>

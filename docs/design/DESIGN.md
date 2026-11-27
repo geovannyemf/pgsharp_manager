@@ -34,9 +34,18 @@
 | `--accent`     | `#ff3d6b` | Acento PVP (rosa/magenta)    |
 | `--accent2`    | `#00e5ff` | Acento 2 PVP (cyan)          |
 | `--accent3`    | `#c6a500` | Acento 3 PVP (oro)           |
-| `--success`    | `#00e676` | Exito                        |
-| `--error`      | `#ff3d6b` | Error                        |
-| `--warn`       | `#ff9100` | Advertencia                  |
+| `--success`      | `#00e676`                   | Exito                        |
+| `--success-rgb`  | `0, 230, 118`               | Exito en formato rgb()       |
+| `--error`        | `#ff3d6b`                   | Error                        |
+| `--warn`         | `#ff9100`                   | Advertencia                  |
+| `--surface3`     | `#1e2230`                   | Superficie profunda (hover)  |
+| `--border2`      | `#353a58`                   | Borde elevado / dividers     |
+| `--rail-bg`      | `#12141a`                   | Fondo de .tb-rail            |
+| `--accent-soft`  | `rgba(0,230,118,.08)`       | Bg hover/active semitransparente |
+
+### Colores de liga (tokens en `styles.css` y `shared.css`)
+
+> `styles.css` global los expone como `--liga-gl/ul/ml`. `shared.css` PVP los expone como `--gl/ul/ml`. Mismo valor, nombre diferente por scope.
 
 ### Colores de liga (hardcoded en componentes)
 

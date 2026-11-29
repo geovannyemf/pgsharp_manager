@@ -1,10 +1,11 @@
-import { Component, computed, inject, signal, ViewChild, ElementRef, Input, OnChanges } from '@angular/core';
+import { Component, computed, inject, signal, Input, OnChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
 import { PvpManualSearchService } from '../../services/pvp-generator/pvp-manual-search.service';
-import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
+import { POKEMON_NAMES } from '../../data/pokemon.data';
 import { NotifService } from '../../services/notif.service';
 import { ModalComponent } from '../../shared/modal.component';
+import { PokemonTextareaComponent } from '../../shared/pokemon-textarea/pokemon-textarea.component';
 
 interface SelectedPokemon { dex: number; name: string; }
 type SortCol = 'name' | 'cp' | 'rank' | 'level';
@@ -16,13 +17,12 @@ const LIGA_LABELS: Record<Liga, string> = { GL: 'Gran Liga', UL: 'Ultra', ML: 'M
 @Component({
   selector: 'app-pvp-inventory',
   standalone: true,
-  imports: [FormsModule, ModalComponent],
+  imports: [FormsModule, ModalComponent, PokemonTextareaComponent],
   templateUrl: './pvp-inventory.component.html',
   styleUrls: ['./pvp-inventory.component.css'],
 })
 export class PvpInventoryComponent implements OnChanges {
   @Input() highlightDex = '';
-  @ViewChild('addTextarea') addTextareaRef?: ElementRef<HTMLTextAreaElement>;
 
   readonly svc = inject(PvpInventoryService);
   readonly manualSearch = inject(PvpManualSearchService);
@@ -32,26 +32,10 @@ export class PvpInventoryComponent implements OnChanges {
   readonly LIGAS = LIGAS;
   readonly LIGA_LABELS = LIGA_LABELS;
 
-  // Add form — textarea acumula nombres separados por coma
   addText = signal('');
-  dropdownOpen = signal(false);
-  dropdownIndex = signal(-1);
   selectedLigas = signal<Set<Liga>>(new Set(['GL']));
   sortCol = signal<SortCol>('name');
   sortDir = signal<SortDir>('asc');
-
-
-  // Ultimo token activo (despues de la ultima coma)
-  readonly activeToken = computed(() => {
-    const parts = this.addText().split(',');
-    return parts[parts.length - 1].trim();
-  });
-
-  readonly searchResults = computed(() => {
-    const token = this.activeToken();
-    if (token.length < 2) return [];
-    return searchPokemon(token).slice(0, 8);
-  });
 
   // Pokemon reconocidos del textarea (para contar entradas)
   readonly recognizedPokemon = computed<SelectedPokemon[]>(() => {
@@ -73,7 +57,7 @@ export class PvpInventoryComponent implements OnChanges {
     const text = this.addText();
     if (!text.trim()) return [];
     return text.split(',').map(s => s.trim()).filter(s => {
-      if (!s) return false;
+      if (!s || s.length < 3) return false;
       return POKEMON_NAMES.findIndex(n => n.toLowerCase() === s.toLowerCase()) === -1;
     });
   });
@@ -145,58 +129,11 @@ export class PvpInventoryComponent implements OnChanges {
     }, 50);
   }
 
-  onTextareaInput(val: string) {
-    this.addText.set(val);
-    this.dropdownOpen.set(true);
-    this.dropdownIndex.set(-1);
-  }
-
-  onTextareaBlur() {
-    setTimeout(() => {
-      this.dropdownOpen.set(false);
-      this.dropdownIndex.set(-1);
-    }, 150);
-  }
-
-  onTextareaFocus() {
-    if (this.activeToken().length >= 2) this.dropdownOpen.set(true);
-  }
-
-  onKeydown(event: KeyboardEvent) {
-    const results = this.searchResults();
-    if (!this.dropdownOpen() || results.length === 0) return;
-
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.dropdownIndex.set(Math.min(this.dropdownIndex() + 1, results.length - 1));
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      this.dropdownIndex.set(Math.max(this.dropdownIndex() - 1, -1));
-    } else if (event.key === 'Enter' || event.key === 'Tab') {
-      const idx = this.dropdownIndex();
-      if (idx >= 0 && results[idx] !== undefined) {
-        event.preventDefault();
-        this.selectSuggestion(results[idx]);
-      }
-    } else if (event.key === 'Escape') {
-      this.dropdownOpen.set(false);
-    }
-  }
-
-  selectSuggestion(dex: number) {
+  onSuggestionSelected(dex: number) {
     const name = this.getName(dex);
-    const current = this.addText();
-    const parts = current.split(',');
+    const parts = this.addText().split(',');
     parts[parts.length - 1] = name;
-    const next = parts.join(', ') + ', ';
-    this.addText.set(next);
-    this.dropdownOpen.set(false);
-    this.dropdownIndex.set(-1);
-    // Mover cursor al final
-    setTimeout(() => {
-      const el = this.addTextareaRef?.nativeElement;
-      if (el) { el.selectionStart = el.selectionEnd = next.length; el.focus(); }
-    }, 0);
+    this.addText.set(parts.join(', ') + ', ');
   }
 
   toggleLiga(liga: Liga) {
@@ -240,8 +177,6 @@ export class PvpInventoryComponent implements OnChanges {
 
     this.svc.bulkAdd(pairs);
     this.addText.set('');
-    // No resetear ligas -- persiste la seleccion; fallback a GL si quedara vacia
-    this.dropdownOpen.set(false);
   }
 
   remove(key: string) { this.svc.remove(key); }

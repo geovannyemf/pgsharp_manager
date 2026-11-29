@@ -41,37 +41,15 @@
       <!-- Textarea con autocomplete -->
       <div class="import-wrap">
         <div class="import-label">Lista de Pokemon</div>
-        <div class="textarea-wrap">
-          <textarea
-            #addTextarea
-            class="import-textarea"
-            [value]="addText()"
-            (input)="onTextareaInput($any($event.target).value)"
-            (blur)="onTextareaBlur()"
-            (focus)="onTextareaFocus()"
-            (keydown)="onKeydown($event)"
-            placeholder="Venusaur, Charizard, Blastoise&#10;Metagross, Tyranitar..."
-          ></textarea>
-
-          @if (dropdownOpen() && searchResults().length > 0) {
-            <div class="ac-dropdown">
-              @for (dex of searchResults(); track dex; let i = $index) {
-                <div
-                  class="ac-row"
-                  [class.active]="dropdownIndex() === i"
-                  (mousedown)="selectSuggestion(dex)"
-                >
-                  <span class="ac-name">{{ getName(dex) }}</span>
-                  <span class="ac-dex">#{{ dex }}</span>
-                </div>
-              }
-            </div>
-          }
-        </div>
-        <div class="import-hint">Separar por coma. Usa las flechas para navegar las sugerencias.</div>
+        <app-pokemon-textarea
+          placeholder="Venusaur, Charizard..."
+          [value]="addText()"
+          (valueChange)="addText.set($event)"
+          (suggestionSelected)="onSuggestionSelected($event)"
+        />
         @if (unrecognizedTokens().length > 0) {
           <div class="unrecognized-row">
-            @for (token of unrecognizedTokens(); track token) {
+            @for (token of unrecognizedTokens(); track $index) {
               <span class="unrecognized-chip">{{ token }} — No encontrado</span>
             }
           </div>

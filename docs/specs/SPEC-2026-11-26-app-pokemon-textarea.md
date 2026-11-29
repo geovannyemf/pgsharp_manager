@@ -18,10 +18,10 @@ evento de seleccion para que el padre aplique su propia logica de reemplazo.
 
 ## Decision de diseno
 
-El componente encapsula textarea + dropdown + keyboard nav + reemplazo de token.
+El componente encapsula textarea + dropdown + keyboard nav.
 Usa `split(/([,;\n])/)` como separador universal (superset de ambos consumidores).
-Emite `suggestionSelected(dex)` como notificacion opcional, pero el reemplazo
-del texto lo maneja internamente -- el padre no necesita intervenir.
+Emite `suggestionSelected(dex)` al padre; el padre es responsable del reemplazo
+del token en su propio handler -- el componente no toca el texto al seleccionar.
 
 ---
 
@@ -35,7 +35,7 @@ del texto lo maneja internamente -- el padre no necesita intervenir.
 **Resolucion:** el componente adopta `split(/([,;\n])/)` como comportamiento unico --
 es el superset que cubre ambos casos. `pvp-inventory` obtiene el mismo comportamiento
 sin perder compatibilidad (coma sigue funcionando igual).
-El reemplazo del token lo hace el componente internamente; ya no se expone como responsabilidad del padre.
+El reemplazo del token es responsabilidad del padre en su handler `(suggestionSelected)` -- el componente solo emite el dex seleccionado.
 
 ---
 
@@ -131,7 +131,7 @@ onSuggestionSelected(dex: number) {
 | `placeholder` | `input<string>` | `''` | Texto placeholder del textarea |
 | `value` | `input<string>` | `''` | Valor actual del textarea (controlado por el padre) |
 | `valueChange` | `output<string>` | -- | Emite el texto completo en cada cambio |
-| `suggestionSelected` | `output<number>` | -- | Emite dex id al seleccionar (opcional; el reemplazo ya ocurrio internamente) |
+| `suggestionSelected` | `output<number>` | -- | Emite dex id al seleccionar una sugerencia |
 
 ---
 

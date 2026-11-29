@@ -52,5 +52,5 @@ Los dos consumidores difieren solo en el separador de tokens: `split(',')` vs
 ## Notes
 
 - Story points 3 por el riesgo de `getName(dex)` -- pendiente confirmar si es funcion local o debe exponerse via servicio
-- El reemplazo del token lo hace el componente internamente; el padre recibe `suggestionSelected(dex)` como notificacion opcional
+- El reemplazo del token lo hace el padre en su handler `onSuggestionSelected(dex)`; el componente solo emite el dex (patron controlled component)
 - Spec: `docs/specs/SPEC-2026-11-26-app-pokemon-textarea.md`

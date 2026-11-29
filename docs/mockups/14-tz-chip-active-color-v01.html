@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.tz-chip.active -- Decision de color v01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* ================================================================
+   TOKENS -- extraidos de shared.css + styles.css del proyecto
+   ================================================================ */
+:root {
+  --bg:       #0a0c14;
+  --surface:  #111420;
+  --surface2: #181c2e;
+  --surface3: #1e2230;
+  --border:   #2a2f4a;
+  --border2:  #353a58;
+  --text:     #e8eaf6;
+  --muted:    #5c6385;
+  --gl:       #ff3d6b;
+  --ul:       #00e5ff;
+  --ml:       #c6a500;
+  --accent:   #ff3d6b;
+  --accent2:  #00e5ff;
+  --mono:     'Space Mono', 'Courier New', monospace;
+  color-scheme: dark;
+}
+
+/* -- Colores de las 4 propuestas + elegida -- */
+:root {
+  --opt1-bg:     rgba(124,95,245,.12);
+  --opt1-border: rgba(124,95,245,.45);
+  --opt2-bg:     rgba(167,139,250,.10);
+  --opt2-border: rgba(167,139,250,.40);
+  --opt3-bg:     rgba(99,91,255,.12);
+  --opt3-border: rgba(99,91,255,.42);
+  --opt4-bg:     rgba(192,38,211,.10);
+  --opt4-border: rgba(192,38,211,.38);
+  --opt5-bg:     rgba(0,230,118,.07);
+  --opt5-border: rgba(0,230,118,.50);
+  --opt5-text:   rgba(0,230,118,.90);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ================================================================
+   PAGE HEADER
+   ================================================================ */
+.page-header {
+  margin-bottom: 48px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.page-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.page-subtitle {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: .5px;
+  color: var(--muted);
+  opacity: .5;
+}
+
+/* ================================================================
+   SECTION WRAPPER
+   ================================================================ */
+.section {
+  margin-bottom: 56px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+}
+.section-num {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .4;
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section-note {
+  margin-top: 10px;
+  font-size: 9px;
+  letter-spacing: .3px;
+  color: var(--muted);
+  opacity: .4;
+  line-height: 1.6;
+}
+
+/* ================================================================
+   CHIP BASE
+   ================================================================ */
+.tz-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  transition: background .15s, border-color .15s, color .15s;
+  white-space: nowrap;
+}
+.tz-chip:hover {
+  color: var(--text);
+  border-color: var(--border2);
+}
+
+/* ---- active states por opcion ---- */
+.opt1 .tz-chip.active,
+.chip-preview.opt1 { background: var(--opt1-bg); border-color: var(--opt1-border); color: var(--text); }
+.opt2 .tz-chip.active,
+.chip-preview.opt2 { background: var(--opt2-bg); border-color: var(--opt2-border); color: var(--text); }
+.opt3 .tz-chip.active,
+.chip-preview.opt3 { background: var(--opt3-bg); border-color: var(--opt3-border); color: var(--text); }
+.opt4 .tz-chip.active,
+.chip-preview.opt4 { background: var(--opt4-bg); border-color: var(--opt4-border); color: var(--text); }
+.opt5 .tz-chip.active,
+.chip-preview.opt5 { background: var(--opt5-bg); border-color: var(--opt5-border); color: var(--opt5-text); }
+
+/* ---- Chips de colores reservados (seccion 01) ---- */
+.tz-chip.ref-red    { background: rgba(255,61,107,.12); border-color: rgba(255,61,107,.45); color: var(--text); }
+.tz-chip.ref-cyan   { background: rgba(0,229,255,.10);  border-color: rgba(0,229,255,.38);  color: var(--text); }
+.tz-chip.ref-gold   { background: rgba(198,165,0,.10);  border-color: rgba(198,165,0,.38);  color: var(--text); }
+.tz-chip.ref-green  { background: rgba(0,229,160,.12);  border-color: rgba(0,229,160,.40);  color: var(--text); }
+.tz-chip.ref-white  { background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.25); color: var(--text); }
+.tz-chip.ref-indigo { background: rgba(66,133,244,.12); border-color: rgba(66,133,244,.40); color: var(--text); }
+
+/* ================================================================
+   TB-LG-PILL (liga pills en Filtrar -- no cambian)
+   ================================================================ */
+.tb-lg-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: default;
+}
+.tb-lg-pill.gl { background: rgba(255,61,107,.14); border: 1px solid rgba(255,61,107,.45); color: var(--gl); }
+.tb-lg-pill.ul { background: rgba(0,229,255,.10);  border: 1px solid rgba(0,229,255,.35);  color: var(--ul); }
+.tb-lg-pill.ml { background: rgba(198,165,0,.12);  border: 1px solid rgba(198,165,0,.40);  color: var(--ml); }
+
+/* ================================================================
+   TOOLBAR (app-toolbar simulado)
+   ================================================================ */
+.app-toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 480px;
+}
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tb-group-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .4;
+  min-width: 44px;
+  flex-shrink: 0;
+}
+
+/* ================================================================
+   PROPOSAL CARD
+   ================================================================ */
+.proposal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  max-width: 540px;
+  position: relative;
+}
+.proposal-card.highlighted {
+  border-color: rgba(124,95,245,.35);
+}
+.proposal-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.proposal-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.badge-rec {
+  display: inline-block;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(124,95,245,.9);
+  background: rgba(124,95,245,.12);
+  border: 1px solid rgba(124,95,245,.35);
+  border-radius: 4px;
+  padding: 2px 7px;
+  margin-bottom: 14px;
+}
+.proposal-ref {
+  margin-top: 12px;
+  font-size: 8px;
+  letter-spacing: .3px;
+  color: var(--muted);
+  opacity: .45;
+}
+
+/* ================================================================
+   SECCION 01 -- colores reservados
+   ================================================================ */
+.reserved-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.reserved-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.reserved-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .35;
+  min-width: 100px;
+}
+.reserved-reason {
+  font-size: 8px;
+  letter-spacing: .3px;
+  color: var(--muted);
+  opacity: .35;
+}
+.row-divider {
+  width: 100%;
+  height: 1px;
+  background: color-mix(in srgb, var(--border) 40%, transparent);
+  margin: 4px 0;
+}
+
+/* ================================================================
+   SECCION 03 -- grid 2x2
+   ================================================================ */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 480px;
+}
+.compare-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.compare-cell-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .5;
+}
+.chip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chip-state-label {
+  font-size: 7px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .4;
+  min-width: 40px;
+}
+/* preview chips en compare: sin clase .opt*, estilos directos */
+.chip-preview {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ================================================================
+   SECCION 04 -- tabla industria
+   ================================================================ */
+.industry-table {
+  width: 100%;
+  max-width: 600px;
+  border-collapse: collapse;
+}
+.industry-table th,
+.industry-table td {
+  padding: 9px 12px;
+  font-size: 9px;
+  letter-spacing: .4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+.industry-table th {
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: .5;
+  padding-bottom: 8px;
+}
+.industry-table td {
+  color: var(--text);
+  opacity: .75;
+  line-height: 1.6;
+}
+.industry-table td.app-name {
+  color: var(--muted);
+  opacity: .6;
+  font-weight: 700;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-title">tz-chip.active -- Decision de color</div>
+  <div class="page-subtitle">mockup v01 &middot; 4 propuestas &middot; seleccionar la opcion definitiva</div>
+</div>
+
+<!-- ================================================================
+     SECCION 01 -- COLORES RESERVADOS
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">Colores reservados -- NO usar para .active</span>
+  </div>
+
+  <div class="reserved-grid">
+    <div class="reserved-row">
+      <span class="reserved-label">Semanticos:</span>
+      <span class="tz-chip ref-red">GL -- Rojo</span>
+      <span class="tz-chip ref-cyan">UL -- Cyan</span>
+      <span class="tz-chip ref-gold">ML -- Dorado</span>
+    </div>
+    <div class="reserved-row" style="margin-left: 110px; margin-top: -6px;">
+      <span class="reserved-reason">Colores de liga. Chip activo usaria el mismo color que "pertenece a GL/UL/ML".</span>
+    </div>
+
+    <div class="row-divider"></div>
+
+    <div class="reserved-row">
+      <span class="reserved-label">Descartados:</span>
+      <span class="tz-chip ref-green">Verde (bug actual)</span>
+      <span class="reserved-reason">-- confunde con exito / "go"</span>
+    </div>
+    <div class="reserved-row">
+      <span class="reserved-label"></span>
+      <span class="tz-chip ref-white">Soft White</span>
+      <span class="reserved-reason">-- se lee como deshabilitado</span>
+    </div>
+    <div class="reserved-row">
+      <span class="reserved-label"></span>
+      <span class="tz-chip ref-indigo">Indigo puro</span>
+      <span class="reserved-reason">-- colisiona con --accent2 cyan en dark</span>
+    </div>
+  </div>
+
+  <div class="section-note">
+    Los 3 tokens de liga (--gl / --ul / --ml) son intocables.<br>
+    Los 3 descartados generan confusion semantica o de estado.
+  </div>
+</div>
+
+<!-- ================================================================
+     SECCION 02 -- LAS 4 PROPUESTAS
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">Las 4 propuestas -- contexto real</span>
+  </div>
+  <div class="section-note" style="margin-top:0; margin-bottom: 20px;">
+    Haz click en cualquier chip para activarlo / desactivarlo. Cada toolbar es independiente.
+  </div>
+
+  <!-- OPCION 1 -- Violet -->
+  <div class="proposal-card highlighted opt1" id="card1">
+    <div class="proposal-label">Opcion 1</div>
+    <div class="proposal-name">Violet</div>
+    <span class="badge-rec">RECOMENDADO</span>
+
+    <div class="app-toolbar">
+      <!-- Agrupar -->
+      <div class="tb-group">
+        <span class="tb-group-label">Agrupar</span>
+        <button class="tz-chip active" onclick="toggleChip(this)">Liga</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dist.</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Pokemon</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Nivel</button>
+      </div>
+      <!-- Ordenar -->
+      <div class="tb-group">
+        <span class="tb-group-label">Ordenar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Nombre</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">KM</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dex</button>
+        <button class="tz-chip" onclick="toggleChip(this)">IVs</button>
+      </div>
+      <!-- Filtrar -->
+      <div class="tb-group">
+        <span class="tb-group-label">Filtrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">- INV</button>
+        <span class="tb-lg-pill gl">GL</span>
+        <span class="tb-lg-pill ul">UL</span>
+        <span class="tb-lg-pill ml">ML</span>
+      </div>
+      <!-- Nombrar -->
+      <div class="tb-group">
+        <span class="tb-group-label">Nombrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Corto</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con km</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Completo</button>
+      </div>
+    </div>
+
+    <div class="proposal-ref">
+      Usado en: Linear (issue labels), Figma (layer selection), Raycast (command active)
+    </div>
+  </div>
+
+  <!-- OPCION 2 -- Lavender -->
+  <div class="proposal-card opt2" id="card2">
+    <div class="proposal-label">Opcion 2</div>
+    <div class="proposal-name">Lavender</div>
+
+    <div class="app-toolbar">
+      <div class="tb-group">
+        <span class="tb-group-label">Agrupar</span>
+        <button class="tz-chip active" onclick="toggleChip(this)">Liga</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dist.</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Pokemon</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Nivel</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Ordenar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Nombre</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">KM</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dex</button>
+        <button class="tz-chip" onclick="toggleChip(this)">IVs</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Filtrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">- INV</button>
+        <span class="tb-lg-pill gl">GL</span>
+        <span class="tb-lg-pill ul">UL</span>
+        <span class="tb-lg-pill ml">ML</span>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Nombrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Corto</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con km</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Completo</button>
+      </div>
+    </div>
+
+    <div class="proposal-ref">
+      Usado en: GitHub dark (label badges), Notion (highlight subtle), Obsidian (tag active)
+    </div>
+  </div>
+
+  <!-- OPCION 3 -- Electric Indigo -->
+  <div class="proposal-card opt3" id="card3">
+    <div class="proposal-label">Opcion 3</div>
+    <div class="proposal-name">Electric Indigo</div>
+
+    <div class="app-toolbar">
+      <div class="tb-group">
+        <span class="tb-group-label">Agrupar</span>
+        <button class="tz-chip active" onclick="toggleChip(this)">Liga</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dist.</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Pokemon</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Nivel</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Ordenar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Nombre</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">KM</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dex</button>
+        <button class="tz-chip" onclick="toggleChip(this)">IVs</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Filtrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">- INV</button>
+        <span class="tb-lg-pill gl">GL</span>
+        <span class="tb-lg-pill ul">UL</span>
+        <span class="tb-lg-pill ml">ML</span>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Nombrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Corto</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con km</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Completo</button>
+      </div>
+    </div>
+
+    <div class="proposal-ref">
+      Usado en: VS Code (tab active), Vercel dark (button primary outline)
+    </div>
+  </div>
+
+  <!-- OPCION 4 -- Deep Fuchsia -->
+  <div class="proposal-card opt4" id="card4">
+    <div class="proposal-label">Opcion 4</div>
+    <div class="proposal-name">Deep Fuchsia</div>
+
+    <div class="app-toolbar">
+      <div class="tb-group">
+        <span class="tb-group-label">Agrupar</span>
+        <button class="tz-chip active" onclick="toggleChip(this)">Liga</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dist.</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Pokemon</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Nivel</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Ordenar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Nombre</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">KM</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dex</button>
+        <button class="tz-chip" onclick="toggleChip(this)">IVs</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Filtrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">- INV</button>
+        <span class="tb-lg-pill gl">GL</span>
+        <span class="tb-lg-pill ul">UL</span>
+        <span class="tb-lg-pill ml">ML</span>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Nombrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Corto</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con km</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Completo</button>
+      </div>
+    </div>
+
+    <div class="proposal-ref">
+      Usado en: Stripe dark (secondary badge), Tailwind UI dark (badge purple)
+    </div>
+  </div>
+
+  <!-- OPCION ELEGIDA -- Verde con borde -->
+  <div class="proposal-card highlighted opt5" id="card5" style="border-color:rgba(0,229,160,.5); box-shadow:0 0 0 2px rgba(0,229,160,.15);">
+    <div class="proposal-label">Opcion elegida</div>
+    <div class="proposal-name">Verde actual + borde</div>
+    <span class="badge-rec" style="background:rgba(0,229,160,.15);color:rgba(0,229,160,.95);border-color:rgba(0,229,160,.4);">ELEGIDO</span>
+
+    <div class="app-toolbar">
+      <div class="tb-group">
+        <span class="tb-group-label">Agrupar</span>
+        <button class="tz-chip active" onclick="toggleChip(this)">Liga</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dist.</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Pokemon</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Nivel</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Ordenar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Nombre</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">KM</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Dex</button>
+        <button class="tz-chip" onclick="toggleChip(this)">IVs</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Filtrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">- INV</button>
+        <span class="tb-lg-pill gl">GL</span>
+        <span class="tb-lg-pill ul">UL</span>
+        <span class="tb-lg-pill ml">ML</span>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Nombrar</span>
+        <button class="tz-chip" onclick="toggleChip(this)">Corto</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con rank</button>
+        <button class="tz-chip" onclick="toggleChip(this)">Con km</button>
+        <button class="tz-chip active" onclick="toggleChip(this)">Completo</button>
+      </div>
+    </div>
+
+    <div class="proposal-ref">
+      Usa --success (#00e676) = mismo verde de inv-chip.inv-owned y botones INV de la tabla.<br>
+      Fix: shared.css L174 -- cambiar rgba(0,229,160,...) por rgba(0,230,118,...) + agregar border-color.
+    </div>
+  </div>
+
+  <div class="section-note">
+    Los tb-lg-pill de GL / UL / ML mantienen su color de liga -- ese comportamiento no cambia con esta decision.<br>
+    Solo los .tz-chip (Agrupar, Ordenar, Nombrar y "- INV" en Filtrar) adoptan el color elegido.
+  </div>
+</div>
+
+<!-- ================================================================
+     SECCION 03 -- COMPARACION SIDE-BY-SIDE
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">Comparacion rapida -- activo vs inactivo</span>
+  </div>
+
+  <div class="compare-grid">
+    <!-- Violet -->
+    <div class="compare-cell">
+      <div class="compare-cell-label">1 &mdash; Violet</div>
+      <div class="chip-row">
+        <span class="chip-state-label">inactivo</span>
+        <span class="tz-chip">Rank</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip-state-label">activo</span>
+        <span class="chip-preview opt1">Rank</span>
+      </div>
+    </div>
+
+    <!-- Lavender -->
+    <div class="compare-cell">
+      <div class="compare-cell-label">2 &mdash; Lavender</div>
+      <div class="chip-row">
+        <span class="chip-state-label">inactivo</span>
+        <span class="tz-chip">Rank</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip-state-label">activo</span>
+        <span class="chip-preview opt2">Rank</span>
+      </div>
+    </div>
+
+    <!-- Electric Indigo -->
+    <div class="compare-cell">
+      <div class="compare-cell-label">3 &mdash; Electric Indigo</div>
+      <div class="chip-row">
+        <span class="chip-state-label">inactivo</span>
+        <span class="tz-chip">Rank</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip-state-label">activo</span>
+        <span class="chip-preview opt3">Rank</span>
+      </div>
+    </div>
+
+    <!-- Deep Fuchsia -->
+    <div class="compare-cell">
+      <div class="compare-cell-label">4 &mdash; Deep Fuchsia</div>
+      <div class="chip-row">
+        <span class="chip-state-label">inactivo</span>
+        <span class="tz-chip">Rank</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip-state-label">activo</span>
+        <span class="chip-preview opt4">Rank</span>
+      </div>
+    </div>
+  </div>
+
+    <!-- Verde elegido -->
+    <div class="compare-cell" style="border-color:rgba(0,229,160,.4);">
+      <div class="compare-cell-label" style="color:rgba(0,229,160,.7);">ELEGIDO &mdash; Verde + borde</div>
+      <div class="chip-row">
+        <span class="chip-state-label">inactivo</span>
+        <span class="tz-chip">Rank</span>
+      </div>
+      <div class="chip-row">
+        <span class="chip-state-label">activo</span>
+        <span class="chip-preview opt5">Rank</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-note">
+    Mismo chip "Rank" en los 5 casos. Solo cambia el color de .active.
+  </div>
+</div>
+
+<!-- ================================================================
+     SECCION 04 -- CONTEXTO DE INDUSTRIA
+     ================================================================ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">Patron de industria -- chip activo neutro en dark</span>
+  </div>
+
+  <table class="industry-table">
+    <thead>
+      <tr>
+        <th>App</th>
+        <th>Color chip activo</th>
+        <th>Razon</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="app-name">Material Design 3</td>
+        <td>Surface Variant + Primary tint (purple/violet)</td>
+        <td>Separacion semantica: colores de accion = azul/purpura, colores de estado = verde/rojo</td>
+      </tr>
+      <tr>
+        <td class="app-name">GitHub dark</td>
+        <td>rgba(130,80,255,.20) + border purple</td>
+        <td>Labels y filtros activos usan purple para no colisionar con status (green=open, red=closed)</td>
+      </tr>
+      <tr>
+        <td class="app-name">Linear</td>
+        <td>rgba(124,95,245,.15) -- exactly opt1</td>
+        <td>Filtros y vistas activas. Violet es el color de marca, reservado para "seleccion UI"</td>
+      </tr>
+      <tr>
+        <td class="app-name">Figma</td>
+        <td>rgba(148,89,246,.18) border + text blanco</td>
+        <td>Layers seleccionados, chips de filter en dark mode. Nunca usa color de accion directa</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-note">
+    Patron comun: purple/violet para "seleccion neutral" porque no colisiona con colores semanticos (rojo=error, verde=ok, amarillo=warning, cyan=info).<br>
+    Opcion 1 (Violet) es el patron mas frecuente en apps dark de productividad.
+  </div>
+</div>
+
+<script>
+function toggleChip(chip) {
+  chip.classList.toggle('active');
+}
+</script>
+
+</body>
+</html>

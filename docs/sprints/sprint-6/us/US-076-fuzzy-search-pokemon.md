@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** US-075
 
 ---
@@ -26,12 +26,12 @@ cae en `notfound` sin ofrecer "quisiste decir?".
 
 ## Acceptance Criteria
 
-- [ ] AC-01: `fuzzySearchPokemon("Charnander")` retorna `[dex_charmander]`
-- [ ] AC-02: `fuzzySearchPokemon("Bulbazaur")` retorna `[dex_bulbasaur]`
-- [ ] AC-03: `fuzzySearchPokemon("zzzzz")` retorna `[]`
-- [ ] AC-04: `searchPokemon` (autocomplete) no cambia -- sigue usando `includes()` unicamente
-- [ ] AC-05: Sin dependencias npm nuevas
-- [ ] AC-06: `parseImportText` muestra "quisiste decir?" para typos de 1-3 chars
+- [x] AC-01: `fuzzySearchPokemon("Charnander")` retorna `[dex_charmander]`
+- [x] AC-02: `fuzzySearchPokemon("Bulbazaur")` retorna `[dex_bulbasaur]`
+- [x] AC-03: `fuzzySearchPokemon("zzzzz")` retorna `[]`
+- [x] AC-04: `searchPokemon` (autocomplete) no cambia -- sigue usando `includes()` unicamente
+- [x] AC-05: Sin dependencias npm nuevas
+- [x] AC-06: `parseImportText` muestra "quisiste decir?" para typos de 1-3 chars
 
 ---
 

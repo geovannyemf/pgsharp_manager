@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 3
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -27,15 +27,15 @@ Los dos consumidores difieren solo en el separador de tokens: `split(',')` vs
 
 ## Acceptance Criteria
 
-- [ ] AC-01: Componente standalone en `src/app/shared/pokemon-textarea/pokemon-textarea.component.ts`
-- [ ] AC-02: Selector `app-pokemon-textarea` con inputs `placeholder`, `value` y outputs `valueChange`, `suggestionSelected`
-- [ ] AC-03: Separador `split(/([,;\n])/)` unificado para ambos consumidores
-- [ ] AC-04: Keyboard nav (ArrowUp/Down, Enter, Tab, Escape) funcional
-- [ ] AC-05: Cursor al final del texto tras seleccion (`setSelectionRange`)
-- [ ] AC-06: `pvp-inventory` migrado
-- [ ] AC-07: `manual-search` migrado
-- [ ] AC-08: Logica duplicada (`onTextareaInput`, `onTextareaBlur`, `onTextareaFocus`, `onKeydown`) eliminada de ambos consumidores origen
-- [ ] AC-09: Confirmar acceso a `getName(dex)` via servicio compartido antes de implementar
+- [x] AC-01: Componente standalone en `src/app/shared/pokemon-textarea/pokemon-textarea.component.ts`
+- [x] AC-02: Selector `app-pokemon-textarea` con inputs `placeholder`, `value` y outputs `valueChange`, `suggestionSelected`
+- [x] AC-03: Separador `split(/([,;\n])/)` unificado para ambos consumidores
+- [x] AC-04: Keyboard nav (ArrowUp/Down, Enter, Tab, Escape) funcional
+- [x] AC-05: Cursor al final del texto tras seleccion (`setSelectionRange`)
+- [x] AC-06: `pvp-inventory` migrado
+- [x] AC-07: `manual-search` migrado
+- [x] AC-08: Logica duplicada (`onTextareaInput`, `onTextareaBlur`, `onTextareaFocus`, `onKeydown`) eliminada de ambos consumidores origen
+- [x] AC-09: `getName(dex)` es funcion local en cada consumidor -- no requiere servicio compartido
 
 ---
 

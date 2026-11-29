@@ -109,14 +109,39 @@ export const POKEMON_NAMES = [
   'Raging-Bolt', 'Iron-Boulder', 'Iron-Crown', 'Terapagos', 'Pecharunt',
 ];
 
+function levenshtein(a: string, b: string): number {
+  const m = a.length, n = b.length;
+  const dp: number[] = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const tmp = dp[j];
+      dp[j] = a[i-1] === b[j-1] ? prev : 1 + Math.min(prev, dp[j], dp[j-1]);
+      prev = tmp;
+    }
+  }
+  return dp[n];
+}
+
 export function searchPokemon(query: string): number[] {
   const q = query.toLowerCase().trim();
   if (!q) return [];
   const results: number[] = [];
   for (let i = 0; i < POKEMON_NAMES.length; i++) {
-    if (POKEMON_NAMES[i].toLowerCase().includes(q)) {
-      results.push(i + 1); // dex number = index + 1
-    }
+    if (POKEMON_NAMES[i].toLowerCase().includes(q)) results.push(i + 1);
   }
   return results;
+}
+
+export function fuzzySearchPokemon(query: string): number[] {
+  const q = query.toLowerCase().trim();
+  if (!q) return [];
+  const threshold = q.length <= 8 ? 2 : 3;
+  const fuzzy: { dex: number; dist: number }[] = [];
+  for (let i = 0; i < POKEMON_NAMES.length; i++) {
+    const dist = levenshtein(q, POKEMON_NAMES[i].toLowerCase());
+    if (dist <= threshold) fuzzy.push({ dex: i + 1, dist });
+  }
+  return fuzzy.sort((a, b) => a.dist - b.dist).map(f => f.dex);
 }

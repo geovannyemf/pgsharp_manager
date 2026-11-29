@@ -1,8 +1,8 @@
-import { Component, inject, signal, computed, untracked, effect, ViewChild, ElementRef, AfterViewInit, Output, EventEmitter } from '@angular/core';
+import { Component, inject, signal, computed, untracked, effect, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { POKEMON_NAMES, searchPokemon } from '../../data/pokemon.data';
+import { POKEMON_NAMES, searchPokemon, fuzzySearchPokemon } from '../../data/pokemon.data';
 import { PvpManualSearchService, ManualFeed } from '../../services/pvp-generator/pvp-manual-search.service';
 import { PvpInventoryService, Liga, InventoryEntry } from '../../services/pvp-generator/pvp-inventory.service';
 import { PvpInvPopupService } from '../../services/pvp-generator/pvp-inv-popup.service';
@@ -13,6 +13,7 @@ import { ModalComponent } from '../../shared/modal.component';
 import { buildFeedRows, NivelMode as NivelModeService, NIVEL_SUFFIX, applyFormat, applyFormatGrouped, feedId, FeedFormat, discriminantPrefixes } from '../../services/pvp-generator/pvp-exporter.service';
 import { SortField, GroupCriterion, GroupBlock } from '../../models/pvp-generator/pvp-sort.types';
 import { StatsBarComponent } from '../../shared/stats-bar/stats-bar.component';
+import { PokemonTextareaComponent } from '../../shared/pokemon-textarea/pokemon-textarea.component';
 
 interface ParsedItem {
   raw: string;
@@ -37,7 +38,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
 @Component({
   selector: 'app-manual-search',
   standalone: true,
-  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent],
+  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent, PokemonTextareaComponent],
   styleUrls: ['./shared.css'],
   styles: [`
     .manual-search { display: flex; flex-direction: column; gap: 16px; }
@@ -872,33 +873,12 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       <!-- Panel: Importar lista batch -->
       <div class="import-panel">
           <div class="import-label">Lista de Pokemon</div>
-          <div class="textarea-wrap" style="position:relative;">
-            <textarea
-              #importTextarea
-              class="import-textarea"
-              [value]="importText()"
-              (input)="onImportInput($any($event.target).value)"
-              (blur)="onImportBlur()"
-              (focus)="onImportFocus()"
-              (keydown)="onImportKeydown($event)"
-              placeholder="Venusaur, Charizard, Blastoise&#10;Meganium, Typhlosion, Feraligatr"
-            ></textarea>
-            @if (importDropdownOpen() && importSuggestions().length > 0) {
-              <div class="ac-dropdown">
-                @for (dex of importSuggestions(); track dex; let i = $index) {
-                  <div
-                    class="ac-row"
-                    [class.active]="importDropdownIndex() === i"
-                    (mousedown)="selectImportSuggestion(dex)"
-                  >
-                    <span class="ac-name">{{ getName(dex) }}</span>
-                    <span class="ac-dex">#{{ dex }}</span>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-          <div class="import-hint">Separar por coma, salto de linea o punto y coma</div>
+          <app-pokemon-textarea
+            placeholder="Venusaur, Charizard, Blastoise"
+            [value]="importText()"
+            (valueChange)="importText.set($event)"
+            (suggestionSelected)="onSuggestionSelected($event)"
+          />
           <button class="btn-analyze" (click)="parseImportText()" [disabled]="!importText().trim()">
             Analizar lista
           </button>
@@ -1594,7 +1574,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
     }
   `,
 })
-export class ManualSearchComponent implements AfterViewInit {
+export class ManualSearchComponent {
   @Output() openInventoryTab = new EventEmitter<string>();
 
   private readonly manualSearch = inject(PvpManualSearchService);
@@ -1604,8 +1584,6 @@ export class ManualSearchComponent implements AfterViewInit {
   readonly inventorySvc = inject(PvpInventoryService);
   readonly invPopup = inject(PvpInvPopupService);
   private readonly router = inject(Router);
-
-  @ViewChild('importTextarea') importTextareaRef?: ElementRef<HTMLTextAreaElement>;
 
   feedFormat = signal<FeedFormat>('full');
   readonly formatOpts: { value: FeedFormat; label: string }[] = [
@@ -1744,19 +1722,6 @@ export class ManualSearchComponent implements AfterViewInit {
 
 
   importText = signal('');
-  importDropdownOpen = signal(false);
-  importDropdownIndex = signal(-1);
-
-  readonly importActiveToken = computed(() => {
-    const parts = this.importText().split(/[,;\n]/);
-    return parts[parts.length - 1].trim();
-  });
-
-  readonly importSuggestions = computed(() => {
-    const token = this.importActiveToken();
-    if (token.length < 2) return [];
-    return searchPokemon(token).slice(0, 8);
-  });
 
   parsedItems = signal<ParsedItem[]>([]);
   batchProgress = signal<BatchItemState[]>([]);
@@ -1784,57 +1749,11 @@ export class ManualSearchComponent implements AfterViewInit {
     return applyFormat(gf.pokemonName, gf.league, gf.rank, row.dist, fmt) + suffix;
   }
 
-  ngAfterViewInit() {
-    setTimeout(() => this.importTextareaRef?.nativeElement.focus(), 0);
-  }
-
-  onImportInput(val: string) {
-    this.importText.set(val);
-    this.importDropdownOpen.set(true);
-    this.importDropdownIndex.set(-1);
-  }
-
-  onImportBlur() {
-    setTimeout(() => {
-      this.importDropdownOpen.set(false);
-      this.importDropdownIndex.set(-1);
-    }, 150);
-  }
-
-  onImportFocus() {
-    if (this.importActiveToken().length >= 2) this.importDropdownOpen.set(true);
-  }
-
-  onImportKeydown(event: KeyboardEvent) {
-    const results = this.importSuggestions();
-    if (!this.importDropdownOpen() || results.length === 0) return;
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.importDropdownIndex.set(Math.min(this.importDropdownIndex() + 1, results.length - 1));
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      this.importDropdownIndex.set(Math.max(this.importDropdownIndex() - 1, -1));
-    } else if ((event.key === 'Enter' || event.key === 'Tab') && this.importDropdownIndex() >= 0) {
-      event.preventDefault();
-      this.selectImportSuggestion(results[this.importDropdownIndex()]);
-    } else if (event.key === 'Escape') {
-      this.importDropdownOpen.set(false);
-    }
-  }
-
-  selectImportSuggestion(dex: number) {
+  onSuggestionSelected(dex: number) {
     const name = this.getName(dex);
-    const current = this.importText();
-    const segments = current.split(/([,;\n])/);
+    const segments = this.importText().split(/([,;\n])/);
     segments[segments.length - 1] = name;
-    const next = segments.join('') + ', ';
-    this.importText.set(next);
-    this.importDropdownOpen.set(false);
-    this.importDropdownIndex.set(-1);
-    setTimeout(() => {
-      const el = this.importTextareaRef?.nativeElement;
-      if (el) { el.selectionStart = el.selectionEnd = next.length; el.focus(); }
-    }, 0);
+    this.importText.set(segments.join('') + ', ');
   }
 
   openDetail(row: FeedRow) {
@@ -1878,7 +1797,7 @@ export class ManualSearchComponent implements AfterViewInit {
       if (exactIdx !== -1) {
         return { raw, status: 'ok' as const, dex: exactIdx + 1, suggestions: [], selectedDex: exactIdx + 1 };
       }
-      const suggestions = searchPokemon(raw).slice(0, 5);
+      const suggestions = fuzzySearchPokemon(raw).slice(0, 5);
       if (suggestions.length > 0) {
         return { raw, status: 'suggest' as const, dex: null, suggestions, selectedDex: suggestions[0] };
       }

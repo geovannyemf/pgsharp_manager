@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -26,13 +26,13 @@ requiere modificar 3 archivos.
 
 ## Acceptance Criteria
 
-- [ ] AC-01: Componente standalone en `src/app/shared/filter-chips/filter-chips.component.ts`
-- [ ] AC-02: Selector `app-filter-chips` con inputs `variant`, `options`, `selected` y output `toggle`
-- [ ] AC-03: `manual-search` migrado (dist, nivel, liga)
-- [ ] AC-04: `options-form` migrado (dist, nivel)
-- [ ] AC-05: `pvp-inventory` migrado (liga)
-- [ ] AC-06: `distanceOptions`, `toggleDistance()`, `hasDistance()` eliminados de los archivos origen
-- [ ] AC-07: Comportamiento identico al actual en los 3 consumidores
+- [x] AC-01: Componente standalone en `src/app/shared/filter-chips/filter-chips.component.ts`
+- [x] AC-02: Selector `app-filter-chips` con inputs `variant`, `options`, `selected` y output `toggle`
+- [x] AC-03: `manual-search` migrado (dist, nivel, liga)
+- [x] AC-04: `options-form` migrado (dist, nivel)
+- [x] AC-05: `pvp-inventory` migrado (liga)
+- [x] AC-06: `distanceOptions`, `toggleDistance()`, `hasDistance()` eliminados de los archivos origen
+- [x] AC-07: Comportamiento identico al actual en los 3 consumidores
 
 ---
 

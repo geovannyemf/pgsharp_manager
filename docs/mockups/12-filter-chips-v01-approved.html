@@ -191,19 +191,14 @@ body {
 .pill-ul[aria-pressed="true"] .pill-check,
 .pill-ml[aria-pressed="true"] .pill-check { opacity: 1; }
 
-/* liga dot */
-.liga-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  transition: opacity .14s;
-}
-.liga-dot-gl { background: var(--liga-gl); }
-.liga-dot-ul { background: var(--liga-ul); }
-.liga-dot-ml { background: var(--liga-ml); }
-
-.pill[aria-pressed="false"] .liga-dot { opacity: .3; }
+/* liga icon */
+.pill-icon svg { width: 10px; height: 10px; flex-shrink: 0; transition: opacity .14s; }
+.pill-gl[aria-pressed="false"] .pill-icon svg,
+.pill-ul[aria-pressed="false"] .pill-icon svg,
+.pill-ml[aria-pressed="false"] .pill-icon svg { opacity: .3; }
+.pill-gl[aria-pressed="true"] .pill-icon svg { stroke: var(--liga-gl); opacity: 1; }
+.pill-ul[aria-pressed="true"] .pill-icon svg { stroke: var(--liga-ul); opacity: 1; }
+.pill-ml[aria-pressed="true"] .pill-icon svg { stroke: var(--liga-ml); opacity: 1; }
 
 /* ---- dev note ---- */
 .dev-note {
@@ -230,7 +225,7 @@ body {
       <button class="pill pill-gl" aria-pressed="true"
               tabindex="0" data-group="liga" data-value="GL">
         <span class="pill-icon" aria-hidden="true">
-          <span class="liga-dot liga-dot-gl"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </span>
         <span>GL</span>
         <span class="pill-check" aria-hidden="true">
@@ -245,7 +240,7 @@ body {
       <button class="pill pill-ul" aria-pressed="false"
               tabindex="0" data-group="liga" data-value="UL">
         <span class="pill-icon" aria-hidden="true">
-          <span class="liga-dot liga-dot-ul"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         </span>
         <span>UL</span>
         <span class="pill-check" aria-hidden="true">
@@ -260,7 +255,7 @@ body {
       <button class="pill pill-ml" aria-pressed="false"
               tabindex="0" data-group="liga" data-value="ML">
         <span class="pill-icon" aria-hidden="true">
-          <span class="liga-dot liga-dot-ml"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></svg>
         </span>
         <span>ML</span>
         <span class="pill-check" aria-hidden="true">

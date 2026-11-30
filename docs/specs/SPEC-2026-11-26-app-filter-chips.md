@@ -154,18 +154,19 @@ Reutiliza clases existentes de `shared.css` — no agrega tokens nuevos:
 | `toggleDistance()` | `manual-search.component.ts` L1849, `options-form.component.ts` L41 |
 | `hasDistance()` | `manual-search.component.ts` L1845 |
 | Pills liga duplicadas | `manual-search.component.ts` L793-842, `pvp-inventory.component.ts` |
+| `LIGAS = ['GL','UL','ML']` local | `pvp-inventory.component.ts` L14 |
 
 ---
 
 ## Criterios de aceptacion
 
-- [ ] AC-01: Componente standalone en `src/app/shared/filter-chips/filter-chips.component.ts`
-- [ ] AC-02: Selector `app-filter-chips`, standalone, sin NgModule
-- [ ] AC-03: `manual-search` migrado — pills dist, nivel, liga usan `app-filter-chips`
-- [ ] AC-04: `options-form` migrado — pills dist, nivel usan `app-filter-chips`
-- [ ] AC-05: `pvp-inventory` migrado — pills liga usan `app-filter-chips`
-- [ ] AC-06: `distanceOptions`, `toggleDistance()`, `hasDistance()` eliminados de los archivos origen
-- [ ] AC-07: Comportamiento identico al actual en los 3 consumidores
+- [x] AC-01: Componente standalone en `src/app/shared/filter-chips/filter-chips.component.ts`
+- [x] AC-02: Selector `app-filter-chips`, standalone, sin NgModule
+- [x] AC-03: `manual-search` migrado — pills dist, nivel, liga usan `app-filter-chips`
+- [x] AC-04: `options-form` migrado — pills dist, nivel usan `app-filter-chips`
+- [x] AC-05: `pvp-inventory` migrado — pills liga usan `app-filter-chips`
+- [x] AC-06: `distanceOptions`, `toggleDistance()`, `hasDistance()` eliminados de los archivos origen
+- [x] AC-07: Comportamiento identico al actual en los 3 consumidores
 
 ---
 
@@ -181,4 +182,5 @@ Reutiliza clases existentes de `shared.css` — no agrega tokens nuevos:
 
 ## Pendiente antes de implementar
 
-- [ ] Verificar si `pvp-inventory` usa las mismas opciones de liga o las define localmente
+- [x] Verificar si `pvp-inventory` usa las mismas opciones de liga o las define localmente
+  - Resultado: define `LIGAS: Liga[] = ['GL','UL','ML']` localmente en L14 -- se elimina al migrar

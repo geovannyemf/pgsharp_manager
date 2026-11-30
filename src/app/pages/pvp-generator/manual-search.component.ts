@@ -14,6 +14,7 @@ import { buildFeedRows, NivelMode as NivelModeService, NIVEL_SUFFIX, applyFormat
 import { SortField, GroupCriterion, GroupBlock } from '../../models/pvp-generator/pvp-sort.types';
 import { StatsBarComponent } from '../../shared/stats-bar/stats-bar.component';
 import { PokemonTextareaComponent } from '../../shared/pokemon-textarea/pokemon-textarea.component';
+import { FilterChipsComponent } from '../../shared/filter-chips/filter-chips.component';
 
 interface ParsedItem {
   raw: string;
@@ -38,7 +39,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
 @Component({
   selector: 'app-manual-search',
   standalone: true,
-  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent, PokemonTextareaComponent],
+  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent, PokemonTextareaComponent, FilterChipsComponent],
   styleUrls: ['./shared.css'],
   styles: [`
     .manual-search { display: flex; flex-direction: column; gap: 16px; }
@@ -793,58 +794,36 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
         <div class="config-row">
           <span class="config-row-label">Liga</span>
           <div class="league-chips">
-            <!-- GL -->
-            <span class="pill" [class.pill-gl]="true" [class.pill-on]="activeLeagues().has('GL')" [class.pill-inactive]="!activeLeagues().has('GL')" (click)="toggleLeague('GL')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              GL
-              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <!-- UL -->
-            <span class="pill" [class.pill-ul]="true" [class.pill-on]="activeLeagues().has('UL')" [class.pill-inactive]="!activeLeagues().has('UL')" (click)="toggleLeague('UL')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              UL
-              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <!-- ML -->
-            <span class="pill" [class.pill-ml]="true" [class.pill-on]="activeLeagues().has('ML')" [class.pill-inactive]="!activeLeagues().has('ML')" (click)="toggleLeague('ML')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></svg>
-              ML
-              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
+            <app-filter-chips
+              variant="liga"
+              [options]="ligaChipOptions"
+              [selected]="activeLeaguesArr()"
+              (toggle)="toggleLeague($event)"
+            />
           </div>
         </div>
         <div class="config-divider"></div>
         <div class="config-row">
           <span class="config-row-label">Dist.</span>
           <div class="league-chips">
-            @for (km of distanceOptions; track km) {
-              <span class="pill pill-dist" [class.pill-on]="hasDistance(km)" [class.pill-inactive]="!hasDistance(km)" (click)="toggleDistance(km)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                {{ km === 0 ? 'Unlim' : km + 'km' }}
-                <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              </span>
-            }
+            <app-filter-chips
+              variant="dist"
+              [options]="distChipOptions"
+              [selected]="selectedDistances()"
+              (toggle)="toggleDistance($event)"
+            />
           </div>
         </div>
         <div class="config-divider"></div>
         <div class="config-row">
           <span class="config-row-label" style="color:rgba(167,139,250,0.6)">Nivel</span>
           <div class="league-chips">
-            <span class="pill pill-nivel" [class.pill-on]="levelModes().has('base')" [class.pill-inactive]="!levelModes().has('base')" (click)="toggleLevel('base')" title="Nivel 1 hasta el maximo calculado para la liga">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              Base
-              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <span class="pill pill-nivel" [class.pill-on]="levelModes().has('mid')" [class.pill-inactive]="!levelModes().has('mid')" (click)="toggleLevel('mid')" title="Nivel 1 hasta la mitad del nivel maximo (para poder evolucionar y seguir subiendo)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              Medio
-              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <span class="pill pill-nivel" [class.pill-on]="levelModes().has('max')" [class.pill-inactive]="!levelModes().has('max')" (click)="toggleLevel('max')" title="Solo el nivel exacto maximo (lv35 tope salvaje para ML)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-              Max
-              <svg class="pill-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
+            <app-filter-chips
+              variant="nivel"
+              [options]="nivelChipOptions"
+              [selected]="levelModesArr()"
+              (toggle)="toggleLevel($event)"
+            />
           </div>
         </div>
         <div class="config-divider"></div>
@@ -1598,9 +1577,26 @@ export class ManualSearchComponent {
   isLoading = signal(false);
   pendingFeeds = signal<ManualFeed[]>([]);
   activeLeagues = signal<Set<'GL' | 'UL' | 'ML'>>(new Set(['GL', 'UL', 'ML']));
+  activeLeaguesArr = computed(() => [...this.activeLeagues()]);
   readonly leagueOptions: ('GL' | 'UL' | 'ML')[] = ['GL', 'UL', 'ML'];
   selectedDistances = signal<number[]>([0]);
-  readonly distanceOptions = [0, 5, 10, 50, 100];
+  readonly ligaChipOptions = [
+    { value: 'GL', label: 'GL' },
+    { value: 'UL', label: 'UL' },
+    { value: 'ML', label: 'ML' },
+  ];
+  readonly distChipOptions = [
+    { value: 0,   label: 'Unlim' },
+    { value: 5,   label: '5km'   },
+    { value: 10,  label: '10km'  },
+    { value: 50,  label: '50km'  },
+    { value: 100, label: '100km' },
+  ];
+  readonly nivelChipOptions = [
+    { value: 'base', label: 'Base' },
+    { value: 'mid',  label: 'Medio' },
+    { value: 'max',  label: 'Max' },
+  ];
   filterMode = signal<'all' | 'owned' | 'missing'>('all');
   leagueFilter = signal<Set<string>>(new Set());
   selectedFeeds = signal<Set<ManualFeed>>(new Set());
@@ -1759,10 +1755,6 @@ export class ManualSearchComponent {
   openDetail(row: FeedRow) {
     this.detailFeed.set(row.feed);
     this.detailLevel.set({ level: row.levelMin ?? 1, lvmax: row.lvmax ?? row.feed.feedData.lvmax });
-  }
-
-  hasDistance(km: number): boolean {
-    return this.selectedDistances().includes(km);
   }
 
   toggleDistance(km: number) {
@@ -1964,6 +1956,7 @@ export class ManualSearchComponent {
   });
 
   levelModes = signal<Set<'base' | 'mid' | 'max'>>(new Set(['base']));
+  levelModesArr = computed(() => [...this.levelModes()]);
   groupByIvs = signal(localStorage.getItem('pvp_groupByIvs') !== 'false');
   evoExpanded = signal(true);
 

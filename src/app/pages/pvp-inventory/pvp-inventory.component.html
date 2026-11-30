@@ -28,13 +28,12 @@
       <div class="add-liga-row">
         <span class="field-label" style="margin-bottom:0;">Liga</span>
         <div class="liga-chips">
-          @for (liga of LIGAS; track liga) {
-            <button
-              class="liga-chip {{ liga.toLowerCase() }}"
-              [class.on]="selectedLigas().has(liga)"
-              (click)="toggleLiga(liga)"
-            >{{ liga }}</button>
-          }
+          <app-filter-chips
+            variant="liga"
+            [options]="ligaOptions"
+            [selected]="selectedLigasArr()"
+            (toggle)="toggleLiga($event)"
+          />
         </div>
       </div>
 

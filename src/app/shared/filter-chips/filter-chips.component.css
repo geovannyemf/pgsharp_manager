@@ -1,0 +1,53 @@
+:host { display: contents; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px 6px 9px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pill:hover {
+  opacity: .8;
+}
+.pill svg { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.45; transition: opacity 140ms; }
+.pill-check { width: 11px; height: 11px; flex-shrink: 0; opacity: 0; transition: opacity 140ms; }
+.pill-inactive { opacity: 0.32; }
+
+/* Liga: GL rosa, UL cyan, ML dorado */
+.pill-gl[aria-pressed="true"]  { border-color: rgba(255,61,107,.55); background: rgba(255,61,107,.07); color: rgba(255,100,130,.85); }
+.pill-gl[aria-pressed="true"] svg { opacity: 0.8; stroke: rgba(255,100,130,.85); }
+.pill-gl[aria-pressed="true"] .pill-check { opacity: 1; stroke: rgba(255,100,130,.85); }
+.pill-ul[aria-pressed="true"]  { border-color: rgba(0,229,255,.45); background: rgba(0,229,255,.07); color: rgba(80,220,240,.85); }
+.pill-ul[aria-pressed="true"] svg { opacity: 0.8; stroke: rgba(80,220,240,.85); }
+.pill-ul[aria-pressed="true"] .pill-check { opacity: 1; stroke: rgba(80,220,240,.85); }
+.pill-ml[aria-pressed="true"]  { border-color: rgba(198,165,0,.50); background: rgba(198,165,0,.07); color: rgba(200,170,60,.85); }
+.pill-ml[aria-pressed="true"] svg { opacity: 0.8; stroke: rgba(200,170,60,.85); }
+.pill-ml[aria-pressed="true"] .pill-check { opacity: 1; stroke: rgba(200,170,60,.85); }
+
+/* Icono inactivo por liga */
+.pill-gl[aria-pressed="false"] svg,
+.pill-ul[aria-pressed="false"] svg,
+.pill-ml[aria-pressed="false"] svg { opacity: .3; }
+
+/* Distancia: azul */
+.pill-dist[aria-pressed="true"] { border-color: rgba(59,130,246,.50); background: rgba(59,130,246,.07); color: rgba(100,150,240,.85); }
+.pill-dist[aria-pressed="true"] svg { opacity: 0.8; stroke: rgba(100,150,240,.85); }
+.pill-dist[aria-pressed="true"] .pill-check { opacity: 1; stroke: rgba(100,150,240,.85); }
+
+/* Nivel: violeta */
+.pill-nivel[aria-pressed="true"] { border-color: rgba(167,139,250,.45); background: rgba(167,139,250,.08); color: rgba(167,139,250,.9); }
+.pill-nivel[aria-pressed="true"] svg { opacity: 0.8; stroke: rgba(167,139,250,.9); }
+.pill-nivel[aria-pressed="true"] .pill-check { opacity: 1; stroke: rgba(167,139,250,.9); }

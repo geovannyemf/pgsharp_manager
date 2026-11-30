@@ -6,18 +6,18 @@ import { POKEMON_NAMES } from '../../data/pokemon.data';
 import { NotifService } from '../../services/notif.service';
 import { ModalComponent } from '../../shared/modal.component';
 import { PokemonTextareaComponent } from '../../shared/pokemon-textarea/pokemon-textarea.component';
+import { FilterChipsComponent } from '../../shared/filter-chips/filter-chips.component';
 
 interface SelectedPokemon { dex: number; name: string; }
 type SortCol = 'name' | 'cp' | 'rank' | 'level';
 type SortDir = 'asc' | 'desc';
 
-const LIGAS: Liga[] = ['GL', 'UL', 'ML'];
 const LIGA_LABELS: Record<Liga, string> = { GL: 'Gran Liga', UL: 'Ultra', ML: 'Master' };
 
 @Component({
   selector: 'app-pvp-inventory',
   standalone: true,
-  imports: [FormsModule, ModalComponent, PokemonTextareaComponent],
+  imports: [FormsModule, ModalComponent, PokemonTextareaComponent, FilterChipsComponent],
   templateUrl: './pvp-inventory.component.html',
   styleUrls: ['./pvp-inventory.component.css'],
 })
@@ -29,11 +29,16 @@ export class PvpInventoryComponent implements OnChanges {
   readonly counts = this.svc.countByLiga;
   private readonly notif = inject(NotifService);
 
-  readonly LIGAS = LIGAS;
   readonly LIGA_LABELS = LIGA_LABELS;
+  readonly ligaOptions = [
+    { value: 'GL' as Liga, label: 'GL' },
+    { value: 'UL' as Liga, label: 'UL' },
+    { value: 'ML' as Liga, label: 'ML' },
+  ];
 
   addText = signal('');
   selectedLigas = signal<Set<Liga>>(new Set(['GL']));
+  selectedLigasArr = computed(() => [...this.selectedLigas()]);
   sortCol = signal<SortCol>('name');
   sortDir = signal<SortDir>('asc');
 
@@ -96,7 +101,7 @@ export class PvpInventoryComponent implements OnChanges {
       const bv = b[col] ?? (col === 'name' ? '' : Infinity);
       return av < bv ? -1 : av > bv ? 1 : 0;
     };
-    return LIGAS
+    return (['GL', 'UL', 'ML'] as Liga[])
       .map(liga => {
         const rows = Object.entries(inv)
           .filter(([key]) => key.endsWith(`_${liga}`))

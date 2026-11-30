@@ -5,6 +5,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
+import { FilterChipsComponent } from '../../shared/filter-chips/filter-chips.component';
 
 export type { NivelMode };
 
@@ -13,7 +14,7 @@ export type { NivelMode };
   templateUrl: './options-form.component.html',
   styleUrls: ['./options-form.component.css', './shared.css'],
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, FilterChipsComponent],
 })
 export class OptionsFormComponent {
   private bp = inject(BreakpointObserver);
@@ -29,7 +30,21 @@ export class OptionsFormComponent {
   niveles = new Set<NivelMode>(['base']);
   distances = new Set<number>([0]);
   groupByIvs: boolean = true;
-  readonly distanceOptions = [0, 5, 10, 50, 100];
+  readonly distChipOptions = [
+    { value: 0,   label: 'Unlim' },
+    { value: 5,   label: '5km'   },
+    { value: 10,  label: '10km'  },
+    { value: 50,  label: '50km'  },
+    { value: 100, label: '100km' },
+  ];
+  readonly nivelChipOptions = [
+    { value: 'base', label: 'Base'  },
+    { value: 'mid',  label: 'Medio' },
+    { value: 'max',  label: 'Max'   },
+  ];
+
+  get distancesArr(): number[] { return [...this.distances]; }
+  get nivelesArr(): NivelMode[] { return [...this.niveles]; }
 
   toggleNivel(n: NivelMode) {
     const s = new Set(this.niveles);

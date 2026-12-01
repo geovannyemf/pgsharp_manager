@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, signal, computed, effect, input } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal, computed, effect, input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -32,7 +32,7 @@ type RankingBlock = GroupBlock<PvpRanking>;
   standalone: true,
   imports: [CommonModule],
 })
-export class ResultsTableComponent {
+export class ResultsTableComponent implements OnChanges {
   private pvpIv = inject(PvpIvService);
   private bp = inject(BreakpointObserver);
   readonly inventorySvc = inject(PvpInventoryService);
@@ -373,6 +373,12 @@ export class ResultsTableComponent {
 
   isIvGroupExpanded(key: string): boolean {
     return this.expandedIvGroups().has(key);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['groupByIvs'] && !changes['groupByIvs'].currentValue) {
+      this.expandedIvGroups.set(new Set());
+    }
   }
 
   readonly tableRows = computed((): TableRow[] => {

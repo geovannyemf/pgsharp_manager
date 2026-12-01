@@ -6,6 +6,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { NivelMode } from '../../services/pvp-generator/pvp-exporter.service';
 import { FilterChipsComponent } from '../../shared/filter-chips/filter-chips.component';
+import { GroupIvsToggleComponent } from '../../shared/group-ivs-toggle/group-ivs-toggle.component';
 
 export type { NivelMode };
 
@@ -14,7 +15,7 @@ export type { NivelMode };
   templateUrl: './options-form.component.html',
   styleUrls: ['./options-form.component.css', './shared.css'],
   standalone: true,
-  imports: [FormsModule, CommonModule, FilterChipsComponent],
+  imports: [FormsModule, CommonModule, FilterChipsComponent, GroupIvsToggleComponent],
 })
 export class OptionsFormComponent {
   private bp = inject(BreakpointObserver);
@@ -29,7 +30,7 @@ export class OptionsFormComponent {
   topN: number = 10;
   niveles = new Set<NivelMode>(['base']);
   distances = new Set<number>([0]);
-  groupByIvs: boolean = true;
+  @Input() groupByIvs: boolean = true;
   readonly distChipOptions = [
     { value: 0,   label: 'Unlim' },
     { value: 5,   label: '5km'   },

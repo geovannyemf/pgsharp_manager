@@ -15,6 +15,7 @@ import { SortField, GroupCriterion, GroupBlock } from '../../models/pvp-generato
 import { StatsBarComponent } from '../../shared/stats-bar/stats-bar.component';
 import { PokemonTextareaComponent } from '../../shared/pokemon-textarea/pokemon-textarea.component';
 import { FilterChipsComponent } from '../../shared/filter-chips/filter-chips.component';
+import { GroupIvsToggleComponent } from '../../shared/group-ivs-toggle/group-ivs-toggle.component';
 
 interface ParsedItem {
   raw: string;
@@ -39,7 +40,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
 @Component({
   selector: 'app-manual-search',
   standalone: true,
-  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent, PokemonTextareaComponent, FilterChipsComponent],
+  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent, PokemonTextareaComponent, FilterChipsComponent, GroupIvsToggleComponent],
   styleUrls: ['./shared.css'],
   styles: [`
     .manual-search { display: flex; flex-direction: column; gap: 16px; }
@@ -828,24 +829,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
         </div>
         <div class="config-divider"></div>
         <div class="config-row">
-          <div class="group-ivs-card" [class.on]="groupByIvs()" (click)="toggleGroupByIvs()">
-            <div class="group-ivs-top">
-              <div class="group-ivs-text">
-                <div class="group-ivs-title">
-                  Agrupar IVs
-                  <span class="group-ivs-badge" [class.off]="!groupByIvs()">{{ groupByIvs() ? 'On' : 'Off' }}</span>
-                </div>
-              </div>
-              <div class="toggle-track" [class.on]="groupByIvs()">
-                <div class="toggle-thumb"></div>
-              </div>
-            </div>
-            @if (groupByIvs()) {
-              <div class="group-ivs-desc">
-                Pokemon con los mismos IVs se combinan en un feed. Nivel: <em>minimo compartido</em>.
-              </div>
-            }
-          </div>
+          <app-group-ivs-toggle [value]="groupByIvs()" (toggle)="toggleGroupByIvs()" />
         </div>
       </div>
 

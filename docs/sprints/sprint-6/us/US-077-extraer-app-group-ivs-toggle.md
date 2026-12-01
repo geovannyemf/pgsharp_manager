@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -32,14 +32,14 @@ dejando grupos "recordados" que reaparecen pre-expandidos si el toggle se reacti
 
 ## Acceptance Criteria
 
-- [ ] AC-01: Componente standalone en `src/app/shared/group-ivs-toggle/group-ivs-toggle.component.ts`
-- [ ] AC-02: Selector `app-group-ivs-toggle`, input `value: boolean`, output `toggle: EventEmitter<void>`
-- [ ] AC-03: `manual-search` migrado -- HTML duplicado eliminado, conserva `groupByIvs signal` y `toggleGroupByIvs()`
-- [ ] AC-04: `options-form` migrado -- `groupByIvs: boolean` local eliminado, ambos bloques HTML reemplazados
-- [ ] AC-05: `pvp-generator` actualizado -- pasa `[value]="groupByIvs()"` al componente
-- [ ] AC-06: `results-table` -- resetear `expandedIvGroups` a `new Set()` cuando recibe `groupByIvs = false`
-- [ ] AC-07: Comportamiento identico al actual en ambos consumidores
-- [ ] AC-08: `role="switch"` y `aria-checked` en el elemento raiz del componente
+- [x] AC-01: Componente standalone en `src/app/shared/group-ivs-toggle/group-ivs-toggle.component.ts`
+- [x] AC-02: Selector `app-group-ivs-toggle`, input `value: boolean`, output `toggle: EventEmitter<void>`
+- [x] AC-03: `manual-search` migrado -- HTML duplicado eliminado, conserva `groupByIvs signal` y `toggleGroupByIvs()`
+- [x] AC-04: `options-form` migrado -- `groupByIvs: boolean` local eliminado, ambos bloques HTML reemplazados
+- [x] AC-05: `pvp-generator` actualizado -- pasa `[groupByIvs]="groupByIvs()"` a options-form que lo propaga
+- [x] AC-06: `results-table` -- resetear `expandedIvGroups` a `new Set()` cuando recibe `groupByIvs = false`
+- [x] AC-07: Comportamiento identico al actual en ambos consumidores
+- [x] AC-08: `role="switch"` y `aria-checked` en el elemento raiz del componente
 
 ---
 

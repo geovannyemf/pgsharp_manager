@@ -31,7 +31,7 @@
 | `--border`     | `#2a2f4a` | Bordes (tono azulado)        |
 | `--text`       | `#e8eaf6` | Texto                        |
 | `--muted`      | `#5c6385` | Texto muted                  |
-| `--accent`     | `#ff3d6b` | Acento PVP (rosa/magenta)    |
+| `--accent`     | `#ff3d6b` | Acento PVP (rosa/magenta). Excepcion: `.group-ivs-card.on` hardcodea `rgba(0,229,160,...)` (verde global) en lugar de este token. |
 | `--accent2`    | `#00e5ff` | Acento 2 PVP (cyan)          |
 | `--accent3`    | `#c6a500` | Acento 3 PVP (oro)           |
 | `--success`      | `#00e676`                   | Exito                        |
@@ -464,12 +464,32 @@ Label uppercase `0.7rem`, input Oxanium. Focus con glow `rgba(255,61,107,0.3)`.
   - Master: `#c6a500` / `rgba(198,165,0,.10)`
   - Little: `#f5c518` / `rgba(245,197,24,.10)`
 
-#### `.pill` (opcion toggle)
+#### `app-filter-chips` (componente compartido, `src/app/shared/filter-chips/`)
+```html
+<app-filter-chips
+  variant="dist|nivel|liga"
+  [options]="[{ value: 0, label: '0KM' }]"
+  [selected]="selectedArr"
+  (toggle)="onToggle($event)"
+/>
+```
+- Selector: `app-filter-chips`, standalone
+- Inputs: `variant` (requerido), `options: {value,label}[]`, `selected: any[]`
+- Output: `toggle` -- emite `value` del chip clickeado
+- Stateless -- el padre maneja el estado
+- Reutilizado en: `manual-search`, `options-form`, `pvp-inventory` (US-073)
+
+#### `.pill` (base de app-filter-chips)
 - Radius `100px`, padding `6px 12px 6px 9px`
 - Font: `var(--mono)`, `11px`, weight `700`, uppercase, `letter-spacing: 0.8px`
-- Off: borde `--border`, bg `--surface2`, color `--muted`
-- On (dist): borde `rgba(59,130,246,.50)`, bg `rgba(59,130,246,.07)`, color `rgba(100,150,240,.85)`
-- On (nivel): borde `rgba(167,139,250,.45)`, bg `rgba(167,139,250,.08)`, color `rgba(167,139,250,.9)`
+- Icono SVG izquierdo `12px`, check SVG derecho `11px` (visible solo activo via `opacity`)
+- Off: borde `--border`, bg `--surface2`, color `--muted`, `opacity: 0.32` (`.pill-inactive`)
+- On (dist `.pill-dist`): borde `rgba(59,130,246,.50)`, bg `rgba(59,130,246,.07)`, color `rgba(100,150,240,.85)`
+- On (nivel `.pill-nivel`): borde `rgba(167,139,250,.45)`, bg `rgba(167,139,250,.08)`, color `rgba(167,139,250,.9)`
+- On (liga GL `.pill-gl`): borde `rgba(255,61,107,.55)`, bg `rgba(255,61,107,.07)`, color `rgba(255,100,130,.85)`
+- On (liga UL `.pill-ul`): borde `rgba(0,229,255,.45)`, bg `rgba(0,229,255,.07)`, color `rgba(80,220,240,.85)`
+- On (liga ML `.pill-ml`): borde `rgba(198,165,0,.50)`, bg `rgba(198,165,0,.07)`, color `rgba(200,170,60,.85)`
+- Accesibilidad: `role="button"` + `[attr.aria-pressed]` en cada pill
 
 #### `.toggle-track` (toggle boolean, options-form)
 - Dimensions: `42px × 24px`, radius `24px`
@@ -477,6 +497,24 @@ Label uppercase `0.7rem`, input Oxanium. Focus con glow `rgba(255,61,107,0.3)`.
 - On: bg `var(--accent)`, borde `var(--accent)`
 - Thumb: `16px`, radius `50%`, off=`--muted`, on=`#000`, translate `18px`
 - Transition: `.2s`
+- Usado en: `app-group-ivs-toggle` (US-077)
+
+#### `.group-ivs-card` (toggle de agrupacion, options-form / manual-search)
+```html
+<div class="group-ivs-card" [class.on]="value" role="switch" [attr.aria-checked]="value">
+  <div class="group-ivs-top">
+    <div class="group-ivs-title">Agrupar IVs <span class="group-ivs-badge">On|Off</span></div>
+    <div class="toggle-track" [class.on]="value"><div class="toggle-thumb"></div></div>
+  </div>
+  <div class="group-ivs-desc">...</div>
+</div>
+```
+- Off: borde `--border`, bg `--surface2`
+- On: borde `rgba(0,229,160,0.28)`, bg `rgba(0,229,160,0.04)` -- hardcodeado (no usa `--accent` del modulo)
+- Badge On: bg `rgba(0,229,160,0.12)`, color `rgba(0,229,160,1)`, borde `rgba(0,229,160,0.35)`
+- Desc: `font-size: 11px`, color `--muted`, siempre visible (no condicional)
+- Desc `em`: color `rgba(0,229,160,0.7)`
+- A extraer como `app-group-ivs-toggle` en `src/app/shared/group-ivs-toggle/` (US-077)
 
 #### `.iv-pill` (en poke-card mobile)
 ```html

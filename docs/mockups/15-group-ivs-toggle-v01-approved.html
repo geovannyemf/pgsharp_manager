@@ -1,0 +1,474 @@
+<!doctype html>
+<title>Group IVs Toggle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+
+<style>
+  /* Layout: componente standalone + contexto de uso en dos padres */
+  :root {
+    --bg:         #0a0c14;
+    --surface:    #111420;
+    --surface2:   #181c2e;
+    --surface3:   #1e2230;
+    --border:     #2a2f4a;
+    --border2:    #353a58;
+    --accent:     #00e5a0;
+    --accent2:    #00e5ff;
+    --text:       #e8eaf6;
+    --muted:      #5c6385;
+    --mono:       'Space Mono', monospace;
+    --sans:       'Space Grotesk', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg:       #f0f1f5;
+      --surface:  #ffffff;
+      --surface2: #e8eaf0;
+      --surface3: #dde0ea;
+      --border:   #c8cbda;
+      --border2:  #b0b4c8;
+      --text:     #12141e;
+      --muted:    #6b7080;
+      color-scheme: light;
+    }
+  }
+
+  :root[data-theme="light"] {
+    --bg:       #f0f1f5;
+    --surface:  #ffffff;
+    --surface2: #e8eaf0;
+    --surface3: #dde0ea;
+    --border:   #c8cbda;
+    --border2:  #b0b4c8;
+    --text:     #12141e;
+    --muted:    #6b7080;
+    color-scheme: light;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 32px max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* ── Encabezado de pagina ── */
+  .page-header {
+    margin-bottom: 40px;
+  }
+  .page-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .page-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── Seccion de mockup ── */
+  .section {
+    margin-bottom: 48px;
+  }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ══════════════════════════════════════
+     COMPONENTE: app-group-ivs-toggle
+  ══════════════════════════════════════ */
+  .group-ivs-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    user-select: none;
+    max-width: 340px;
+  }
+  .group-ivs-card:hover {
+    border-color: var(--border2);
+    background: var(--surface3);
+  }
+  .group-ivs-card.on {
+    border-color: rgba(0, 229, 160, 0.28);
+    background: rgba(0, 229, 160, 0.04);
+  }
+  .group-ivs-card.on:hover {
+    border-color: rgba(0, 229, 160, 0.45);
+  }
+
+  .group-ivs-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .group-ivs-text {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+  .group-ivs-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    letter-spacing: 0.3px;
+  }
+  .group-ivs-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .group-ivs-card.on .group-ivs-badge {
+    background: rgba(0, 229, 160, 0.12);
+    color: var(--accent);
+    border-color: rgba(0, 229, 160, 0.35);
+  }
+
+  .group-ivs-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    padding-top: 6px;
+    margin-top: 2px;
+    border-top: 1px solid var(--border);
+  }
+  .group-ivs-desc em {
+    color: rgba(0, 229, 160, 0.7);
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+
+  /* Toggle track */
+  .toggle-track {
+    width: 42px;
+    height: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .2s, border-color .2s;
+  }
+  .toggle-track.on {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform .2s, background .2s;
+  }
+  .toggle-track.on .toggle-thumb {
+    transform: translateX(18px);
+    background: #000;
+  }
+
+  /* ── Contexto: uso dentro de options-form ── */
+  .context-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 480px;
+  }
+  .context-box-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .config-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+  }
+  .config-row-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    width: 40px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .config-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2px 0;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    border-radius: 100px;
+    padding: 5px 10px 5px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pill.on-dist {
+    border-color: rgba(59, 130, 246, 0.50);
+    background: rgba(59, 130, 246, 0.07);
+    color: rgba(100, 150, 240, 0.85);
+  }
+  .pill.on-nivel {
+    border-color: rgba(167, 139, 250, 0.45);
+    background: rgba(167, 139, 250, 0.08);
+    color: rgba(167, 139, 250, 0.9);
+  }
+
+  /* ── API table ── */
+  .api-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    max-width: 520px;
+  }
+  .api-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    text-align: left;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .api-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  .api-table td:first-child {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+  }
+  .api-table td:nth-child(2) {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── Theme toggle util ── */
+  .theme-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    align-items: center;
+  }
+  .theme-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .theme-btn.active {
+    border-color: var(--border2);
+    color: var(--text);
+    background: var(--surface3);
+  }
+</style>
+
+<div class="page-header">
+  <div class="page-eyebrow">US-077 -- Mockup</div>
+  <div class="page-title">app-group-ivs-toggle</div>
+  <div class="page-sub">Componente reutilizable. Fuente de verdad: diseno actual en options-form.</div>
+</div>
+
+<div class="theme-row">
+  <span style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Tema</span>
+  <button class="theme-btn" onclick="document.documentElement.removeAttribute('data-theme')">Sistema</button>
+  <button class="theme-btn" onclick="document.documentElement.setAttribute('data-theme','dark')">Dark</button>
+  <button class="theme-btn" onclick="document.documentElement.setAttribute('data-theme','light')">Light</button>
+</div>
+
+<!-- ─────────────────────────────────── -->
+<div class="section">
+  <div class="section-label">Estado OFF</div>
+  <div class="group-ivs-card" role="switch" aria-checked="false" onclick="this.classList.toggle('on'); this.querySelector('.toggle-track').classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on'))">
+    <div class="group-ivs-top">
+      <div class="group-ivs-text">
+        <div class="group-ivs-title">
+          Agrupar IVs
+          <span class="group-ivs-badge">Off</span>
+        </div>
+      </div>
+      <div class="toggle-track">
+        <div class="toggle-thumb"></div>
+      </div>
+    </div>
+    <div class="group-ivs-desc">
+      Pokemon con los mismos IVs se combinan en un feed. Nivel: <em>minimo compartido</em>.
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────── -->
+<div class="section">
+  <div class="section-label">Estado ON</div>
+  <div class="group-ivs-card on" role="switch" aria-checked="true" onclick="this.classList.toggle('on'); this.querySelector('.toggle-track').classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on'))">
+    <div class="group-ivs-top">
+      <div class="group-ivs-text">
+        <div class="group-ivs-title">
+          Agrupar IVs
+          <span class="group-ivs-badge">On</span>
+        </div>
+      </div>
+      <div class="toggle-track on">
+        <div class="toggle-thumb"></div>
+      </div>
+    </div>
+    <div class="group-ivs-desc">
+      Pokemon con los mismos IVs se combinan en un feed. Nivel: <em>minimo compartido</em>.
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────── -->
+<div class="section">
+  <div class="section-label">En contexto -- options-form (desktop)</div>
+  <div class="context-box">
+    <div class="context-box-label">Configuracion de busqueda</div>
+
+    <div class="config-row">
+      <span class="config-row-label">Dist.</span>
+      <div class="pill-row">
+        <span class="pill on-dist">0KM</span>
+        <span class="pill on-dist">5KM</span>
+        <span class="pill">10KM</span>
+        <span class="pill">50KM</span>
+        <span class="pill on-dist">100KM</span>
+      </div>
+    </div>
+    <hr class="config-divider">
+    <div class="config-row">
+      <span class="config-row-label" style="color:rgba(167,139,250,0.6)">Nivel</span>
+      <div class="pill-row">
+        <span class="pill">Base</span>
+        <span class="pill on-nivel">Medio</span>
+        <span class="pill on-nivel">Max</span>
+      </div>
+    </div>
+    <hr class="config-divider">
+    <div class="config-row" style="padding-top:10px">
+      <!-- app-group-ivs-toggle -->
+      <div class="group-ivs-card on" style="max-width:100%;flex:1" role="switch" aria-checked="true"
+           onclick="this.classList.toggle('on'); this.querySelector('.toggle-track').classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on'))">
+        <div class="group-ivs-top">
+          <div class="group-ivs-text">
+            <div class="group-ivs-title">
+              Agrupar IVs
+              <span class="group-ivs-badge">On</span>
+            </div>
+          </div>
+          <div class="toggle-track on">
+            <div class="toggle-thumb"></div>
+          </div>
+        </div>
+        <div class="group-ivs-desc">
+          Pokemon con los mismos IVs se combinan en un feed. Nivel: <em>minimo compartido</em>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────── -->
+<div class="section">
+  <div class="section-label">API formal</div>
+  <table class="api-table">
+    <thead>
+      <tr>
+        <th>Input / Output</th>
+        <th>Tipo</th>
+        <th>Descripcion</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>value</td>
+        <td>input&lt;boolean&gt;</td>
+        <td>Estado actual. El padre controla.</td>
+      </tr>
+      <tr>
+        <td>toggle</td>
+        <td>output&lt;void&gt;</td>
+        <td>Notifica el click. El padre decide si persiste.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // Sincronizar badge text con estado real
+  document.querySelectorAll('.group-ivs-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const badge = card.querySelector('.group-ivs-badge');
+      if (badge) badge.textContent = card.classList.contains('on') ? 'On' : 'Off';
+    });
+  });
+</script>

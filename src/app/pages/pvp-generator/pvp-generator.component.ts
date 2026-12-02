@@ -12,6 +12,8 @@ import { JsonOutputComponent } from './json-output.component';
 import { ManualSearchComponent } from './manual-search.component';
 import { PvpInventoryComponent } from '../pvp-inventory/pvp-inventory.component';
 import { StatsBarComponent } from '../../shared/stats-bar/stats-bar.component';
+import { ToolbarComponent } from '../../shared/toolbar/toolbar.component';
+import { TbGroupComponent } from '../../shared/toolbar/tb-group.component';
 import { PvpInventoryService, Liga } from '../../services/pvp-generator/pvp-inventory.service';
 import { NotifService } from '../../services/notif.service';
 import { StateService } from '../../services/state.service';
@@ -41,6 +43,8 @@ import { LeagueStatus } from './progress-indicator.component';
     ModalComponent,
     PvpInventoryComponent,
     StatsBarComponent,
+    ToolbarComponent,
+    TbGroupComponent,
   ],
 })
 export class PvpGeneratorComponent implements OnInit {
@@ -68,7 +72,7 @@ export class PvpGeneratorComponent implements OnInit {
   cups = signal<CupDefinition[]>([]);
   nivelesModes = signal<Set<NivelMode>>(new Set(['base']));
   feedDistances = signal<Set<number>>(new Set([0]));
-  groupByIvs = signal<boolean>(true);
+  groupByIvs = signal<boolean>(localStorage.getItem('pvp_generator_groupByIvs') !== 'false');
   selectedFormat = signal<FeedFormat>('full');
   private feedCounter = 1;
   readonly formatOptions: { value: FeedFormat; label: string }[] = [
@@ -226,6 +230,7 @@ export class PvpGeneratorComponent implements OnInit {
     this.nivelesModes.set(opts.niveles);
     this.feedDistances.set(opts.distances);
     this.groupByIvs.set(opts.groupByIvs);
+    localStorage.setItem('pvp_generator_groupByIvs', String(opts.groupByIvs));
     this.fetchRankings(opts.topN);
   }
 

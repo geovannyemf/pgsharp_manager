@@ -106,6 +106,7 @@ export class ResultsTableComponent implements OnChanges {
   @Input() niveles: Set<NivelMode> = new Set(['base']);
   @Input() distances: Set<number> = new Set([0]);
   @Input() groupByIvs: boolean = true;
+  readonly groupByIvsSig = signal<boolean>(true);
 
   currentLeague: string = 'great';
   selectedPokemon = signal<Set<string>>(new Set());
@@ -376,8 +377,9 @@ export class ResultsTableComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['groupByIvs'] && !changes['groupByIvs'].currentValue) {
-      this.expandedIvGroups.set(new Set());
+    if (changes['groupByIvs']) {
+      this.groupByIvsSig.set(this.groupByIvs);
+      if (!this.groupByIvs) this.expandedIvGroups.set(new Set());
     }
   }
 
@@ -401,7 +403,7 @@ export class ResultsTableComponent implements OnChanges {
     const nivelOrder: NivelMode[] = ['base', 'mid', 'max'];
     const niveles = nivelOrder.filter(n => this.niveles.has(n));
     const distances = Array.from(this.distances);
-    const feedRows = buildFeedRows(sources, niveles, distances, this.groupByIvs);
+    const feedRows = buildFeedRows(sources, niveles, distances, this.groupByIvsSig());
     const ivKeyToRows = new Map<string, PvpRanking[]>();
     for (const p of data) {
       const k = `${p.atkIV ?? 0}|${p.defIV ?? 0}|${p.hpIV ?? 0}`;

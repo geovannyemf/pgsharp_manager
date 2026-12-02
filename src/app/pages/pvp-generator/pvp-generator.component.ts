@@ -72,7 +72,7 @@ export class PvpGeneratorComponent implements OnInit {
   cups = signal<CupDefinition[]>([]);
   nivelesModes = signal<Set<NivelMode>>(new Set(['base']));
   feedDistances = signal<Set<number>>(new Set([0]));
-  groupByIvs = signal<boolean>(localStorage.getItem('pvp_generator_groupByIvs') !== 'false');
+  groupByIvs = signal<boolean>(localStorage.getItem('pvp_gen_groupByIvs') !== 'false');
   selectedFormat = signal<FeedFormat>('full');
   private feedCounter = 1;
   readonly formatOptions: { value: FeedFormat; label: string }[] = [
@@ -226,11 +226,17 @@ export class PvpGeneratorComponent implements OnInit {
     return this.selectedLeagues().has(leagueId);
   }
 
+  toggleGroupByIvs() {
+    const next = !this.groupByIvs();
+    this.groupByIvs.set(next);
+    localStorage.setItem('pvp_gen_groupByIvs', String(next));
+  }
+
   onFetchOptions(opts: { topN: number; niveles: Set<NivelMode>; distances: Set<number>; groupByIvs: boolean }) {
     this.nivelesModes.set(opts.niveles);
     this.feedDistances.set(opts.distances);
     this.groupByIvs.set(opts.groupByIvs);
-    localStorage.setItem('pvp_generator_groupByIvs', String(opts.groupByIvs));
+    localStorage.setItem('pvp_gen_groupByIvs', String(opts.groupByIvs));
     this.fetchRankings(opts.topN);
   }
 

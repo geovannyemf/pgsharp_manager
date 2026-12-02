@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, signal, computed, effect, input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal, computed, effect, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -32,7 +32,7 @@ type RankingBlock = GroupBlock<PvpRanking>;
   standalone: true,
   imports: [CommonModule],
 })
-export class ResultsTableComponent implements OnChanges {
+export class ResultsTableComponent {
   private pvpIv = inject(PvpIvService);
   private bp = inject(BreakpointObserver);
   readonly inventorySvc = inject(PvpInventoryService);
@@ -105,8 +105,7 @@ export class ResultsTableComponent implements OnChanges {
   @Input() leagueGroup: string = '';
   @Input() niveles: Set<NivelMode> = new Set(['base']);
   @Input() distances: Set<number> = new Set([0]);
-  @Input() groupByIvs: boolean = true;
-  readonly groupByIvsSig = signal<boolean>(true);
+  readonly groupByIvs = input<boolean>(true);
 
   currentLeague: string = 'great';
   selectedPokemon = signal<Set<string>>(new Set());
@@ -376,14 +375,8 @@ export class ResultsTableComponent implements OnChanges {
     return this.expandedIvGroups().has(key);
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['groupByIvs']) {
-      this.groupByIvsSig.set(this.groupByIvs);
-      if (!this.groupByIvs) this.expandedIvGroups.set(new Set());
-    }
-  }
-
   readonly tableRows = computed((): TableRow[] => {
+    if (!this.groupByIvs()) this.expandedIvGroups.set(new Set());
     const data = this.mockData();
     if (data.length === 0) return [];
     const league = this.currentLeague.substring(0, 2).toUpperCase();
@@ -403,7 +396,7 @@ export class ResultsTableComponent implements OnChanges {
     const nivelOrder: NivelMode[] = ['base', 'mid', 'max'];
     const niveles = nivelOrder.filter(n => this.niveles.has(n));
     const distances = Array.from(this.distances);
-    const feedRows = buildFeedRows(sources, niveles, distances, this.groupByIvsSig());
+    const feedRows = buildFeedRows(sources, niveles, distances, this.groupByIvs());
     const ivKeyToRows = new Map<string, PvpRanking[]>();
     for (const p of data) {
       const k = `${p.atkIV ?? 0}|${p.defIV ?? 0}|${p.hpIV ?? 0}`;

@@ -16,6 +16,8 @@ import { StatsBarComponent } from '../../shared/stats-bar/stats-bar.component';
 import { PokemonTextareaComponent } from '../../shared/pokemon-textarea/pokemon-textarea.component';
 import { FilterChipsComponent } from '../../shared/filter-chips/filter-chips.component';
 import { GroupIvsToggleComponent } from '../../shared/group-ivs-toggle/group-ivs-toggle.component';
+import { ToolbarComponent } from '../../shared/toolbar/toolbar.component';
+import { TbGroupComponent } from '../../shared/toolbar/tb-group.component';
 
 interface ParsedItem {
   raw: string;
@@ -40,7 +42,7 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
 @Component({
   selector: 'app-manual-search',
   standalone: true,
-  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent, PokemonTextareaComponent, FilterChipsComponent, GroupIvsToggleComponent],
+  imports: [FormsModule, DragDropModule, ModalComponent, StatsBarComponent, PokemonTextareaComponent, FilterChipsComponent, GroupIvsToggleComponent, ToolbarComponent, TbGroupComponent],
   styleUrls: ['./shared.css'],
   styles: [`
     .manual-search { display: flex; flex-direction: column; gap: 16px; }
@@ -1000,59 +1002,32 @@ interface FeedRow { feed: ManualFeed; dist: number; label: string; rowId?: strin
       ></app-stats-bar>
 
       <!-- FILA 2: controles grupos full-width -->
-      <div class="inv-toolbar">
-
-        <!-- AGRUPAR -->
-        <div class="tb-grp">
-          <span class="tb-grp-lbl">Agrupar</span>
-          <div class="tb-rail">
-            <button class="tz-chip" [class.active]="groupBy().has('liga')"  (click)="toggleGroupBy('liga')">Liga</button>
-            <button class="tz-chip" [class.active]="groupBy().has('dist')"  (click)="toggleGroupBy('dist')">Dist.</button>
-            <button class="tz-chip" [class.active]="groupBy().has('pkmn')"  (click)="toggleGroupBy('pkmn')">Pokemon</button>
-            <button class="tz-chip" [class.active]="groupBy().has('nivel')" (click)="toggleGroupBy('nivel')">Nivel</button>
-          </div>
-        </div>
-
-        <div class="inv-toolbar-divider"></div>
-
-        <!-- ORDENAR -->
-        <div class="tb-grp">
-          <span class="tb-grp-lbl">Ordenar</span>
-          <div class="tb-rail">
-            <button class="tz-chip" [class.active]="sortBy() === 'name'" (click)="setSort('name')">Nombre</button>
-            <button class="tz-chip" [class.active]="sortBy() === 'rank'" (click)="setSort('rank')">Rank</button>
-            <button class="tz-chip" [class.active]="sortBy() === 'km'"   (click)="setSort('km')">KM</button>
-            <button class="tz-chip" [class.active]="sortBy() === 'dex'"  (click)="setSort('dex')">Dex</button>
-            <button class="tz-chip" [class.active]="sortBy() === 'ivs'"  (click)="setSort('ivs')">IVs</button>
-          </div>
-        </div>
-
-        <div class="inv-toolbar-divider"></div>
-
-        <!-- FILTRAR -->
-        <div class="tb-grp">
-          <span class="tb-grp-lbl">Filtrar</span>
-          <div class="tb-rail">
-            <button class="inv-chip" [class.inv-owned]="filterMode()==='owned'" [class.inv-missing]="filterMode()==='missing'" (click)="cycleInvFilter()">{{ filterMode() === 'owned' ? '+ INV' : filterMode() === 'missing' ? '- INV' : 'INV' }}</button>
-            <span class="tb-lg-pill pill-gl" [class.pill-on]="leagueFilter().has('GL')" (click)="toggleLeagueFilter('GL')"><span class="tb-lg-dot"></span>GL</span>
-            <span class="tb-lg-pill pill-ul" [class.pill-on]="leagueFilter().has('UL')" (click)="toggleLeagueFilter('UL')"><span class="tb-lg-dot"></span>UL</span>
-            <span class="tb-lg-pill pill-ml" [class.pill-on]="leagueFilter().has('ML')" (click)="toggleLeagueFilter('ML')"><span class="tb-lg-dot"></span>ML</span>
-          </div>
-        </div>
-
-        <div class="inv-toolbar-divider"></div>
-
-        <!-- NOMBRAR -->
-        <div class="tb-grp">
-          <span class="tb-grp-lbl">Nombrar</span>
-          <div class="tb-rail">
-            @for (opt of formatOpts; track opt.value) {
-              <button class="tz-chip" [class.active]="feedFormat() === opt.value" (click)="feedFormat.set(opt.value)">{{ opt.label }}</button>
-            }
-          </div>
-        </div>
-
-      </div>
+      <app-toolbar>
+        <app-tb-group label="Agrupar">
+          <button class="tz-chip" [class.active]="groupBy().has('liga')"  (click)="toggleGroupBy('liga')">Liga</button>
+          <button class="tz-chip" [class.active]="groupBy().has('dist')"  (click)="toggleGroupBy('dist')">Dist.</button>
+          <button class="tz-chip" [class.active]="groupBy().has('pkmn')"  (click)="toggleGroupBy('pkmn')">Pokemon</button>
+          <button class="tz-chip" [class.active]="groupBy().has('nivel')" (click)="toggleGroupBy('nivel')">Nivel</button>
+        </app-tb-group>
+        <app-tb-group label="Ordenar">
+          <button class="tz-chip" [class.active]="sortBy() === 'name'" (click)="setSort('name')">Nombre</button>
+          <button class="tz-chip" [class.active]="sortBy() === 'rank'" (click)="setSort('rank')">Rank</button>
+          <button class="tz-chip" [class.active]="sortBy() === 'km'"   (click)="setSort('km')">KM</button>
+          <button class="tz-chip" [class.active]="sortBy() === 'dex'"  (click)="setSort('dex')">Dex</button>
+          <button class="tz-chip" [class.active]="sortBy() === 'ivs'"  (click)="setSort('ivs')">IVs</button>
+        </app-tb-group>
+        <app-tb-group label="Filtrar">
+          <button class="inv-chip" [class.inv-owned]="filterMode()==='owned'" [class.inv-missing]="filterMode()==='missing'" (click)="cycleInvFilter()">{{ filterMode() === 'owned' ? '+ INV' : filterMode() === 'missing' ? '- INV' : 'INV' }}</button>
+          <span class="tb-lg-pill pill-gl" [class.pill-on]="leagueFilter().has('GL')" (click)="toggleLeagueFilter('GL')"><span class="tb-lg-dot"></span>GL</span>
+          <span class="tb-lg-pill pill-ul" [class.pill-on]="leagueFilter().has('UL')" (click)="toggleLeagueFilter('UL')"><span class="tb-lg-dot"></span>UL</span>
+          <span class="tb-lg-pill pill-ml" [class.pill-on]="leagueFilter().has('ML')" (click)="toggleLeagueFilter('ML')"><span class="tb-lg-dot"></span>ML</span>
+        </app-tb-group>
+        <app-tb-group label="Nombrar">
+          @for (opt of formatOpts; track opt.value) {
+            <button class="tz-chip" [class.active]="feedFormat() === opt.value" (click)="feedFormat.set(opt.value)">{{ opt.label }}</button>
+          }
+        </app-tb-group>
+      </app-toolbar>
 
       </div>} <!-- /pendingFeeds stats+toolbar -->
 

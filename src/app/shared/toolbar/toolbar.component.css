@@ -1,0 +1,13 @@
+.inv-toolbar { display:flex; align-items:stretch; height:50px; margin:0 -16px; background:var(--surface2); border-bottom:1px solid var(--border); padding:0 8px; gap:0; flex-wrap:nowrap; overflow-x:auto; }
+
+/* Divisor automatico entre grupos */
+::ng-deep .inv-toolbar app-tb-group + app-tb-group::before {
+  content: '';
+  display: block;
+  width: 1px;
+  background: var(--border2);
+  flex-shrink: 0;
+  align-self: stretch;
+  margin: 8px 4px;
+  border-radius: 1px;
+}

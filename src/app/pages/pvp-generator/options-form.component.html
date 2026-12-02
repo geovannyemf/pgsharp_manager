@@ -27,7 +27,7 @@
           />
         </div>
       </div>
-      <app-group-ivs-toggle [value]="groupByIvs" (toggle)="groupByIvs = !groupByIvs" />
+      <app-group-ivs-toggle [value]="groupByIvs" (toggle)="groupByIvs = !groupByIvs; groupByIvsChange.emit(groupByIvs)" />
       <button class="btn btn-primary" [disabled]="isLoading" (click)="onFetch()">&#9889; Buscar Pokemon Disponibles</button>
     </div>
   } @else {
@@ -63,7 +63,7 @@
       </div>
       <div class="config-divider"></div>
       <div class="config-row">
-        <app-group-ivs-toggle [value]="groupByIvs" (toggle)="groupByIvs = !groupByIvs" />
+        <app-group-ivs-toggle [value]="groupByIvs" (toggle)="groupByIvs = !groupByIvs; groupByIvsChange.emit(groupByIvs)" />
       </div>
     </div>
 

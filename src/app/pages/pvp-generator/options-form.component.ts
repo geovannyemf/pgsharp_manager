@@ -26,6 +26,7 @@ export class OptionsFormComponent {
 
   @Input() isLoading = false;
   @Output() fetch = new EventEmitter<{ topN: number; niveles: Set<NivelMode>; distances: Set<number>; groupByIvs: boolean }>();
+  @Output() groupByIvsChange = new EventEmitter<boolean>();
 
   topN: number = 10;
   niveles = new Set<NivelMode>(['base']);

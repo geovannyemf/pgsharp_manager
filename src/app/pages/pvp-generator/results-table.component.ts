@@ -345,6 +345,9 @@ export class ResultsTableComponent {
       const count = this.tableRows().length;
       this.feedsCount.emit(count);
     });
+    effect(() => {
+      if (!this.groupByIvs()) this.expandedIvGroups.set(new Set());
+    });
   }
 
   // ── TOOLBAR US-067 ──────────────────────────────────────────────────
@@ -376,7 +379,6 @@ export class ResultsTableComponent {
   }
 
   readonly tableRows = computed((): TableRow[] => {
-    if (!this.groupByIvs()) this.expandedIvGroups.set(new Set());
     const data = this.mockData();
     if (data.length === 0) return [];
     const league = this.currentLeague.substring(0, 2).toUpperCase();

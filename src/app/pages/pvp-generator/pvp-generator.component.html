@@ -38,7 +38,9 @@
     ></app-league-selector>
     <app-options-form
       [isLoading]="isLoading()"
+      [groupByIvs]="groupByIvs()"
       (fetch)="onFetchOptions($event)"
+      (groupByIvsChange)="groupByIvs.set($event)"
     ></app-options-form>
     <app-progress-indicator
       [cups]="processingCups()"

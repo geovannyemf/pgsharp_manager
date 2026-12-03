@@ -22,7 +22,7 @@ import { PvpExporterService } from '../../services/pvp-generator/pvp-exporter.se
 import { PvpLevelService } from '../../services/pvp-generator/pvp-level.service';
 import { PvpRanking, FeedData, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
 import { buildFeedRows, FeedSource, NivelMode, FeedFormat } from '../../services/pvp-generator/pvp-exporter.service';
-import { SortField } from '../../models/pvp-generator/pvp-sort.types';
+import { SortField, GroupCriterion } from '../../models/pvp-generator/pvp-sort.types';
 import { LeagueStatus } from './progress-indicator.component';
 
 @Component({
@@ -73,14 +73,8 @@ export class PvpGeneratorComponent implements OnInit {
   nivelesModes = signal<Set<NivelMode>>(new Set(['base']));
   feedDistances = signal<Set<number>>(new Set([0]));
   groupByIvs = signal<boolean>(localStorage.getItem('pvp_gen_groupByIvs') !== 'false');
-  selectedFormat = signal<FeedFormat>('full');
+  groupBy = signal<Set<GroupCriterion>>(new Set());
   private feedCounter = 1;
-  readonly formatOptions: { value: FeedFormat; label: string }[] = [
-    { value: 'short', label: 'Corto' },
-    { value: 'rank',  label: 'Con rank' },
-    { value: 'km',    label: 'Con km' },
-    { value: 'full',  label: 'Completo' },
-  ];
 
   readonly leagueEntries = computed(() => {
     const cupsMap = new Map(this.cups().map(c => [c.name, c]));
@@ -232,6 +226,12 @@ export class PvpGeneratorComponent implements OnInit {
     localStorage.setItem('pvp_gen_groupByIvs', String(next));
   }
 
+  toggleGroupBy(c: GroupCriterion): void {
+    const s = new Set(this.groupBy());
+    s.has(c) ? s.delete(c) : s.add(c);
+    this.groupBy.set(s);
+  }
+
   onFetchOptions(opts: { topN: number; niveles: Set<NivelMode>; distances: Set<number>; groupByIvs: boolean }) {
     this.nivelesModes.set(opts.niveles);
     this.feedDistances.set(opts.distances);
@@ -337,7 +337,7 @@ export class PvpGeneratorComponent implements OnInit {
       notif: f.notif,
     }));
 
-    const rows = buildFeedRows(sources, niveles, distances, this.groupByIvs(), this.selectedFormat(), this.feedCounter);
+    const rows = buildFeedRows(sources, niveles, distances, this.groupByIvs(), this.feedFormat(), this.feedCounter);
 
     // Detectar duplicados con inventario
     const owned: { name: string; liga: string }[] = [];

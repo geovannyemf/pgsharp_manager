@@ -70,7 +70,10 @@
           <span class="tb-lg-pill pill-ml" [class.pill-on]="leagueFilter().has('ML')" (click)="toggleLeagueFilter('ML')"><span class="tb-lg-dot"></span>ML</span>
         </app-tb-group>
         <app-tb-group label="Agrupar">
-          <button class="tz-chip" [class.active]="groupByIvs()" (click)="toggleGroupByIvs()">IVs</button>
+          <button class="tz-chip" [class.active]="groupBy().has('liga')"  (click)="toggleGroupBy('liga')">Liga</button>
+          <button class="tz-chip" [class.active]="groupBy().has('dist')"  (click)="toggleGroupBy('dist')">Dist.</button>
+          <button class="tz-chip" [class.active]="groupBy().has('pkmn')"  (click)="toggleGroupBy('pkmn')">Pokemon</button>
+          <button class="tz-chip" [class.active]="groupBy().has('nivel')" (click)="toggleGroupBy('nivel')">Nivel</button>
         </app-tb-group>
         <app-tb-group label="Nombrar">
           @for (opt of formatOpts; track opt.value) {
@@ -98,6 +101,7 @@
             [niveles]="nivelesModes()"
             [distances]="feedDistances()"
             [groupByIvs]="groupByIvs()"
+            [groupBy]="groupBy()"
             [filterMode]="filterMode()"
             [sortBy]="sortBy()"
             [sortDir]="sortDir()"
@@ -110,23 +114,6 @@
       </div>
       }
     }
-    @if (currentJsonData().length > 0) {
-      <div class="format-panel">
-        <span class="format-panel-label">Formato de nombre</span>
-        <div class="format-opts">
-          @for (opt of formatOptions; track opt.value) {
-            <label class="format-opt" [class.format-opt--active]="selectedFormat() === opt.value">
-              <input type="radio" name="feedFormat" [value]="opt.value"
-                [checked]="selectedFormat() === opt.value"
-                (change)="selectedFormat.set(opt.value)" />
-              <span class="radio-dot"></span>
-              {{ opt.label }}
-            </label>
-          }
-        </div>
-      </div>
-    }
-
     @if (currentJsonData().length > 0) {
       <app-json-output
         #jsonOutput

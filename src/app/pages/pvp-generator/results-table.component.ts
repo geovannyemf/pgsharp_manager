@@ -351,15 +351,8 @@ export class ResultsTableComponent {
   }
 
   // ── TOOLBAR US-067 ──────────────────────────────────────────────────
-  groupBy = signal<Set<GroupCriterion>>(new Set());
-
-  toggleGroupBy(criterion: GroupCriterion): void {
-    const s = new Set(this.groupBy());
-    s.has(criterion) ? s.delete(criterion) : s.add(criterion);
-    this.groupBy.set(s);
-  }
-
   // Inputs del padre -- estado de toolbar compartido (signal inputs para reactividad en computed)
+  readonly groupBy = input<Set<GroupCriterion>>(new Set());
   readonly sortBy = input<SortField>('none');
   readonly sortDir = input<'asc' | 'desc'>('asc');
   readonly filterMode = input<'all' | 'owned' | 'missing'>('all');

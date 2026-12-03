@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-toolbar',
   standalone: true,
-  templateUrl: './toolbar.component.html',
-  styleUrl: './toolbar.component.css',
+  template: '<ng-content></ng-content>',
+  host: { class: 'inv-toolbar' },
 })
 export class ToolbarComponent {}

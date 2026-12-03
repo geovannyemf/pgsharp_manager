@@ -72,6 +72,13 @@
   --mono: 'Space Mono', monospace;
   --sans: 'DM Sans', sans-serif;
   --bottom-nav-h: 56px;
+  /* PVP module tokens -- expuestos globalmente para evitar encapsulacion Angular */
+  --success: #00e676;
+  --success-rgb: 0, 230, 118;
+  --border2: #353a58;
+  --rail-bg: #12141a;
+  --surface3: #1e2230;
+  --accent-soft: rgba(0, 230, 118, 0.08);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -443,3 +450,16 @@ select option { background: var(--surface); }
 .sel-icon:hover { border-color:var(--danger);color:var(--danger); }
 .sel-icon.sel-active { background:var(--danger);border-color:var(--danger);color:#fff; }
 .row-selected td { background:rgba(239,68,68,.06) !important; }
+
+/* app-toolbar + app-tb-group -- divisor automatico entre grupos (US-074) */
+app-tb-group + app-tb-group { position: relative; margin-left: 9px; }
+app-tb-group + app-tb-group::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--border2, #353a58);
+  border-radius: 1px;
+}

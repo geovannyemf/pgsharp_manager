@@ -64,6 +64,30 @@ El inventario PVP necesita vivir cerca del generador para que el usuario pueda m
 
 ---
 
+# DEC-006 -- PVPoke API: integracion descartada, datos preservados como historial
+
+**Date:** 2026-12-03
+**Status:** Descartado
+
+## Context
+
+Durante el desarrollo del generador de ligas se creo `PvpMockDataService` para simular respuestas de la API de PVPoke mientras se buscaba el endpoint real de rankings PVP.
+
+## Decision
+
+Descartar la integracion con PVPoke API. Eliminar el servicio mock del codigo fuente.
+
+## Rationale
+
+El endpoint real de PVPoke no fue localizado. El generador de ligas opera con datos importados manualmente por el usuario (via JSON), no con datos de una API externa. El servicio mock nunca fue referenciado en produccion.
+
+## Referencia
+
+Datos mock y estructura de `PvpResponse` preservados en:
+`docs/research/RESEARCH-2026-12-03-pvpoke-api-mock-data.md`
+
+---
+
 # DEC-004 -- CSS custom properties PVP en styles.css global (no en styleUrls)
 
 **Date:** 2026-12-03

@@ -12,10 +12,15 @@
 .tb-stat-dot.gl { background:#ff3d6b; box-shadow:0 0 4px rgba(255,61,107,.7); }
 .tb-stat-dot.ul { background:#00e5ff; box-shadow:0 0 4px rgba(0,229,255,.7); }
 .tb-stat-dot.ml { background:#c6a500; box-shadow:0 0 4px rgba(198,165,0,.6); }
-.tb-stat-sep { width:1px; background:var(--border); flex-shrink:0; border-radius:1px; margin:0 2px; align-self:stretch; }
+.tb-stat-sep { width:1px; background:var(--border2); flex-shrink:0; border-radius:1px; margin:0 2px; align-self:stretch; }
 .tb-stat-card.tb-stat-owned { border-color:rgba(0,229,160,.25); background:rgba(0,229,160,.05); }
 .tb-stat-card.tb-stat-missing { border-color:rgba(255,255,255,.08); }
 .tb-stat-card.tb-stat-perfect { border-color:rgba(251,191,36,.2); background:rgba(251,191,36,.04); }
 .tb-stat-num--accent { color:var(--accent); }
 .tb-stat-num--muted { color:var(--muted); }
 .tb-stat-num--gold { color:rgba(251,191,36,.9); }
+.inv-toolbar-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.tb-action-btn { display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; padding:5px 12px; border-radius:6px; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); cursor:pointer; transition:all .12s; white-space:nowrap; }
+.tb-action-btn:hover { color:var(--text); background:var(--surface3); }
+.tb-action-btn svg { width:10px; height:10px; opacity:.55; flex-shrink:0; }
+.tb-action-btn:hover svg { opacity:1; }

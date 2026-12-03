@@ -3,7 +3,7 @@
 **Sprint:** 6
 **Story Points:** 2
 **Priority:** Medium
-**Status:** Pending
+**Status:** Done
 **Dependencies:** --
 
 ---
@@ -26,13 +26,13 @@ modificar ambos archivos.
 
 ## Acceptance Criteria
 
-- [ ] AC-01: `app-toolbar` standalone en `src/app/shared/toolbar/toolbar.component.ts`
-- [ ] AC-02: `app-tb-group` standalone en `src/app/shared/toolbar/tb-group.component.ts`
-- [ ] AC-03: Ambos usan `ng-content` sin logica interna
-- [ ] AC-04: `manual-search` migrado (4 grupos: Agrupar, Ordenar, Filtrar, Nombrar)
-- [ ] AC-05: `pvp-generator` migrado (3-4 grupos)
-- [ ] AC-06: Divisores generados automaticamente via CSS entre grupos (`app-tb-group + app-tb-group`)
-- [ ] AC-07: Scroll horizontal funcional en mobile
+- [x] AC-01: `app-toolbar` standalone en `src/app/shared/toolbar/toolbar.component.ts`
+- [x] AC-02: `app-tb-group` standalone en `src/app/shared/toolbar/tb-group.component.ts`
+- [x] AC-03: Ambos usan `ng-content` sin logica interna
+- [x] AC-04: `manual-search` migrado (4 grupos: Agrupar, Ordenar, Filtrar, Nombrar)
+- [x] AC-05: `pvp-generator` migrado (3-4 grupos)
+- [x] AC-06: Divisores generados automaticamente via CSS entre grupos (`app-tb-group + app-tb-group`)
+- [x] AC-07: Scroll horizontal funcional en mobile
 
 ---
 

@@ -1,8 +1,8 @@
 # app-toolbar + app-tb-group -- Spec
 
 **Fecha:** 2026-11-26
-**Status:** Draft
-**Related:** [MOCKUP docs/mockups/11-shared-components-v01.html], [SPEC-2026-11-25-shared-components.md]
+**Status:** Approved
+**Related:** [MOCKUP docs/mockups/13-app-toolbar-tb-group-v01.html], [SPEC-2026-11-25-shared-components.md]
 
 ---
 
@@ -115,7 +115,7 @@ entre cada `app-tb-group` proyectado (CSS selector `app-tb-group + app-tb-group`
 ### app-tb-group
 | Propiedad | Tipo | Default | Descripcion |
 |-----------|------|---------|-------------|
-| `label` | `input<string>` | requerido | Texto del encabezado del grupo (ej. "Agrupar") |
+| `label` | `@Input() string` | `''` | Texto del encabezado del grupo (ej. "Agrupar") |
 | — | `ng-content` | — | Chips y controles del padre |
 
 ---
@@ -143,13 +143,13 @@ Reutiliza clases de `shared.css` -- no agrega tokens nuevos:
 
 ## Criterios de aceptacion
 
-- [ ] AC-01: `app-toolbar` standalone en `src/app/shared/toolbar/toolbar.component.ts`
-- [ ] AC-02: `app-tb-group` standalone en `src/app/shared/toolbar/tb-group.component.ts`
-- [ ] AC-03: Ambos usan `ng-content` -- sin logica interna
-- [ ] AC-04: `manual-search` migrado a `app-toolbar` + `app-tb-group` (4 grupos)
-- [ ] AC-05: `pvp-generator` migrado a `app-toolbar` + `app-tb-group` (3-4 grupos)
-- [ ] AC-06: Divisores generados automaticamente entre grupos via CSS
-- [ ] AC-07: Scroll horizontal funcional en mobile
+- [x] AC-01: `app-toolbar` standalone en `src/app/shared/toolbar/toolbar.component.ts`
+- [x] AC-02: `app-tb-group` standalone en `src/app/shared/toolbar/tb-group.component.ts`
+- [x] AC-03: Ambos usan `ng-content` -- sin logica interna
+- [x] AC-04: `manual-search` migrado a `app-toolbar` + `app-tb-group` (4 grupos)
+- [x] AC-05: `pvp-generator` migrado a `app-toolbar` + `app-tb-group` (3-4 grupos)
+- [x] AC-06: Divisores generados automaticamente entre grupos via CSS
+- [x] AC-07: Scroll horizontal funcional en mobile
 
 ---
 

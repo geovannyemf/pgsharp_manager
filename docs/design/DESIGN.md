@@ -42,6 +42,10 @@
 | `--border2`      | `#353a58`                   | Borde elevado / dividers     |
 | `--rail-bg`      | `#12141a`                   | Fondo de .tb-rail            |
 | `--accent-soft`  | `rgba(0,230,118,.08)`       | Bg hover/active semitransparente |
+| `--chip-bg-idle` | `rgba(255,255,255,.04)`     | Fondo chip inactivo (toolbar)    |
+| `--gl`           | `#ff3d6b`                   | Liga Great League (alias `--liga-gl`, scope PVP) |
+| `--ul`           | `#00e5ff`                   | Liga Ultra League (alias `--liga-ul`, scope PVP) |
+| `--ml`           | `#c6a500`                   | Liga Master League (alias `--liga-ml`, scope PVP) |
 
 ### Colores de liga (tokens en `styles.css` y `shared.css`)
 
@@ -531,6 +535,55 @@ Label uppercase `0.7rem`, input Oxanium. Focus con glow `rgba(255,61,107,0.3)`.
 - Default: borde `--border`, color `--muted`
 - Hover: borde `--danger`, color `--danger`
 - Active: fondo `--danger`, borde `--danger`, color `#fff`
+
+#### `app-toolbar` + `app-tb-group` (componentes compartidos, `src/app/shared/toolbar/`)
+
+```html
+<app-toolbar>
+  <app-tb-group label="Agrupar">
+    <button class="tz-chip" [class.active]="...">Liga</button>
+  </app-tb-group>
+  <div class="inv-toolbar-divider"></div>
+  <app-tb-group label="Ordenar">
+    <button class="tz-chip" [class.active]="...">Rank</button>
+  </app-tb-group>
+</app-toolbar>
+```
+
+- `app-toolbar`: selector `app-toolbar`, standalone, sin @Input/@Output. Host class `inv-toolbar`. Solo `<ng-content>`.
+- `app-tb-group`: selector `app-tb-group`, standalone, `@Input() label = ''`. Host class `tb-grp`. Template: `<div class="tb-grp-lbl">{{ label }}</div><div class="tb-rail"><ng-content></ng-content></div>`
+- Divisores: `<div class="inv-toolbar-divider"></div>` insertados manualmente por el padre entre grupos
+- Ambos sin CSS propio -- reutilizan clases de `shared.css`: `.inv-toolbar`, `.tb-grp`, `.tb-grp-lbl`, `.tb-rail`, `.inv-toolbar-divider`
+- Chips que proyecta el padre:
+
+| Clase | Uso | Estado activo |
+|-------|-----|--------------|
+| `.tz-chip` | Seleccion unica o multiple | `.active` |
+| `.inv-chip` | Filtro inventario ciclico (all/owned/missing) | `.inv-owned` / `.inv-missing` |
+| `.tb-lg-pill` | Toggle de liga con dot de color | `.pill-on` + `.pill-gl`/`.pill-ul`/`.pill-ml` |
+
+- `.tz-chip.active`: bg `rgba(var(--success-rgb),.07)`, borde `rgba(var(--success-rgb),.50)`, color `rgba(var(--success-rgb),.90)`
+- `.inv-chip.inv-owned`: bg/borde/color verde success
+- `.inv-chip.inv-missing`: bg/borde/color rojo `rgba(255,61,107,...)`
+- `.tb-lg-pill.pill-gl.pill-on`: bg `rgba(255,61,107,.12)`, borde `rgba(255,61,107,.55)`, color `rgba(255,100,130,.95)`
+- `.tb-lg-pill.pill-ul.pill-on`: bg `rgba(0,229,255,.12)`, borde `rgba(0,229,255,.45)`, color `rgba(80,220,240,.95)`
+- `.tb-lg-pill.pill-ml.pill-on`: bg `rgba(198,165,0,.12)`, borde `rgba(198,165,0,.50)`, color `rgba(200,170,60,.95)`
+- Reutilizado en: `manual-search` (Agrupar/Ordenar/Filtrar/Nombrar -- US-074), `pvp-generator` (Liga/Dist./Nivel -- US-074)
+
+#### `app-stats-bar` (componente compartido, `src/app/shared/stats-bar/`)
+
+Barra de estadisticas con cards de conteo. Usa clases de `shared.css`:
+
+```html
+<app-stats-bar [stats]="..."></app-stats-bar>
+```
+
+- `.inv-toolbar-stats`: flex row, margin `0 -16px`, bg `--surface2`, borde top+bottom `--border`, padding `8px 12px`
+- `.tb-stat-card`: flex column, borde `--border`, radius `8px`, padding `6px 10px`
+- Variantes de card: `.gl` (rosa), `.ul` (cyan), `.ml` (dorado), `.tb-stat-owned` (verde), `.tb-stat-missing`, `.tb-stat-perfect` (amarillo)
+- `.tb-stat-num`: `18px`, `800`, mono. Colores por variante de card.
+- `.tb-stat-lbl`: `11px`, uppercase, `700`, mono, `opacity:.7`
+- `.tb-stat-dot`: circulo `5px` con glow por liga
 
 ---
 

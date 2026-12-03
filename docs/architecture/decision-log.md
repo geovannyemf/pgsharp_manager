@@ -61,3 +61,53 @@ El inventario PVP necesita vivir cerca del generador para que el usuario pueda m
 
 - UX fluida: agregar al inventario desde el generador sin salir de la pantalla
 - El componente padre coordina el scroll via `inventoryHighlightDex`; logica de scroll acoplada al parent
+
+---
+
+# DEC-004 -- CSS custom properties PVP en styles.css global (no en styleUrls)
+
+**Date:** 2026-12-03
+**US:** US-074
+
+## Context
+
+Los tokens PVP (`--success-rgb`, `--border2`, `--rail-bg`, `--surface3`, `--accent-soft`) estaban definidos en `:root {}` dentro de `shared.css`, referenciado via `styleUrls` de componentes standalone.
+
+## Decision
+
+Mover los tokens a `src/styles.css` `:root` global.
+
+## Rationale
+
+Angular `ViewEncapsulation.Emulated` convierte `:root {}` en `[_ngcontent-ng-cXXX]:root {}`, que nunca coincide con el elemento raiz real del DOM. Los custom properties quedan inaccesibles fuera del componente. Ver BUG-005.
+
+## Consequences
+
+- Los tokens son accesibles globalmente en toda la app
+- `shared.css` puede conservar su `:root` como documentacion, pero los tokens activos viven en `styles.css`
+- Regla: cualquier token que cruce el boundary de un componente va en `styles.css`
+
+---
+
+# DEC-005 -- app-toolbar y app-tb-group usan host class en lugar de wrapper div
+
+**Date:** 2026-12-03
+**US:** US-074
+
+## Context
+
+Al crear componentes wrapper (toolbar, grupo), la opcion obvia es que el template incluya un `<div class="inv-toolbar">...</div>`.
+
+## Decision
+
+Usar `host: { class: 'inv-toolbar' }` / `host: { class: 'tb-grp' }` y template con solo `<ng-content></ng-content>`.
+
+## Rationale
+
+Un wrapper div extra cambia el DOM y puede romper selectores CSS como `app-tb-group + app-tb-group` (el `+` necesita adyacencia directa). Con `host class` el elemento del componente ES el div semantico.
+
+## Consequences
+
+- El selector `app-tb-group + app-tb-group::before` funciona correctamente para divisores automaticos
+- El DOM queda mas limpio (sin div extra)
+- Los estilos de `.inv-toolbar` y `.tb-grp` aplican directamente al host

@@ -199,6 +199,11 @@ export class PvpLevelService {
     ));
   }
 
+  async getSpeciesIdByDex(dex: number): Promise<string | undefined> {
+    const gm = await this.fetchGameMaster();
+    return gm.find(p => p['dex'] === dex)?.speciesId as string | undefined;
+  }
+
   /**
    * Find species in GameMaster by ID (string or number)
    */

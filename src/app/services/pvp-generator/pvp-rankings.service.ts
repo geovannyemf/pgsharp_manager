@@ -1,5 +1,14 @@
 import { Injectable } from '@angular/core';
 
+// PVPoke rankings JSON schema (confirmed 2026-12-05, fetch directo):
+// leads/ switches/ closers/:  { speciesId, speciesName, rating(0-600+), score(0-100),
+//   moveset[], matchups[]{opponent,rating,opRating?}, counters[]{opponent,rating,opRating?},
+//   moves:{fastMoves[{moveId,uses}],chargedMoves[{moveId,uses}]} }
+// overall/ adds: stats{product,atk,def,hp}, editorScore
+// DOES NOT exist: scores[], types[] -- types come from pokemon.json gamemaster
+// speciesId format: suffix style -- "stunfisk_galarian" NOT "galarian_stunfisk"
+// Known aliases to watch: stunfisk_galarian, mewtwo_armored, giratina_altered, giratina_origin
+
 export class CupNotAvailableError extends Error {
   constructor(cup: string) {
     super(`Cup not available: ${cup}`);
@@ -10,15 +19,15 @@ export class CupNotAvailableError extends Error {
 interface PVPokeRawRanking {
   speciesId: string | number; // PVPoke uses string IDs like "quagsire"
   speciesName: string;
-  types?: string[];
   stats?: {
     atk: number;
     def: number;
     hp?: number;
     product?: number;
   };
-  rating?: number; // Main score
-  score?: number; // Alternative score field
+  rating?: number;
+  score?: number;
+  scores?: number[]; // only in overall/: [0]=leads,[1]=closers,[2]=switches,[3]=chargers,[4]=attackers,[5]=consistency
   moveset?: string[];
   matchups?: Array<{
     opponent: string;
@@ -34,18 +43,21 @@ interface PVPokeRawRanking {
 
 interface NormalizedRanking {
   rank: number;
-  speciesId: string; // Keep as string for PVPoke compatibility
+  speciesId: string;
   name: string;
-  score: number;
+  score: number;       // percentile 0-100 (normalized meta position)
+  rating: number;      // battle rating 0-600+ (simulated score, NOT same as score)
+  types: string[];     // populated from gamemaster/pokemon.json, NOT from this JSON
   stats: {
     atk: number;
     def: number;
     hp: number;
     statProduct?: number;
   };
+  scores: number[];  // [0]=leadScore,[1]=closerScore,[2]=switchScore -- only populated from overall/
   moveset: string[];
-  topMatchups: Array<{ opponent: string }>;
-  topCounters: Array<{ opponent: string }>;
+  topMatchups: Array<{ opponent: string; rating?: number }>;
+  topCounters: Array<{ opponent: string; rating?: number }>;
 }
 
 const BASE_URL = 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings';
@@ -130,24 +142,23 @@ export class PvpRankingsService {
       rank,
       speciesId: String(raw.speciesId),
       name: raw.speciesName,
-      score,
+      score: raw.score ?? 0,
+      rating: raw.rating ?? 0,
+      types: [],  // populated externally from gamemaster/pokemon.json
       stats: {
         atk: raw.stats?.atk ?? 0,
         def: raw.stats?.def ?? 0,
-        hp: raw.stats?.hp ?? 0, // PVPoke uses 'hp', not 'sta'
+        hp: raw.stats?.hp ?? 0,
         statProduct: raw.stats?.product,
       },
+      scores: raw.scores ?? [],
       moveset: raw.moveset ?? [],
       topMatchups: (raw.matchups ?? [])
-        .slice(0, 3)
-        .map(m => ({
-          opponent: m.opponent,
-        })),
+        .slice(0, 5)
+        .map(m => ({ opponent: m.opponent, rating: m.rating })),
       topCounters: (raw.counters ?? [])
-        .slice(0, 3)
-        .map(c => ({
-          opponent: c.opponent,
-        })),
+        .slice(0, 5)
+        .map(c => ({ opponent: c.opponent, rating: c.rating })),
     };
   }
 

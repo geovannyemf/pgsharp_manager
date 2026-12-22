@@ -16,7 +16,6 @@ export class PvpTransformerService {
         hp: item.hp || 0,
         level: item.level ?? 50,
         cp: item.cp ?? 0,
-        score: bestScore.rating || 0,
         id: `${league}-${item.speciesId}`,
         // Base stats para calculo de IVs en el componente
         baseAtk: item.baseAtk,

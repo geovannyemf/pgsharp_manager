@@ -8,7 +8,6 @@ export interface PvpRanking {
   hp: number;
   level: number;
   cp: number;
-  score: number;
   id?: string;
   // Base stats del gamemaster (para calculo de IVs)
   baseAtk?: number;
@@ -18,7 +17,6 @@ export interface PvpRanking {
   atkIV?: number;
   defIV?: number;
   hpIV?: number;
-  statProduct?: number;
   ivsLoading?: boolean;
   // Cadena evolutiva completa (dex numbers) para el feed de PGSharp, excluye babies
   evolutionChainDexes?: number[];

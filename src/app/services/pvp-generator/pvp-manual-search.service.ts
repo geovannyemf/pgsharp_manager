@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { PvpIvService } from './pvp-iv.service';
 import { PvpLevelService } from './pvp-level.service';
-import { PvpRankingsService } from './pvp-rankings.service';
+import { PvpMetaService } from './pvp-meta.service';
 import { applyFormat, discriminantPrefixes } from './pvp-exporter.service';
 
 export interface ManualFeed {
@@ -30,7 +30,7 @@ const LEAGUES: { key: 'GL' | 'UL'; cup: string; cp: number }[] = [
 
 @Injectable({ providedIn: 'root' })
 export class PvpManualSearchService {
-  private rankings = inject(PvpRankingsService);
+  private rankings = inject(PvpMetaService);
   private ivs = inject(PvpIvService);
   private levels = inject(PvpLevelService);
 

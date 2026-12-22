@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { PvpResponse } from '../../models/pvp-generator/pvp-ranking.model';
-import { PvpRankingsService } from './pvp-rankings.service';
+import { PvpMetaService } from './pvp-meta.service';
 import { PvpLevelService } from './pvp-level.service';
 import { PvpIvService } from './pvp-iv.service';
 
@@ -10,7 +10,7 @@ import { PvpIvService } from './pvp-iv.service';
  */
 @Injectable({ providedIn: 'root' })
 export class PvpApiService {
-  private rankings = inject(PvpRankingsService);
+  private rankings = inject(PvpMetaService);
   private levels = inject(PvpLevelService);
   private ivs = inject(PvpIvService);
 

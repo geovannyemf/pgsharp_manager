@@ -97,10 +97,13 @@ export class PvpLevelService {
   private gameMaster: GameMaster | null = null;
   private gameMasterPromise: Promise<GameMaster> | null = null;
   private cupsCache: CupDefinition[] | null = null;
+  private movesCache: Record<string, string> | null = null;
   private gameMasterUrl =
     'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster/pokemon.json';
   private cupsUrl =
     'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json';
+  private movesUrl =
+    'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster/moves.json';
 
   async fetchGameMaster(): Promise<GameMaster> {
     if (this.gameMaster) return this.gameMaster;
@@ -121,6 +124,18 @@ export class PvpLevelService {
         });
     }
     return this.gameMasterPromise;
+  }
+
+  async fetchMoves(): Promise<Record<string, string>> {
+    if (this.movesCache) return this.movesCache;
+    const data = await fetch(this.movesUrl).then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+      return r.json();
+    });
+    this.movesCache = Object.fromEntries(
+      (data as Array<{ moveId: string; type: string }>).map(m => [m.moveId, m.type])
+    );
+    return this.movesCache;
   }
 
   /**

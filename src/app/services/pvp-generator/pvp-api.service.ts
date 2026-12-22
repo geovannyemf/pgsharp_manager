@@ -53,9 +53,6 @@ export class PvpApiService {
             speciesId: ranking.speciesId,
             speciesName: ranking.name,
             types: [],
-            attack: ranking.stats.atk,
-            defense: ranking.stats.def,
-            hp: ranking.stats.hp,
             rating: ranking.score,
             scores: [
               {

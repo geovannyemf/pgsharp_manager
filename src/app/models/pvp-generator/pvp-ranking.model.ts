@@ -3,9 +3,6 @@ export interface PvpRanking {
   pokemon: string;
   speciesId: string | number;
   dex?: number;
-  atk: number;
-  def: number;
-  hp: number;
   level: number;
   cp: number;
   id?: string;
@@ -46,9 +43,6 @@ export interface PvpResponse {
   speciesId: string | number;
   speciesName: string;
   types: string[];
-  attack: number;
-  defense: number;
-  hp: number;
   rating: number;
   scores: Array<{
     rank: number;

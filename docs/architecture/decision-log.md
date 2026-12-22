@@ -220,3 +220,30 @@ Renombrar `pvp-rankings.service.ts` a `pvp-meta.service.ts`. El archivo original
 - `pvp-rankings.service.ts` eliminado
 - Cualquier doc que lo referencie debe actualizarse (PLAN-2026-12-04 actualizado)
 - Referencias historicas en sprints 2/3 son archivadas -- no se actualizan
+
+---
+
+# DEC-010 -- Eliminar cadena muerta atk/def/hp en PvpRanking y attack/defense en PvpResponse
+
+**Date:** 2026-12-22
+**Status:** Accepted
+
+## Context
+
+Auditoria de campos en el flujo de ligas identifico una cadena de escritura sin consumer:
+1. `PvpMetaService` trae `stats.atk/def/hp` de PVPoke (porcentajes de uso en meta, NO IVs individuales)
+2. `pvp-api.service` los copia a `PvpResponse.attack/defense/hp`
+3. `pvp-transformer.service` los copia a `PvpRanking.atk/def/hp`
+4. Ningun componente, template, sort, filtro ni export los lee
+
+Son distintos de `baseAtk/baseDef/baseHp` (gamemaster, input al algoritmo de IVs) y de `atkIV/defIV/hpIV` (resultado del algoritmo). Grep exhaustivo en `src/` confirma cero referencias como consumers.
+
+## Decision
+
+Eliminar `atk`, `def`, `hp` de `PvpRanking`; eliminar `attack`, `defense` de `PvpResponse`; eliminar las lineas de escritura en `pvp-api.service` y `pvp-transformer.service`.
+
+## Consequences
+
+- `PvpRanking` y `PvpResponse` quedan sin campos de stats de meta (nunca fueron usados)
+- Si en el futuro se quiere mostrar el porcentaje de uso en meta, se re-agrega con un consumer real
+- `hp` en `PvpResponse` se conserva si es compartido con otro campo -- verificar antes de eliminar

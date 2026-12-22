@@ -3,7 +3,7 @@ import { PvpApiService } from './pvp-api.service';
 import { PvpTransformerService } from './pvp-transformer.service';
 import { NotifService } from '../notif.service';
 import { PvpRanking, CupDefinition } from '../../models/pvp-generator/pvp-ranking.model';
-import { CupNotAvailableError } from './pvp-rankings.service';
+import { CupNotAvailableError } from './pvp-meta.service';
 
 @Injectable({ providedIn: 'root' })
 export class PvpRankingService {

@@ -60,6 +60,8 @@ interface NormalizedRanking {
   topCounters: Array<{ opponent: string; rating?: number }>;
 }
 
+export const SCORES_IDX = { lead: 0, closer: 1, switch: 2, consistency: 5 } as const;
+
 const BASE_URL = 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings';
 
 // great/ultra/master usan 'all' como path en PVPoke
@@ -72,7 +74,7 @@ function rankingsUrl(cup: string, cpLimit: number): string {
 }
 
 @Injectable({ providedIn: 'root' })
-export class PvpRankingsService {
+export class PvpMetaService {
   private cache = new Map<string, NormalizedRanking[]>();
   private abortControllers = new Map<string, AbortController>();
 

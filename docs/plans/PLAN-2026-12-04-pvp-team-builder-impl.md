@@ -18,7 +18,7 @@ Plan de implementacion del generador de equipos PVP 3x3. Ordenado por incertidum
 |---|---|---|
 | Fetch `gamemaster.json` con cache | `pvp-level.service.ts:105` -- `fetchGameMaster()` | Hecho |
 | Fetch `pokemon.json` con cache | `pvp-level.service.ts` | Hecho -- tiene `types`, `fastMoves[]`, `chargedMoves[]` por especie |
-| Fetch rankings por liga con cache | `pvp-rankings.service.ts:67` -- `fetchLeagueRankings(cup, cp)` | Hecho |
+| Fetch rankings por liga con cache | `pvp-meta.service.ts` -- `fetchLeagueRankings(cup, cp)` (antes pvp-rankings.service.ts, renombrado 2026-12-22) | Hecho |
 | `findSpecies(speciesId)` | `pvp-level.service.ts:205` | Hecho parcial -- busca por string, no por dex number |
 | Inventario con ligas | `pvp-inventory.service.ts:42` -- `isOwned(dex, liga)` | Hecho -- clave `dex_liga` |
 

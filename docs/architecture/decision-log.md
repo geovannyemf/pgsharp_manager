@@ -135,3 +135,88 @@ El endpoint real de PVPoke no fue localizado. El generador de ligas opera con da
 
 Datos mock y estructura de `PvpResponse` preservados en:
 `docs/research/RESEARCH-2026-12-03-pvpoke-api-mock-data.md`
+
+---
+
+# DEC-007 -- Eliminar campos muertos `score` y `statProduct` de `PvpRanking`
+
+**Date:** 2026-12-14
+**Status:** Accepted
+
+## Context
+
+Auditoria de uso de campos en `PvpRanking` revelo que `score` y `statProduct` nunca son leidos por ningun componente, template ni servicio despues de ser asignados. `score` venia de PVPoke como metrica de posicion meta (percentil 0-100) pero ningun sort, filtro ni columna lo consume. `statProduct` es calculado por `PvpIvService` internamente para elegir el mejor IV set, pero no necesita persistir en el modelo de UI.
+
+## Decision
+
+Eliminar `score: number` y `statProduct?: number` de la interface `PvpRanking` y todos sus sitios de escritura.
+
+## Rationale
+
+Campos escritos pero nunca leidos son deuda de modelo: aumentan la superficie del tipo, confunden a futuros developers y generan ruido en el mock data. `statProduct` sigue vivo dentro de `IVResult` (tipo interno de `pvp-iv.service`) donde si tiene uso funcional.
+
+## Consequences
+
+- `PvpRanking` queda con solo los campos que se renderizan o exportan
+- El mock data en `results-table.component.ts` queda mas limpio
+- Si en el futuro se quiere mostrar el score meta del pokemon, se re-agrega con un consumer real
+
+---
+
+# DEC-008 -- Unificar modelos de datos y tabla de feeds PVP
+
+**Date:** 2026-12-22
+**Status:** Accepted -- pendiente implementacion
+
+## Context
+
+El modulo PVP Generator tiene dos tabs (Generador de ligas y Busqueda manual) que producen el mismo output (feeds para PGSharp) mediante el mismo algoritmo (`PvpIvService.getRank1IVs`), pero usan modelos de datos distintos (`PvpRanking` vs `ManualFeed`) y componentes de tabla distintos (`ResultsTableComponent` vs tabla inline en `ManualSearchComponent`). El generador de ligas ademas ejecuta el calculo de IVs dos veces para el mismo pokemon.
+
+## Decision
+
+1. Renombrar `ManualFeed` a `PvpFeed` como modelo unico de presentacion, agregando campos opcionales `atkIV?/defIV?/hpIV?/ivsLoading?`
+2. Corregir el doble calculo en ligas: `pvp-api.service` calcula IVs completos una sola vez y los incluye en `PvpResponse`
+3. Crear funcion pura `rankingToFeed(PvpRanking): PvpFeed` en `pvp-generator.component`
+4. Extraer la tabla de `ManualSearchComponent` a `<app-feed-table>` standalone que recibe `PvpFeed[]`
+5. Eliminar `ResultsTableComponent`
+
+## Rationale
+
+- Un solo modelo reduce la superficie de tipos y elimina la duplicacion de logica
+- El calculo de IVs pertenece a la capa de datos, no al componente de tabla
+- `baseAtk/baseDef/baseHp` son campos de transito que no deben vivir en el modelo de UI
+- La tabla no debe saber de donde vienen los datos
+
+## Consequences
+
+- `ResultsTableComponent` desaparece
+- `PvpRanking` queda como modelo de transito interno entre PVPoke/gamemaster y el transformer
+- El calculo de IVs ocurre una sola vez por pokemon por liga
+- Ambos tabs renderizan el mismo componente con la misma logica de tabla
+
+---
+
+# DEC-009 -- Extraer logica de fetch PVPoke a pvp-meta.service
+
+**Date:** 2026-12-22
+**Status:** Accepted
+
+## Context
+
+`pvp-rankings.service.ts` contenia unicamente `fetchLeagueRankings()` y `NormalizedRanking`. Era consumido por `pvp-api.service` y `pvp-manual-search.service`. El nombre `pvp-rankings` generaba ambiguedad con `pvp-ranking.service.ts` (servicio de ranking de inventario).
+
+## Decision
+
+Renombrar `pvp-rankings.service.ts` a `pvp-meta.service.ts`. El archivo original queda eliminado (`D` en git). El nuevo archivo tiene el mismo contrato de API.
+
+## Rationale
+
+- Elimina la confusion de nombres entre `pvp-rankings` y `pvp-ranking`
+- `pvp-meta` describe mejor la responsabilidad: datos meta del juego desde PVPoke CDN
+- Cambio aditivo puro desde el punto de vista de consumers (mismo metodo, mismo tipo)
+
+## Consequences
+
+- `pvp-rankings.service.ts` eliminado
+- Cualquier doc que lo referencie debe actualizarse (PLAN-2026-12-04 actualizado)
+- Referencias historicas en sprints 2/3 son archivadas -- no se actualizan

@@ -28,6 +28,7 @@ Bienvenido a la documentación de **PGSharp Manager**. Este índice te guía hac
   - `04-validation-reference.md` — Referencias de validación
   - `05-debugging-parser.md` — Debugging del parser
   - `06-pvp-generator-api.md` — Referencia PVPoke API
+  - `DESIGN-DOC-2026-12-22-pvp-generator-flow.md` — Flujo de datos PVP Generator: base stats, IVs rank-1, flujo ligas vs busqueda manual, doble calculo, unificacion (DEC-008)
 
 ### ⚙️ Procesos de Desarrollo
 - **[workflow/](workflow/)** — CI/CD, testing, validación
